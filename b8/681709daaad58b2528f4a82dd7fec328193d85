@@ -1,0 +1,39 @@
+shared/midterm-study-guide-oct2026.md
+  s_3d759ce51bbb45::t_0d7e8d1a4d0847 175
+  s_3d759ce51bbb45::t_5e83108a55bba7 176
+  s_3d759ce51bbb45::t_90cc92e1adfa4d 179
+shared/midterm-guide-cmpe253.md
+  s_3d759ce51bbb45::t_fe7b6fddebe37f 82-87
+  s_3d759ce51bbb45::t_d644dd5d8163b9 548-623
+  s_3d759ce51bbb45::t_c3d8948e151c7d 392-404
+  s_3d759ce51bbb45::t_118c5d8b5019b9 314-324
+  s_3d759ce51bbb45::t_15bfbd95559a34 686-692
+shared/midterm-guide-cmpe258.md
+  s_3d759ce51bbb45::t_305ab1547ab27e 114-139
+  s_3d759ce51bbb45::t_a4ebcddd7c1252 285-297
+  s_3d759ce51bbb45::t_1d223e6278a4a0 211-241
+  s_3d759ce51bbb45::t_95369b987ee24c 60-64
+  s_3d759ce51bbb45::t_255865e7abecdd 409-416
+  s_3d759ce51bbb45::t_a8c7f61f4ed708 84-110
+shared/midterm-guide-cmpe249.md
+  s_3d759ce51bbb45::t_a73f3a86fade67 216-241
+  s_3d759ce51bbb45::t_f0217d16da630d 355-421
+  s_3d759ce51bbb45::t_a355e3b4d37bde 65-67
+  s_3d759ce51bbb45::t_2aadecc350c192 458-463
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "b8681709daaad58b2528f4a82dd7fec328193d85",
+  "prompts": {},
+  "sessions": {
+    "s_3d759ce51bbb45": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1f24c126-17fe-4832-8660-fe3ae33476df",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
