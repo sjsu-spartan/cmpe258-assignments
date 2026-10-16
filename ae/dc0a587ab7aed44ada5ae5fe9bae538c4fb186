@@ -1,0 +1,47 @@
+shared/study-days/day-01-oct16/cmpe258.md
+  s_3d759ce51bbb45::t_04de5922516a68 166-214
+  s_3d759ce51bbb45::t_a8d37a862a3ee9 97-137
+  s_3d759ce51bbb45::t_505577df7880dc 336-339
+shared/study-days/day-03-oct18/cmpe253.md
+  s_3d759ce51bbb45::t_e9ac08b9628a46 224
+  s_3d759ce51bbb45::t_c63dc211ce9018 237-239
+  s_3d759ce51bbb45::t_352b1d2b492314 154,159-176
+  s_3d759ce51bbb45::t_2dc670578240bc 177
+shared/study-days/day-10-oct26/cmpe249.md
+  s_3d759ce51bbb45::t_59f1a8612fb965 504-507
+  s_3d759ce51bbb45::t_1eade517de29e5 13-16
+  s_3d759ce51bbb45::t_3fdbcd0eb14955 5
+  s_3d759ce51bbb45::t_c3f19355f63a79 285-297
+  s_3d759ce51bbb45::t_dd059edd3a75ee 125-150
+  s_3d759ce51bbb45::t_152838bb9ca9a7 284
+  s_3d759ce51bbb45::t_3633539c42bfea 333-404
+shared/study-days/day-02-oct17/cmpe258.md
+  s_3d759ce51bbb45::t_a1431ee7213e15 450-454
+  s_3d759ce51bbb45::t_4d6243f2660eca 238-288
+shared/study-days/day-03-oct18/cmpe258.md
+  s_3d759ce51bbb45::t_e935cdc13f5fa8 445-446
+  s_3d759ce51bbb45::t_1a3e25d42bbf38 289-316
+  s_3d759ce51bbb45::t_dfe63d4784e046 417-419
+shared/study-days/day-09-oct25/cmpe249.md
+  s_3d759ce51bbb45::t_439603efa8c29b 352
+  s_3d759ce51bbb45::t_7da21ad626fe18 193-215
+shared/study-days/day-01-oct16/cmpe253.md
+  s_3d759ce51bbb45::t_2fdca4da69baaf 244-245
+  s_3d759ce51bbb45::t_abbbcfd2c8fd2b 154-220,227-228
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "aedc0a587ab7aed44ada5ae5fe9bae538c4fb186",
+  "prompts": {},
+  "sessions": {
+    "s_3d759ce51bbb45": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1f24c126-17fe-4832-8660-fe3ae33476df",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
