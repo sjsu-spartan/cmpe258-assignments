@@ -1,0 +1,14 @@
+shared/mcq-bank-cmpe249/week07-08-yolov7-v12-vit-detr-dino.md
+  h_566954f6ea4a9a 1-825
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "39322d612e52dc981b5f39c6ded64b0eddc103f0",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
