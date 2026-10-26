@@ -1,0 +1,16 @@
+shared/mcq-bank-cmpe249/week03-04-bev-vla-av-platforms-cnn-backbones.md
+  h_566954f6ea4a9a 1-1478
+shared/mcq-bank-cmpe249/week05-06-rcnn-yolo-evaluation-kitti.md
+  h_566954f6ea4a9a 1-1060
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "8ffd8368c9ef79d69e61ad93884b11e13025161a",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
