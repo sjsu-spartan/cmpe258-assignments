@@ -1,0 +1,30 @@
+shared/adversarial-coverage-confidence-review-cmpe258-249.md
+  h_566954f6ea4a9a 1-258
+shared/mcq-bank-cmpe249/week01-02-intro-physical-ai-sae-levels.md
+  h_566954f6ea4a9a 1-687
+shared/mcq-bank-cmpe258/week01-02-intro-foundations-mle.md
+  h_566954f6ea4a9a 1-399
+shared/mcq-bank-cmpe258/week03-04-activations-backprop-pytorch.md
+  h_566954f6ea4a9a 1-307
+shared/mcq-bank-cmpe258/week05-06-optimizers-dropout-cnn-architectures.md
+  h_566954f6ea4a9a 1-2021
+shared/mcq-bank-cmpe258/week07-08-distillation-rnn-lstm-transformer.md
+  h_566954f6ea4a9a 1-487
+shared/practice-questions-cmpe253-top25.md
+  h_566954f6ea4a9a 1-373
+shared/practice-questions-cmpe258-cmpe249.md
+  h_566954f6ea4a9a 1-880
+shared/topic-coverage-summary-cmpe258-cmpe249.md
+  h_566954f6ea4a9a 1-204
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "10c6881a2ce55105a415c29d68ad5e15813fe2d3",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
