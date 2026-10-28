@@ -1,0 +1,126 @@
+exam-prep/CMPE249-Autonomous/topics/01-physical-ai-perceive-predict-plan-act-learn-loop/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/02-the-bottleneck-timeline-2015-2026/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/03-embodied-ai-beyond-cars/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/04-vision-language-action-vla-intro/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/05-sae-automation-levels-l0-l5/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/06-classical-modular-av-stack/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/07-tesla-hydranet/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/08-tesla-occupancy-network/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/09-bev-design-space/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/10-why-everyone-moved-to-bev/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/11-bev-as-representation-layer/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/12-why-end-to-end-driving-came-back/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/13-end-to-end-spectrum-levels-a-e/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/14-llm-style-architectures-emma-mindvla/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/15-why-llm-maturity-changed-av/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/16-driving-as-vla-and-vla-robotics/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/17-physical-ai-digital-twin-framework/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/18-reality-check-safety-verification-evaluation/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/19-long-tail-learning-data-engine/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/20-agentic-ai-autonomy-engineering-workflow/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/21-av-industry-platform-history/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/22-dominant-2016-2020-modular-l4-stack/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/23-camera-perception-cnn-detector-era/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/24-camera-hardware-pipeline/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/25-cnn-backbones-resnet/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/26-cnn-backbones-regnet-se/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/27-cnn-backbones-feature-pyramids/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/28-classification-vs-detection/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/29-sliding-windows-region-proposals/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/30-rcnn-pipeline/deep-dive.md
+  h_566954f6ea4a9a 1-65
+exam-prep/CMPE249-Autonomous/topics/30-rcnn-pipeline/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/31-fast-rcnn/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/32-faster-rcnn-rpn/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/33-two-stage-vs-one-stage-detectors/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/34-yolov3-architecture/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/35-yolov4-systems-recipe/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/36-anatomy-of-modern-detector/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/37-yolov5-building-blocks/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/38-scaled-yolov4/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/39-detection-evaluation-iou-matching/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/40-precision-recall-ap-map-ar/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/41-annotation-formats/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/42-kitti-coordinate-frames-calibration/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/43-yolo-family-timeline/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/44-degradation-problem-elan-cspnet/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/45-yolov7-architecture/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/46-yolov8-architecture/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/47-anchor-free-detection/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/48-decoupled-head/practice.md
+  h_566954f6ea4a9a 1-212
+exam-prep/CMPE249-Autonomous/topics/49-label-assignment-tal/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/50-distribution-focal-loss/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/51-yolo11-c3k2-c2psa-attention/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/52-vision-transformer-vit/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/53-detr-set-prediction/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/54-detr-limitations/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/55-deformable-detr/practice.md
+  h_566954f6ea4a9a 1-232
+exam-prep/CMPE249-Autonomous/topics/56-dino-detr-improvement-lineage/practice.md
+  h_566954f6ea4a9a 1-234
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "74f9e816dbe7c83091d1537be27828d7a881a51e",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
