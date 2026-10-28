@@ -1,0 +1,14 @@
+shared/cheatsheet-cmpe253-midterm.tex
+  h_566954f6ea4a9a 1-180
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "ae3d5ce9075c779a371895923fd0d1709c2ee12a",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
