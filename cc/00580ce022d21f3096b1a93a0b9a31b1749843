@@ -1,0 +1,50 @@
+exam-prep/CMPE253-ThreatIntel/topics/01-fgsm/practice.md
+  h_566954f6ea4a9a 1-196
+exam-prep/CMPE253-ThreatIntel/topics/02-pgd/practice.md
+  h_566954f6ea4a9a 1-213
+exam-prep/CMPE253-ThreatIntel/topics/03-batch-gradient-descent/practice.md
+  h_566954f6ea4a9a 1-209
+exam-prep/CMPE253-ThreatIntel/topics/04-dp-sgd/practice.md
+  h_566954f6ea4a9a 1-196
+exam-prep/CMPE253-ThreatIntel/topics/05-risk-triage-attack-surface/practice.md
+  h_566954f6ea4a9a 1-230
+exam-prep/CMPE253-ThreatIntel/topics/06-greedy-label-flip-poisoning/practice.md
+  h_566954f6ea4a9a 1-196
+exam-prep/CMPE253-ThreatIntel/topics/07-active-learning-extraction/practice.md
+  h_566954f6ea4a9a 1-216
+exam-prep/CMPE253-ThreatIntel/topics/08-membership-inference/practice.md
+  h_566954f6ea4a9a 1-201
+exam-prep/CMPE253-ThreatIntel/topics/09-rag-poisoning-prompt-injection/practice.md
+  h_566954f6ea4a9a 1-201
+exam-prep/CMPE253-ThreatIntel/topics/10-sliding-window-detector/practice.md
+  h_566954f6ea4a9a 1-217
+exam-prep/CMPE253-ThreatIntel/topics/11-sequential-bayesian-updating/practice.md
+  h_566954f6ea4a9a 1-221
+exam-prep/CMPE253-ThreatIntel/topics/12-k-anonymity/practice.md
+  h_566954f6ea4a9a 1-198
+exam-prep/CMPE253-ThreatIntel/topics/13-laplace-mechanism/practice.md
+  h_566954f6ea4a9a 1-194
+exam-prep/CMPE253-ThreatIntel/topics/14-psi-ks-drift-tests/practice.md
+  h_566954f6ea4a9a 1-217
+exam-prep/CMPE253-ThreatIntel/topics/15-reweighting/practice.md
+  h_566954f6ea4a9a 1-204
+exam-prep/CMPE253-ThreatIntel/topics/16-threshold-adjustment-bisection/practice.md
+  h_566954f6ea4a9a 1-204
+exam-prep/CMPE253-ThreatIntel/topics/17-parallel-vs-sequential-dp-composition/practice.md
+  h_566954f6ea4a9a 1-196
+exam-prep/CMPE253-ThreatIntel/topics/18-jaccard-similarity/practice.md
+  h_566954f6ea4a9a 1-219
+exam-prep/CMPE253-ThreatIntel/topics/19-fairness-taxonomy-nist-mitre/practice.md
+  h_566954f6ea4a9a 1-210
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "cc00580ce022d21f3096b1a93a0b9a31b1749843",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
