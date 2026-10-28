@@ -1,0 +1,14 @@
+exam-prep/CMPE249-Autonomous/topics/56-dino-detr-improvement-lineage/deep-dive.md
+  h_566954f6ea4a9a 1-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "40ce093ef7c5090a648708570ffaa7afa9854a0a",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
