@@ -1,0 +1,14 @@
+exam-prep/CMPE249-Autonomous/topics/39-detection-evaluation-iou-matching/deep-dive.md
+  h_566954f6ea4a9a 1-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "48037f874d8b6a7b1e219ebbfede4910b438e2a9",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
