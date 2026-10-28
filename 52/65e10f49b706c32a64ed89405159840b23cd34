@@ -1,0 +1,28 @@
+shared/mcq-bank-cmpe249/topic-01-physical-ai-sae-levels-av-stack.md
+  h_566954f6ea4a9a 1-224
+shared/mcq-bank-cmpe249/topic-02-bev-end-to-end-vla.md
+  h_566954f6ea4a9a 1-258
+shared/mcq-bank-cmpe249/topic-03-av-history-cnn-backbones.md
+  h_566954f6ea4a9a 1-262
+shared/mcq-bank-cmpe249/topic-04-rcnn-to-faster-rcnn.md
+  h_566954f6ea4a9a 1-223
+shared/mcq-bank-cmpe249/topic-05-yolo-v3-v4-v5-evaluation-metrics.md
+  h_566954f6ea4a9a 1-357
+shared/mcq-bank-cmpe249/topic-06-kitti-annotation-camera-pipeline.md
+  h_566954f6ea4a9a 1-260
+shared/mcq-bank-cmpe249/topic-07-yolov7-v8-v11-modern-detectors.md
+  h_566954f6ea4a9a 1-262
+shared/mcq-bank-cmpe249/topic-08-vision-transformer-detr-lineage.md
+  h_566954f6ea4a9a 1-227
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "5265e10f49b706c32a64ed89405159840b23cd34",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
