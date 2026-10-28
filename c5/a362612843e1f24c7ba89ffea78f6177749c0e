@@ -1,0 +1,16 @@
+exam-prep/CMPE249-Autonomous/topics/31-fast-rcnn/deep-dive.md
+  h_566954f6ea4a9a 1-73
+exam-prep/CMPE249-Autonomous/topics/32-faster-rcnn-rpn/deep-dive.md
+  h_566954f6ea4a9a 1-95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "c5a362612843e1f24c7ba89ffea78f6177749c0e",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
