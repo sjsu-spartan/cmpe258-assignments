@@ -1,0 +1,14 @@
+exam-prep/CMPE249-Autonomous/topics/40-precision-recall-ap-map-ar/deep-dive.md
+  h_566954f6ea4a9a 1-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "be42b1c3a1b39848f7ea00f3d4877b49ec885dfe",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
