@@ -1,0 +1,14 @@
+exam-prep/CMPE249-Autonomous/topics/42-kitti-coordinate-frames-calibration/deep-dive.md
+  h_566954f6ea4a9a 1-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "07407cb6116d52e84218e2d964ea09956c95b251",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
