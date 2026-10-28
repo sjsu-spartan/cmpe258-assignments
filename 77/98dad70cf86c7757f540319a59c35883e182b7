@@ -1,0 +1,70 @@
+study-guide/CMPE249-Autonomous/study-material/01-physical-ai-perceive-predict-plan-act-learn-loop.md
+  h_566954f6ea4a9a 1-50
+study-guide/CMPE249-Autonomous/study-material/02-the-bottleneck-timeline-2015-2026.md
+  h_566954f6ea4a9a 1-47
+study-guide/CMPE249-Autonomous/study-material/03-embodied-ai-beyond-cars.md
+  h_566954f6ea4a9a 1-48
+study-guide/CMPE249-Autonomous/study-material/04-vision-language-action-vla-intro.md
+  h_566954f6ea4a9a 1-46
+study-guide/CMPE249-Autonomous/study-material/05-sae-automation-levels-l0-l5.md
+  h_566954f6ea4a9a 1-60
+study-guide/CMPE249-Autonomous/study-material/06-classical-modular-av-stack.md
+  h_566954f6ea4a9a 1-57
+study-guide/CMPE249-Autonomous/study-material/07-tesla-hydranet.md
+  h_566954f6ea4a9a 1-56
+study-guide/CMPE249-Autonomous/study-material/08-tesla-occupancy-network.md
+  h_566954f6ea4a9a 1-47
+study-guide/CMPE249-Autonomous/study-material/09-bev-design-space.md
+  h_566954f6ea4a9a 1-52
+study-guide/CMPE249-Autonomous/study-material/10-why-everyone-moved-to-bev.md
+  h_566954f6ea4a9a 1-42
+study-guide/CMPE249-Autonomous/study-material/11-bev-as-representation-layer.md
+  h_566954f6ea4a9a 1-46
+study-guide/CMPE249-Autonomous/study-material/12-why-end-to-end-driving-came-back.md
+  h_566954f6ea4a9a 1-45
+study-guide/CMPE249-Autonomous/study-material/13-end-to-end-spectrum-levels-a-e.md
+  h_566954f6ea4a9a 1-45
+study-guide/CMPE249-Autonomous/study-material/14-llm-style-architectures-emma-mindvla.md
+  h_566954f6ea4a9a 1-43
+study-guide/CMPE249-Autonomous/study-material/15-why-llm-maturity-changed-av.md
+  h_566954f6ea4a9a 1-47
+study-guide/CMPE249-Autonomous/study-material/16-driving-as-vla-and-vla-robotics.md
+  h_566954f6ea4a9a 1-48
+study-guide/CMPE249-Autonomous/study-material/17-physical-ai-digital-twin-framework.md
+  h_566954f6ea4a9a 1-45
+study-guide/CMPE249-Autonomous/study-material/18-reality-check-safety-verification-evaluation.md
+  h_566954f6ea4a9a 1-45
+study-guide/CMPE249-Autonomous/study-material/19-long-tail-learning-data-engine.md
+  h_566954f6ea4a9a 1-60
+study-guide/CMPE249-Autonomous/study-material/20-agentic-ai-autonomy-engineering-workflow.md
+  h_566954f6ea4a9a 1-45
+study-guide/CMPE249-Autonomous/study-material/21-av-industry-platform-history.md
+  h_566954f6ea4a9a 1-60
+study-guide/CMPE249-Autonomous/study-material/22-dominant-2016-2020-modular-l4-stack.md
+  h_566954f6ea4a9a 1-45
+study-guide/CMPE249-Autonomous/study-material/23-camera-perception-cnn-detector-era.md
+  h_566954f6ea4a9a 1-45
+study-guide/CMPE249-Autonomous/study-material/24-camera-hardware-pipeline.md
+  h_566954f6ea4a9a 1-45
+study-guide/CMPE249-Autonomous/study-material/25-cnn-backbones-resnet.md
+  h_566954f6ea4a9a 1-53
+study-guide/CMPE249-Autonomous/study-material/26-cnn-backbones-regnet-se.md
+  h_566954f6ea4a9a 1-53
+study-guide/CMPE249-Autonomous/study-material/27-cnn-backbones-feature-pyramids.md
+  h_566954f6ea4a9a 1-46
+study-guide/CMPE249-Autonomous/study-material/28-classification-vs-detection.md
+  h_566954f6ea4a9a 1-50
+study-guide/CMPE249-Autonomous/study-material/29-sliding-windows-region-proposals.md
+  h_566954f6ea4a9a 1-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "7798dad70cf86c7757f540319a59c35883e182b7",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
