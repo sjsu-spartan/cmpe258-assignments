@@ -1,0 +1,14 @@
+exam-prep/CMPE249-Autonomous/topics/53-detr-set-prediction/deep-dive.md
+  h_566954f6ea4a9a 1-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "5b7997b6c7a104037b130b7a016f0a2f83c8a0c8",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
