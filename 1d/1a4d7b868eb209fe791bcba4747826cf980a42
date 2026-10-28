@@ -1,0 +1,48 @@
+courses/CMPE253-ThreatIntel/study-guide/study-material/00-adversarial-training.md
+  h_566954f6ea4a9a 1-61
+courses/CMPE253-ThreatIntel/study-guide/study-material/01-fgsm.md
+  h_566954f6ea4a9a 1-142
+courses/CMPE253-ThreatIntel/study-guide/study-material/02-pgd.md
+  h_566954f6ea4a9a 1-131
+courses/CMPE253-ThreatIntel/study-guide/study-material/03-batch-gradient-descent.md
+  h_566954f6ea4a9a 1-139
+courses/CMPE253-ThreatIntel/study-guide/study-material/04-dp-sgd.md
+  h_566954f6ea4a9a 1-131
+courses/CMPE253-ThreatIntel/study-guide/study-material/06-greedy-label-flip-poisoning.md
+  h_566954f6ea4a9a 1-74
+courses/CMPE253-ThreatIntel/study-guide/study-material/07-active-learning-extraction.md
+  h_566954f6ea4a9a 1-83
+courses/CMPE253-ThreatIntel/study-guide/study-material/08-membership-inference.md
+  h_566954f6ea4a9a 1-92
+courses/CMPE253-ThreatIntel/study-guide/study-material/09-rag-poisoning-prompt-injection.md
+  h_566954f6ea4a9a 1-80
+courses/CMPE253-ThreatIntel/study-guide/study-material/10-sliding-window-detector.md
+  h_566954f6ea4a9a 1-56
+courses/CMPE253-ThreatIntel/study-guide/study-material/11-sequential-bayesian-updating.md
+  h_566954f6ea4a9a 1-77
+courses/CMPE253-ThreatIntel/study-guide/study-material/12-k-anonymity.md
+  h_566954f6ea4a9a 1-57
+courses/CMPE253-ThreatIntel/study-guide/study-material/13-laplace-mechanism.md
+  h_566954f6ea4a9a 1-84
+courses/CMPE253-ThreatIntel/study-guide/study-material/14-psi-ks-drift-tests.md
+  h_566954f6ea4a9a 1-117
+courses/CMPE253-ThreatIntel/study-guide/study-material/15-reweighting.md
+  h_566954f6ea4a9a 1-74
+courses/CMPE253-ThreatIntel/study-guide/study-material/16-threshold-adjustment-bisection.md
+  h_566954f6ea4a9a 1-62
+courses/CMPE253-ThreatIntel/study-guide/study-material/17-parallel-vs-sequential-dp-composition.md
+  h_566954f6ea4a9a 1-70
+courses/CMPE253-ThreatIntel/study-guide/study-material/19-fairness-taxonomy-nist-mitre.md
+  h_566954f6ea4a9a 1-99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "1d1a4d7b868eb209fe791bcba4747826cf980a42",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
