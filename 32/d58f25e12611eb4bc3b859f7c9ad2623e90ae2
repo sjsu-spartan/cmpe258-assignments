@@ -1,0 +1,124 @@
+shared/mcq-bank-cmpe249/topics/01-physical-ai-perceive-predict-plan-act-learn-loop.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/02-the-bottleneck-timeline-2015-2026.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/03-embodied-ai-beyond-cars.md
+  h_566954f6ea4a9a 1,5-6,8-9,11-12,14-15,17-18,20-21,23-24,26-27,29-30,32-33,35-36,38-39,43-201,205-206,208-209,211-212
+shared/mcq-bank-cmpe249/topics/04-vision-language-action-vla-intro.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/05-sae-automation-levels-l0-l5.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/06-classical-modular-av-stack.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/07-tesla-hydranet.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/08-tesla-occupancy-network.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/09-bev-design-space.md
+  h_566954f6ea4a9a 1-232
+shared/mcq-bank-cmpe249/topics/10-why-everyone-moved-to-bev.md
+  h_566954f6ea4a9a 1-232
+shared/mcq-bank-cmpe249/topics/11-bev-as-representation-layer.md
+  h_566954f6ea4a9a 1-232
+shared/mcq-bank-cmpe249/topics/12-why-end-to-end-driving-came-back.md
+  h_566954f6ea4a9a 1-232
+shared/mcq-bank-cmpe249/topics/13-end-to-end-spectrum-levels-a-e.md
+  h_566954f6ea4a9a 1-232
+shared/mcq-bank-cmpe249/topics/14-llm-style-architectures-emma-mindvla.md
+  h_566954f6ea4a9a 1,5-6,8-9,11-12,14-15,17-18,20-21,23-24,26-27,29-30,32-33,35-36,38-39,43,45-117,120-221,225-226,228-229,231-232
+shared/mcq-bank-cmpe249/topics/15-why-llm-maturity-changed-av.md
+  h_566954f6ea4a9a 1-232
+shared/mcq-bank-cmpe249/topics/16-driving-as-vla-and-vla-robotics.md
+  h_566954f6ea4a9a 1-232
+shared/mcq-bank-cmpe249/topics/17-physical-ai-digital-twin-framework.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/18-reality-check-safety-verification-evaluation.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/19-long-tail-learning-data-engine.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/20-agentic-ai-autonomy-engineering-workflow.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/21-av-industry-platform-history.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/22-dominant-2016-2020-modular-l4-stack.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/23-camera-perception-cnn-detector-era.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/24-camera-hardware-pipeline.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/25-cnn-backbones-resnet.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/26-cnn-backbones-regnet-se.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/27-cnn-backbones-feature-pyramids.md
+  h_566954f6ea4a9a 1,5-6,8-9,11-12,14-15,17-18,20-21,23,26-27,29-30,32-33,35-36,38-39,41,43-201,205-206,208-209,211-212
+shared/mcq-bank-cmpe249/topics/28-classification-vs-detection.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/29-sliding-windows-region-proposals.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/30-rcnn-pipeline.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/31-fast-rcnn.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/32-faster-rcnn-rpn.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/33-two-stage-vs-one-stage-detectors.md
+  h_566954f6ea4a9a 1-232
+shared/mcq-bank-cmpe249/topics/34-yolov3-architecture.md
+  h_566954f6ea4a9a 1-232
+shared/mcq-bank-cmpe249/topics/35-yolov4-systems-recipe.md
+  h_566954f6ea4a9a 1-232
+shared/mcq-bank-cmpe249/topics/36-anatomy-of-modern-detector.md
+  h_566954f6ea4a9a 1-232
+shared/mcq-bank-cmpe249/topics/37-yolov5-building-blocks.md
+  h_566954f6ea4a9a 1-232
+shared/mcq-bank-cmpe249/topics/38-scaled-yolov4.md
+  h_566954f6ea4a9a 1-232
+shared/mcq-bank-cmpe249/topics/39-detection-evaluation-iou-matching.md
+  h_566954f6ea4a9a 1-232
+shared/mcq-bank-cmpe249/topics/40-precision-recall-ap-map-ar.md
+  h_566954f6ea4a9a 1-232
+shared/mcq-bank-cmpe249/topics/41-annotation-formats.md
+  h_566954f6ea4a9a 1,5-6,8-9,11-12,14-15,17-18,20-21,23-24,26-27,29-30,32-33,35-36,38-39,43-201,205-206,208-209,211-212
+shared/mcq-bank-cmpe249/topics/42-kitti-coordinate-frames-calibration.md
+  h_566954f6ea4a9a 1,5-6,8-9,11-12,14-15,17-18,20-21,23-24,26-27,29-30,32-33,35-36,38-39,41,43-201,203,205-206,208-209,211-212
+shared/mcq-bank-cmpe249/topics/43-yolo-family-timeline.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/44-degradation-problem-elan-cspnet.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/45-yolov7-architecture.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/46-yolov8-architecture.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/47-anchor-free-detection.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/48-decoupled-head.md
+  h_566954f6ea4a9a 1-212
+shared/mcq-bank-cmpe249/topics/49-label-assignment-tal.md
+  h_566954f6ea4a9a 1-232
+shared/mcq-bank-cmpe249/topics/50-distribution-focal-loss.md
+  h_566954f6ea4a9a 1-232
+shared/mcq-bank-cmpe249/topics/51-yolo11-c3k2-c2psa-attention.md
+  h_566954f6ea4a9a 1-232
+shared/mcq-bank-cmpe249/topics/52-vision-transformer-vit.md
+  h_566954f6ea4a9a 1,5-6,8-9,11-12,14-15,17-18,20-21,23-24,26-27,29-30,32-33,35-36,38-39,43-221,225-226,228-229,231-232
+shared/mcq-bank-cmpe249/topics/53-detr-set-prediction.md
+  h_566954f6ea4a9a 1-232
+shared/mcq-bank-cmpe249/topics/54-detr-limitations.md
+  h_566954f6ea4a9a 1,5-6,8-9,11-12,14-15,17-18,20-21,23-24,26-27,29-30,32-33,35-36,38-39,43-221,225-226,228-229,231-232
+shared/mcq-bank-cmpe249/topics/55-deformable-detr.md
+  h_566954f6ea4a9a 1,5-6,8-9,11-12,14-15,17-18,20-21,23-24,26-27,29-30,32-33,35-36,38-39,43-221,225-226,228-229,231-232
+shared/mcq-bank-cmpe249/topics/56-dino-detr-improvement-lineage.md
+  h_566954f6ea4a9a 1-234
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "32d58f25e12611eb4bc3b859f7c9ad2623e90ae2",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
