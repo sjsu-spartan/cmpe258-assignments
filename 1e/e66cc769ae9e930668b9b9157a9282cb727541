@@ -1,0 +1,14 @@
+exam-prep/CMPE249-Autonomous/topics/55-deformable-detr/deep-dive.md
+  h_566954f6ea4a9a 1-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "1ee66cc769ae9e930668b9b9157a9282cb727541",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
