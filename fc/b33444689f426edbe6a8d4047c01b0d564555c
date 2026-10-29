@@ -1,0 +1,16 @@
+courses/CMPE249-Autonomous/study-guide/study-material/missed-quiz-questions-gap-analysis.md
+  h_566954f6ea4a9a 1-52
+courses/CMPE249-Autonomous/study-guide/study-material/perception-architecture-and-transformer-evolution.md
+  h_566954f6ea4a9a 1-263
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "fcb33444689f426edbe6a8d4047c01b0d564555c",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
