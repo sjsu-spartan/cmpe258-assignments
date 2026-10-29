@@ -1,0 +1,14 @@
+courses/CMPE253-ThreatIntel/study-guide/study-material/cheatsheet-cmpe253-midterm.tex
+  h_566954f6ea4a9a 28,46-52,55-57,59-61,63-67,70,72,74-78,80,83,85-86,92,95-96,98-100,103,105-109,115,119,123,125-126,132-134,149,151-155,179,181-184,187,211,213-214,216-219,222-225,227,247
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "84ab222766dd98c294bc1320a6acf9c821c9e867",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
