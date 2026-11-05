@@ -1,0 +1,16 @@
+README.md
+  h_566954f6ea4a9a 9-10,13
+agents.md
+  h_566954f6ea4a9a 11-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "a49bd4af991046cc2cfe3381a8c005913b542401",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
