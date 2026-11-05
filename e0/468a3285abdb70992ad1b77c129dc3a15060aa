@@ -1,0 +1,16 @@
+tools/scripts/README.md
+  h_566954f6ea4a9a 68-102
+tools/scripts/sync_quiz_app.py
+  h_566954f6ea4a9a 1-141
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "e0468a3285abdb70992ad1b77c129dc3a15060aa",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
