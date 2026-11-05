@@ -1,0 +1,168 @@
+.github/workflows/deploy-quiz.yml
+  h_566954f6ea4a9a 1-73
+quiz-app/.gitignore
+  h_566954f6ea4a9a 1-13
+quiz-app/README.md
+  h_566954f6ea4a9a 1-53
+quiz-app/data/cmpe249.json
+  h_566954f6ea4a9a 1-30137
+quiz-app/data/cmpe253.json
+  h_566954f6ea4a9a 1-7507
+quiz-app/data/cmpe256.json
+  h_566954f6ea4a9a 1
+quiz-app/data/cmpe258.json
+  h_566954f6ea4a9a 1-21136
+quiz-app/data/cmpe260.json
+  h_566954f6ea4a9a 1
+quiz-app/data/config.json
+  h_566954f6ea4a9a 1-131
+quiz-app/data/formulas-cmpe249.json
+  h_566954f6ea4a9a 1-130
+quiz-app/data/formulas-cmpe253.json
+  h_566954f6ea4a9a 1-62
+quiz-app/data/formulas-cmpe256.json
+  h_566954f6ea4a9a 1-115
+quiz-app/data/formulas-cmpe258.json
+  h_566954f6ea4a9a 1-55
+quiz-app/data/formulas-cmpe260.json
+  h_566954f6ea4a9a 1-108
+quiz-app/guides/cmpe249/l08-two-stage-detectors.md
+  h_566954f6ea4a9a 1-25
+quiz-app/guides/cmpe249/l09-single-stage-yolo.md
+  h_566954f6ea4a9a 1-32
+quiz-app/guides/cmpe249/l10-modern-detectors-losses-metrics.md
+  h_566954f6ea4a9a 1-39
+quiz-app/guides/cmpe249/overview.md
+  h_566954f6ea4a9a 1-39
+quiz-app/guides/cmpe256/m1-similarity-evaluation.html
+  h_566954f6ea4a9a 1-55
+quiz-app/guides/cmpe256/m1-similarity-evaluation.md
+  h_566954f6ea4a9a 1-57
+quiz-app/guides/cmpe256/m2-content-cf.html
+  h_566954f6ea4a9a 1-59
+quiz-app/guides/cmpe256/m2-content-cf.md
+  h_566954f6ea4a9a 1-71
+quiz-app/guides/cmpe256/m3-matrix-factorization.html
+  h_566954f6ea4a9a 1-57
+quiz-app/guides/cmpe256/m3-matrix-factorization.md
+  h_566954f6ea4a9a 1-65
+quiz-app/guides/cmpe256/m4-neural-cf-bandits.html
+  h_566954f6ea4a9a 1-71
+quiz-app/guides/cmpe256/m4-neural-cf-bandits.md
+  h_566954f6ea4a9a 1-74
+quiz-app/guides/cmpe256/m5-graphs-pagerank.html
+  h_566954f6ea4a9a 1-52
+quiz-app/guides/cmpe256/m5-graphs-pagerank.md
+  h_566954f6ea4a9a 1-56
+quiz-app/guides/cmpe256/m6-communities-fairness.html
+  h_566954f6ea4a9a 1-87
+quiz-app/guides/cmpe256/m6-communities-fairness.md
+  h_566954f6ea4a9a 1-101
+quiz-app/guides/cmpe256/overview.html
+  h_566954f6ea4a9a 1-106
+quiz-app/guides/cmpe256/overview.md
+  h_566954f6ea4a9a 1-113
+quiz-app/guides/cmpe260/m09-policy-gradient.html
+  h_566954f6ea4a9a 1-49
+quiz-app/guides/cmpe260/m09-policy-gradient.md
+  h_566954f6ea4a9a 1-56
+quiz-app/guides/cmpe260/m10-trpo-ppo-acktr.html
+  h_566954f6ea4a9a 1-55
+quiz-app/guides/cmpe260/m10-trpo-ppo-acktr.md
+  h_566954f6ea4a9a 1-68
+quiz-app/guides/cmpe260/m11-ddpg-td3-sac.html
+  h_566954f6ea4a9a 1-53
+quiz-app/guides/cmpe260/m11-ddpg-td3-sac.md
+  h_566954f6ea4a9a 1-58
+quiz-app/guides/cmpe260/m12-a2c-a3c.html
+  h_566954f6ea4a9a 1-67
+quiz-app/guides/cmpe260/m12-a2c-a3c.md
+  h_566954f6ea4a9a 1-86
+quiz-app/guides/cmpe260/m13-bc-her-gail.html
+  h_566954f6ea4a9a 1-52
+quiz-app/guides/cmpe260/m13-bc-her-gail.md
+  h_566954f6ea4a9a 1-53
+quiz-app/guides/cmpe260/m15-mbrl-offline.html
+  h_566954f6ea4a9a 1-43
+quiz-app/guides/cmpe260/m15-mbrl-offline.md
+  h_566954f6ea4a9a 1-44
+quiz-app/guides/cmpe260/overview.html
+  h_566954f6ea4a9a 1-118
+quiz-app/guides/cmpe260/overview.md
+  h_566954f6ea4a9a 1-108
+quiz-app/index.dev.html
+  h_566954f6ea4a9a 1-45
+quiz-app/package-lock.json
+  h_566954f6ea4a9a 1-1859
+quiz-app/package.json
+  h_566954f6ea4a9a 1-23
+quiz-app/src/App.tsx
+  h_566954f6ea4a9a 1-264
+quiz-app/src/components/CourseSelection.tsx
+  h_566954f6ea4a9a 1-186
+quiz-app/src/components/FormulaSheet.tsx
+  h_566954f6ea4a9a 1-45
+quiz-app/src/components/Header.tsx
+  h_566954f6ea4a9a 1-68
+quiz-app/src/components/ModeSelection.tsx
+  h_566954f6ea4a9a 1-266
+quiz-app/src/components/ModuleBreakdown.tsx
+  h_566954f6ea4a9a 1-45
+quiz-app/src/components/QuestionCard.tsx
+  h_566954f6ea4a9a 1-64
+quiz-app/src/components/QuizScreen.tsx
+  h_566954f6ea4a9a 1-189
+quiz-app/src/components/ReviewList.tsx
+  h_566954f6ea4a9a 1-164
+quiz-app/src/components/SACard.tsx
+  h_566954f6ea4a9a 1-70
+quiz-app/src/components/StudyGuide.tsx
+  h_566954f6ea4a9a 1-92
+quiz-app/src/components/SummaryScreen.tsx
+  h_566954f6ea4a9a 1-72
+quiz-app/src/hooks/useConfig.ts
+  h_566954f6ea4a9a 1-26
+quiz-app/src/hooks/useQuestions.ts
+  h_566954f6ea4a9a 1-53
+quiz-app/src/hooks/useQuiz.ts
+  h_566954f6ea4a9a 1-133
+quiz-app/src/hooks/useTheme.ts
+  h_566954f6ea4a9a 1-37
+quiz-app/src/hooks/useTimer.ts
+  h_566954f6ea4a9a 1-45
+quiz-app/src/main.tsx
+  h_566954f6ea4a9a 1-10
+quiz-app/src/styles/index.css
+  h_566954f6ea4a9a 1-1475
+quiz-app/src/types/index.ts
+  h_566954f6ea4a9a 1-81
+quiz-app/src/types/mathjax.d.ts
+  h_566954f6ea4a9a 1-16
+quiz-app/src/utils/formatTime.ts
+  h_566954f6ea4a9a 1-8
+quiz-app/src/utils/markdown.ts
+  h_566954f6ea4a9a 1-144
+quiz-app/src/utils/mathjax.ts
+  h_566954f6ea4a9a 1-33
+quiz-app/src/utils/shuffle.ts
+  h_566954f6ea4a9a 1-10
+quiz-app/src/utils/themes.ts
+  h_566954f6ea4a9a 1-27
+quiz-app/src/vite-env.d.ts
+  h_566954f6ea4a9a 1
+quiz-app/tsconfig.json
+  h_566954f6ea4a9a 1-21
+quiz-app/vite.config.ts
+  h_566954f6ea4a9a 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "17ad2c13c79124de83af09e709b3bd928fad1b55",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
