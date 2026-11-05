@@ -1,0 +1,16 @@
+quiz-app/src/components/ModeSelection.tsx
+  h_566954f6ea4a9a 122-147,173-189
+quiz-app/src/styles/index.css
+  h_566954f6ea4a9a 465-474
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "82380d61e38e46473dbee3ef91fd62603192e081",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
