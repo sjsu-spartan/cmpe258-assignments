@@ -1,0 +1,48 @@
+quiz-app/src/hooks/useQuestions.ts
+  h_566954f6ea4a9a 2,7,14-30,35,38-41,45,58
+quiz-app/README.md
+  h_566954f6ea4a9a 29,32-37,69-83
+tools/scripts/sync_quiz_app.py
+  h_566954f6ea4a9a 3-5,9-22,29-30,129-134
+quiz-app/src/styles/index.css
+  h_566954f6ea4a9a 460-490,664-672,721-727,814-832,1096-1105,1200-1202,1218-1230
+quiz-app/src/components/ReviewList.tsx
+  h_566954f6ea4a9a 9-12,17,73,75,77,90-97,130-139
+tools/scripts/README.md
+  h_566954f6ea4a9a 85-102,109
+quiz-app/src/hooks/useQuiz.ts
+  h_566954f6ea4a9a 2,27-29,70-89,121-145,162-168,179-182,185,188-189
+quiz-app/src/components/SummaryScreen.tsx
+  h_566954f6ea4a9a 17-23,27-28,36-39,41-44,59,61-71,85-91,96
+quiz-app/src/components/QuizScreen.tsx
+  h_566954f6ea4a9a 5,15-18,21,36,39,47,49-51,55,69,103-115,123-125,132-138,152,154-155,159,217-221
+tools/scripts/generate_mock_exams.py
+  h_566954f6ea4a9a 1-185
+quiz-app/src/components/ExamSACard.tsx
+  h_566954f6ea4a9a 1-37
+quiz-app/data/exams-cmpe249.json
+  h_566954f6ea4a9a 1-4572
+quiz-app/src/App.tsx
+  h_566954f6ea4a9a 15,19,73-79,88-91,105-108,124-127,131-143,237,239,252,255,273-276
+quiz-app/src/components/ModeSelection.tsx
+  h_566954f6ea4a9a 2,8,10,92,141-161
+quiz-app/src/components/QuestionCard.tsx
+  h_566954f6ea4a9a 11-17,28,30,56-58
+quiz-app/data/exams-cmpe258.json
+  h_566954f6ea4a9a 1-4572
+quiz-app/data/config.json
+  h_566954f6ea4a9a 11,14,22,25
+quiz-app/src/types/index.ts
+  h_566954f6ea4a9a 19-37,63-66,86-94,97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "4c6deaa7338b3888ccb1f8f135004a628d623284",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
