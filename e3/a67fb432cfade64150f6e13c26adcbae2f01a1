@@ -1,0 +1,16 @@
+courses/CMPE249-Autonomous/homework/HW2_Object_Detection_TrackB/HW2_TrackB_Report.tex
+  h_566954f6ea4a9a 1-742
+courses/CMPE249-Autonomous/homework/HW2_Object_Detection_TrackB/src/generate_diagrams.py
+  h_566954f6ea4a9a 1-240
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "e3a67fb432cfade64150f6e13c26adcbae2f01a1",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
