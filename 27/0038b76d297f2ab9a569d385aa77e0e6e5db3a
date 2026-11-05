@@ -1,0 +1,19 @@
+agents.md
+  s_5fee71701c5112::t_877ac8fdaae59f 237
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "270038b76d297f2ab9a569d385aa77e0e6e5db3a",
+  "prompts": {},
+  "sessions": {
+    "s_5fee71701c5112": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "46ae93d0-d5ad-4e0a-a4d9-e6c425bff1ba",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
