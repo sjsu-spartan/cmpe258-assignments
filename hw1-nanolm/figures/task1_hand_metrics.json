@@ -1,0 +1,36 @@
+[
+  {
+    "run": "gpt_modern_s1337",
+    "val_tokens": 111360,
+    "val_bytes": 111360,
+    "total_nats": 163376.03665774775,
+    "logged_val_loss": 1.4670980303317867,
+    "recomputed_loss": 1.4670980303317867,
+    "logged_val_ppl": 4.336632088286532,
+    "recomputed_ppl": 4.336632088286532,
+    "ppl_abs_diff": 0.0,
+    "bits_per_token": 2.116575052857635,
+    "bytes_per_token": 1.0,
+    "tokens_per_byte": 1.0,
+    "logged_val_bpb": 2.1165750528576344,
+    "recomputed_bpb": 2.116575052857635,
+    "bpb_abs_diff": 4.440892098500626e-16
+  },
+  {
+    "run": "lstm_s1337",
+    "val_tokens": 111360,
+    "val_bytes": 111360,
+    "total_nats": 164709.34038253082,
+    "logged_val_loss": 1.479070944527037,
+    "recomputed_loss": 1.479070944527037,
+    "logged_val_ppl": 4.388866285976993,
+    "recomputed_ppl": 4.388866285976993,
+    "ppl_abs_diff": 0.0,
+    "bits_per_token": 2.133848316792111,
+    "bytes_per_token": 1.0,
+    "tokens_per_byte": 1.0,
+    "logged_val_bpb": 2.133848316792111,
+    "recomputed_bpb": 2.133848316792111,
+    "bpb_abs_diff": 0.0
+  }
+]
