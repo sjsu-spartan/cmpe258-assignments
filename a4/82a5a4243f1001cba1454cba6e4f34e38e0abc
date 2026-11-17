@@ -1,0 +1,22 @@
+quiz-app/src/components/ModeSelection.tsx
+  s_a98468ff9786d5::t_3a06b1f3d3eeef 60-80
+  s_a98468ff9786d5::t_57ff47bc77ae47 99-100,102
+  s_a98468ff9786d5::t_1196ffe931abb9 91-94
+  s_a98468ff9786d5::t_5f3eb9ff1afeea 39-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "a482a5a4243f1001cba1454cba6e4f34e38e0abc",
+  "prompts": {},
+  "sessions": {
+    "s_a98468ff9786d5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e2cc8412-eb4c-4c5b-b47a-e167e9f33abc",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
