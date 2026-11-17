@@ -1,0 +1,21 @@
+quiz-app/data/cmpe258.json
+  s_a98468ff9786d5::t_c7ae28638454e5 21135-24024
+quiz-app/data/cmpe249.json
+  s_a98468ff9786d5::t_c7ae28638454e5 30136-34335
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "6b8fbfa0cff00d22120929f46455e990a9a76c81",
+  "prompts": {},
+  "sessions": {
+    "s_a98468ff9786d5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e2cc8412-eb4c-4c5b-b47a-e167e9f33abc",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
