@@ -1,0 +1,107 @@
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/34-ewma-cusum-arl.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/41-uncertainty-bands-and-calibration.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/47-fairness-metrics-and-threshold-tradeoffs.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/27-explanation-method-selector.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/36-composite-score-weights-floors.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+tools/scripts/tag_new_tiers.py
+  s_a98468ff9786d5::t_df66dca16d6144 40-43
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/54-red-team-severity-and-residual-risk.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/43-counterfactual-recourse.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/37-audit-sample-size-documentation-debt.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/00-adversarial-training.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,184,188,192
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/31-psi-drift-statistics.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/40-trust-calibration-reliance.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/20-lime-weighted-surrogate.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/32-impact-ratio-significance.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/42-control-patterns-and-review-routing.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/58-scenarios-and-case-study.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/23-explanation-assurance-score.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/63-least-privilege-tool-guard-and-token-budget.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/56-awtcs-coverage-score.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/60-provenance-watermarking-and-c2pa.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/50-source-priority-scoring-and-funnel.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/66-nist-ai-rmf-iso-42001-maturity-scoring.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/67-defense-in-depth-stack-and-frontier-gpai.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/21-exact-shap-enumeration.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/33-robust-z-scores.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/65-tee-attestation-and-confidential-ai.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/62-owasp-llm-risks-and-likelihood-impact-scoring.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/44-rst-design-and-hcai-guidelines.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/35-monitoring-panel-incident-metrics-query-entropy.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/22-stability-faithfulness-tests.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/25-gam-shape-functions.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/61-green-list-watermark-z-test.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/30-monte-carlo-risk-scores.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/51-severity-triage-and-containment.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,45,51,60,69,78,87,96,105,114,123,132,141,150,159,168,177,186,197,201,205
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/55-pmri-release-gate.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/53-tevv-composite-readiness-gate.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/52-kpi-dashboard-and-decision-latency.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/64-supply-chain-slsa-sigstore-digest-compare.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/26-pdp-vs-ale.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/57-program-cycle-and-governance-thresholds.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/28-cheapest-recourse.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/38-case-studies-zillow-amazon.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/24-attribution-drift-index.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/45-drift-monitoring-and-alarms.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/46-stakeholder-impact-matrix-afst.md
+  s_a98468ff9786d5::t_dbf6992d47f5df 5,9,13,17,21,25,29,33,37,41,47,56,65,74,83,92,101,110,119,128,137,146,155,164,173,182,193,197,201
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "76b0b85abbc4973d27b0050b1cd11033b444d5c3",
+  "prompts": {},
+  "sessions": {
+    "s_a98468ff9786d5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e2cc8412-eb4c-4c5b-b47a-e167e9f33abc",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
