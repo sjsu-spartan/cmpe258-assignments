@@ -1,0 +1,375 @@
+courses/CMPE258-DeepLearning/study-guide/practice-questions/46-nlg-and-encoder-decoder-limits.md
+  s_c22fa6af42cdbc::t_f706b2a7e6344b 58,60-61,67-68,70,121-124,130-133,166-169
+courses/CMPE258-DeepLearning/study-guide/practice-questions/14-sgd-sgd-with-momentum-and-nesterov-momentum.md
+  s_c22fa6af42cdbc::t_532e53dd321cbe 57-60,66-69,75-78,93-96,102-105,120-123,129-132,138-141,183-186,192-195
+courses/CMPE258-DeepLearning/study-guide/practice-questions/11-dynamic-vs-static-computation-graphs.md
+  s_c22fa6af42cdbc::t_ea8bfe746c73d0 58,60,75,78,84,86,111,114,120-121,156-157,166,168,174,176
+  s_c22fa6af42cdbc::t_aa39a9f55fccb3 57,59,66,68-69,76-77,85,87,112-113,122-123,130-132,138-141,158-159,165,167,175,177,183-186
+courses/CMPE249-Autonomous/study-guide/practice-questions/09-bev-design-space.md
+  s_c22fa6af42cdbc::t_39d1c35ece3ab8 111,113
+  s_c22fa6af42cdbc::t_61b6c0eb95c3b4 94-96,102,104-105,112,114,130-132,138,140-141,147-148,150,156-159,174-177,202-204,219-220,222,228-230
+courses/CMPE258-DeepLearning/study-guide/practice-questions/57-grpo-objective-group-advantage-and-kl-term.md
+  s_c22fa6af42cdbc::t_b5d98d598f1c40 57-60,66,68-69,75-78,93-96
+courses/CMPE249-Autonomous/study-guide/practice-questions/67-driving-stack-tesla-public-stack-and-research-strategy.md
+  s_c22fa6af42cdbc::t_2cca6892abf6cb 192
+  s_c22fa6af42cdbc::t_72cc91aeec60b5 94-96,120-122,166-168,174,176-177,193-195
+courses/CMPE249-Autonomous/study-guide/practice-questions/16-driving-as-vla-and-vla-robotics.md
+  s_c22fa6af42cdbc::t_e3b099c3fe4d30 58-60,111-112,114,147-148,150,174,176-177,185,210,212-213,222,228-231
+  s_c22fa6af42cdbc::t_4d98587ea862e3 183-184,186,192-194,211,221
+  s_c22fa6af42cdbc::t_6e159e5f3fcc39 219-220
+courses/CMPE249-Autonomous/study-guide/practice-questions/05-sae-automation-levels-l0-l5.md
+  s_c22fa6af42cdbc::t_66042925c1a175 75-76,78,84-87,94-96,102,104-105,111-112,114,138,140-141,147-148,150,156-159,166-168,174,176-177,203-204
+  s_c22fa6af42cdbc::t_179fc8dfd52cff 161
+  s_c22fa6af42cdbc::t_75b5e2579ec306 113,201-202
+courses/CMPE249-Autonomous/study-guide/practice-questions/12-why-end-to-end-driving-came-back.md
+  s_c22fa6af42cdbc::t_6f6bf64ba85242 94-96,102,104-105,111-112,114,129-132,174,176-177,192-194,201-204,210,212-213,219-220,222,228-231
+courses/CMPE249-Autonomous/study-guide/practice-questions/10-why-everyone-moved-to-bev.md
+  s_c22fa6af42cdbc::t_61b6c0eb95c3b4 58-60,75-76,78,102,104-105,120-122,210,212-213,219-220,222,228-229
+  s_c22fa6af42cdbc::t_39d1c35ece3ab8 230-231
+courses/CMPE258-DeepLearning/study-guide/practice-questions/41-sentence-embeddings-and-sbert.md
+  s_c22fa6af42cdbc::t_817877c16a6cae 49-52,67-70,76-78,121-124,148-151,166-169,175-178
+courses/CMPE258-DeepLearning/study-guide/practice-questions/06-swish-glu-and-swiglu.md
+  s_c22fa6af42cdbc::t_a91900bb27dcbe 57,66,68-69,86-87,93,120,123,129,139,147-150,175,185
+  s_c22fa6af42cdbc::t_6f6bf64ba85242 58-60,84-85,94-96,121-122,130-132,138,140-141,174,176-177,183-184,186
+courses/CMPE249-Autonomous/study-guide/practice-questions/54-detr-limitations.md
+  s_c22fa6af42cdbc::t_b71da292e0ba9d 183,222,228
+  s_c22fa6af42cdbc::t_1dd321c8d7d4a0 85,147
+  s_c22fa6af42cdbc::t_ffe9f6cd9a430f 66,68-69,84,86-87,94-96,138-141,148-150,184,186,202-204,219-221,229-231
+courses/CMPE249-Autonomous/study-guide/practice-questions/43-yolo-family-timeline.md
+  s_c22fa6af42cdbc::t_97444dfcb1fb64 166-168,192-194
+courses/CMPE249-Autonomous/study-guide/practice-questions/41-annotation-formats.md
+  s_c22fa6af42cdbc::t_3d0a2f7027b90b 66-69,111-114,138-141,156-158,165-168,174-177,183-186,192-195,202-204
+courses/CMPE258-DeepLearning/study-guide/practice-questions/23-googlenet-and-the-inception-bottleneck.md
+  s_c22fa6af42cdbc::t_731b336196f703 165
+  s_c22fa6af42cdbc::t_3a83441099a74c 57,67,87,103,129,139,149
+  s_c22fa6af42cdbc::t_10c7f8a3c3c97a 58,60,68-69,75-78,84-86,102,104-105,130-132,138,140-141,147-148,166-168,174,176-177
+  s_c22fa6af42cdbc::t_a3980d7421dff8 59,66,150
+courses/CMPE249-Autonomous/study-guide/practice-questions/47-anchor-free-detection.md
+  s_c22fa6af42cdbc::t_f7061b2683ddb0 75,183,185
+  s_c22fa6af42cdbc::t_d2c87b3eebefd0 76-77
+  s_c22fa6af42cdbc::t_c6eaa13e21e848 78,93-96,102,104-105,111-114,138-141,147-148,150,165-168,184,186,219-222
+courses/CMPE249-Autonomous/study-guide/practice-questions/17-physical-ai-digital-twin-framework.md
+  s_c22fa6af42cdbc::t_6e159e5f3fcc39 84-86,111-112,114,166-168,183-184,186,228-231
+courses/CMPE258-DeepLearning/study-guide/practice-questions/21-convolution-variants-and-pooling.md
+  s_c22fa6af42cdbc::t_e41b4895c01483 84-87,102-105,120-123,129-132,156-159,165-168,174-177
+courses/CMPE258-DeepLearning/study-guide/practice-questions/30-knowledge-distillation.md
+  s_c22fa6af42cdbc::t_3a83441099a74c 89,197
+  s_c22fa6af42cdbc::t_a3980d7421dff8 87,194
+  s_c22fa6af42cdbc::t_bedc071898f1bc 59-62,86,88,95-98,104-107,113-116,122-125,131-134,140-143,167-170,176-179,185-188,195-196
+courses/CMPE258-DeepLearning/study-guide/practice-questions/53-ppo-four-models-and-the-training-loop.md
+  s_c22fa6af42cdbc::t_d31fae3884e507 125-128,170,172-173
+courses/CMPE249-Autonomous/study-guide/practice-questions/11-bev-as-representation-layer.md
+  s_c22fa6af42cdbc::t_39d1c35ece3ab8 129-132,165-167,175,228,230-231
+  s_c22fa6af42cdbc::t_61b6c0eb95c3b4 94-96,168,174,176-177,192-194,229
+courses/CMPE249-Autonomous/study-guide/practice-questions/39-detection-evaluation-iou-matching.md
+  s_c22fa6af42cdbc::t_c4878db286cd57 57-60,102-105,111-114,120-123,165-168,174-177,183-186,201-204,210-213,219-222,228-231
+courses/CMPE249-Autonomous/study-guide/practice-questions/14-llm-style-architectures-emma-mindvla.md
+  s_c22fa6af42cdbc::t_e3b099c3fe4d30 58-60,75-76,78,102,104-105,138,140-141,174,176-177,183-184,186
+courses/CMPE258-DeepLearning/study-guide/practice-questions/32-bptt-teacher-forcing-and-vanishing-exploding-gradients.md
+  s_c22fa6af42cdbc::t_19b1698dc207a2 60,62,104,106-107,113-114,116,158-160,185-186
+  s_c22fa6af42cdbc::t_4244c47eb24473 59,61,86-89,105,115,122-125,131-134,149-152,161,167-170,176-179,187,194-197
+  s_c22fa6af42cdbc::t_6f6bf64ba85242 188
+courses/CMPE249-Autonomous/study-guide/practice-questions/65-dpt-vision-transformer-for-dense-prediction.md
+  s_c22fa6af42cdbc::t_8e16789e401c67 111-112,114,120-122,166-168
+courses/CMPE258-DeepLearning/study-guide/practice-questions/36-the-transformer-architecture.md
+  s_c22fa6af42cdbc::t_b0d7d53e3720b9 62,71,86-89,96,104-107,113-116,131-134,167-170,176-179
+  s_c22fa6af42cdbc::t_cab370bf30e169 59-61,68-70,77-80,95,97-98,122-125
+courses/CMPE249-Autonomous/study-guide/practice-questions/15-why-llm-maturity-changed-av.md
+  s_c22fa6af42cdbc::t_e3b099c3fe4d30 58-60,75-76,78,138,140-141,147-148,150,156-159,166-168,174,176-177,192-194,221,231
+  s_c22fa6af42cdbc::t_19e633e79f9d56 228-230
+  s_c22fa6af42cdbc::t_4d98587ea862e3 219-220,222
+courses/CMPE258-DeepLearning/study-guide/practice-questions/08-chain-rule-backpropagation-and-the-jacobian.md
+  s_c22fa6af42cdbc::t_14e43a524bed73 60,93,96,103-104,112-113,122,175,177,183,193-194
+  s_c22fa6af42cdbc::t_8852cca0720cb0 57-59,94-95,102,105,111,114,120-121,123,174,176,184-186,192,195
+courses/CMPE249-Autonomous/study-guide/practice-questions/37-yolov5-building-blocks.md
+  s_c22fa6af42cdbc::t_6f6bf64ba85242 66-69,84-87,102-105,183-186,192-195
+courses/CMPE249-Autonomous/study-guide/practice-questions/18-reality-check-safety-verification-evaluation.md
+  s_c22fa6af42cdbc::t_6e159e5f3fcc39 58-60,111-112,114,130-132,147-148,150,156-158,210,212-213,228-231
+courses/CMPE249-Autonomous/study-guide/practice-questions/07-tesla-hydranet.md
+  s_c22fa6af42cdbc::t_5ef02b0b6e5de6 75-78,102-105,111-112,114,120-122,130-132,138,140-141,147-148,150,174-177,183-184,186,192-194,202-204,210,212-213,219-220,222
+  s_c22fa6af42cdbc::t_88814c46b94837 129,185
+courses/CMPE258-DeepLearning/study-guide/practice-questions/25-normalization-layers-batchnorm-layernorm-instancenorm-groupnorm.md
+  s_c22fa6af42cdbc::t_3a83441099a74c 67,77,87,103,113,123,129,159,165,185
+  s_c22fa6af42cdbc::t_f5b0aaec200ac8 58-60,66,68-69,75-76,78,84-86,94-96,102,104-105,111-112,114,121-122,130-132,156,158,167-168,183-184,186
+  s_c22fa6af42cdbc::t_a3980d7421dff8 120,157,166
+courses/CMPE258-DeepLearning/study-guide/practice-questions/48-why-decoder-only-models-won.md
+  s_c22fa6af42cdbc::t_9ce3ae51479df4 76-79,86-88,130,132-133,148-150,158-160
+courses/CMPE249-Autonomous/study-guide/practice-questions/20-agentic-ai-autonomy-engineering-workflow.md
+  s_c22fa6af42cdbc::t_19e633e79f9d56 102,104-105,156-159,219-220,222,228-231
+courses/CMPE258-DeepLearning/study-guide/practice-questions/37-transformer-decoder-and-pytorch-attention.md
+  s_c22fa6af42cdbc::t_9b4d5669f76613 93-94,170-171,190-191
+  s_c22fa6af42cdbc::t_cab370bf30e169 66-69,95-96,129-132,138-141,156-159,172-173,188-189
+courses/CMPE249-Autonomous/study-guide/practice-questions/23-camera-perception-cnn-detector-era.md
+  s_c22fa6af42cdbc::t_72cc91aeec60b5 228-230
+  s_c22fa6af42cdbc::t_19e633e79f9d56 75-78,138,140-141,165-168,231
+courses/CMPE249-Autonomous/study-guide/practice-questions/19-long-tail-learning-data-engine.md
+  s_c22fa6af42cdbc::t_6e159e5f3fcc39 94-96,111-112,114,138,140-141
+courses/CMPE249-Autonomous/study-guide/practice-questions/02-the-bottleneck-timeline-2015-2026.md
+  s_c22fa6af42cdbc::t_8db1ed1d29a55d 95-96,112,114,156,158,174,177,210,213
+  s_c22fa6af42cdbc::t_09cf2f68992f17 94,111,157,176,212
+courses/CMPE249-Autonomous/study-guide/practice-questions/33-two-stage-vs-one-stage-detectors.md
+  s_c22fa6af42cdbc::t_f72f8e63bc01a7 183-186,192-195,201-204,210-213,219-222,228-231
+courses/CMPE258-DeepLearning/study-guide/practice-questions/39-bert-fine-tuning-and-extractive-qa.md
+  s_c22fa6af42cdbc::t_89ed70fadb5abd 93-96,102-105,111-114,120-123,138-139,145-148,172-175,181-184,190-193,199-202
+  s_c22fa6af42cdbc::t_fa86d93924ac0d 136-137
+courses/CMPE258-DeepLearning/study-guide/practice-questions/29-efficient-cnn-efficientnet-regnet-and-bit.md
+  s_c22fa6af42cdbc::t_2d53644a61245e 59-62,68,70-71,77-80,86-89,104,106-107,131-134,149-152,158-160,168-170,176-179,185-188,194-197
+  s_c22fa6af42cdbc::t_3a83441099a74c 105,161,167
+courses/CMPE258-DeepLearning/study-guide/practice-questions/42-sbert-loss-functions-and-cosine-similarity.md
+  s_c22fa6af42cdbc::t_a7908703e917f5 60-61,94,96-97,122-124,160,169
+  s_c22fa6af42cdbc::t_193856203e59af 158
+  s_c22fa6af42cdbc::t_56acdbb5f2566e 157,159,166-168
+courses/CMPE258-DeepLearning/study-guide/practice-questions/35-attention-mechanism-and-the-bottleneck-problem.md
+  s_c22fa6af42cdbc::t_b0d3b96377125d 59-61,68-69,71,86-89,113,115-116,149-151,194-195,197
+  s_c22fa6af42cdbc::t_bb298ea9046f83 62,70,95-98,114,131-134,140-143,152,158-161,176-179,185-188,196
+courses/CMPE249-Autonomous/study-guide/practice-questions/62-lidar-3d-representations-and-detector-families.md
+  s_c22fa6af42cdbc::t_c7318168b86ee3 84-87,120-122,138,140-141,165-168,192-194
+courses/CMPE258-DeepLearning/study-guide/practice-questions/22-cnn-history-lenet-alexnet-and-vggnet.md
+  s_c22fa6af42cdbc::t_6a39a292a37afc 156-158
+  s_c22fa6af42cdbc::t_e41b4895c01483 57-60,66-69,84-87,93-96,102-105,120-123,129-132,138-141,147-150,166-168
+courses/CMPE258-DeepLearning/study-guide/practice-questions/18-dropout-mechanism-train-vs-test-time.md
+  s_c22fa6af42cdbc::t_6f6bf64ba85242 66-69,75-78,84-87,102-105,111-114,129-132,156-159,183-186
+courses/CMPE258-DeepLearning/study-guide/practice-questions/26-efficient-cnn-resnext-and-densenet.md
+  s_c22fa6af42cdbc::t_a3980d7421dff8 66,76,84,104,166,186
+  s_c22fa6af42cdbc::t_3a83441099a74c 67,77,87,103,113,123,165,175,185
+  s_c22fa6af42cdbc::t_29ea3e954f7f92 68-69,75,78,85-86,102,105,111-112,114,120-122,147-148,150,167-168,174,176-177,183-184
+courses/CMPE249-Autonomous/study-guide/practice-questions/40-precision-recall-ap-map-ar.md
+  s_c22fa6af42cdbc::t_5cb641e66f13f6 75-76,78,84-86,120-122,150,202-204,219-222,228-231
+  s_c22fa6af42cdbc::t_0ea9ba6e6b8954 147-149,183-184,186,192-195
+  s_c22fa6af42cdbc::t_3d0a2f7027b90b 185
+courses/CMPE249-Autonomous/study-guide/practice-questions/04-vision-language-action-vla-intro.md
+  s_c22fa6af42cdbc::t_6c21918d15c445 58-60,75-76,78,94,96,148,174,176-177,183-184,186,192-194,202-204,219-220,222
+  s_c22fa6af42cdbc::t_f7061b2683ddb0 93,95,147,150
+courses/CMPE249-Autonomous/study-guide/practice-questions/28-classification-vs-detection.md
+  s_c22fa6af42cdbc::t_ef99d8cd1c23a6 93,96,120-122,183-186,201,203-204,229-231
+  s_c22fa6af42cdbc::t_ad494d22f240b3 94-95,202,228
+courses/CMPE258-DeepLearning/study-guide/practice-questions/47-gpt-decoder-only-architecture-and-pretraining.md
+  s_c22fa6af42cdbc::t_f706b2a7e6344b 50-52,76-78,86-88,130-133,139-142,157-160
+courses/CMPE258-DeepLearning/study-guide/practice-questions/05-mle-framework-and-gaussian-to-mse-derivation.md
+  s_c22fa6af42cdbc::t_a91900bb27dcbe 57,60,77-78,84-87,93-96,113,138-141,147-150,159,165,175,185,195
+  s_c22fa6af42cdbc::t_25c04883f7947b 58-59,75-76,111-112,114,156-158,166-168,174,176-177,183-184,186,192-194
+courses/CMPE258-DeepLearning/study-guide/practice-questions/51-bits-per-byte-and-tokenizer-independent-evaluation.md
+  s_c22fa6af42cdbc::t_9ce3ae51479df4 130,132-133,175-176,178
+courses/CMPE249-Autonomous/study-guide/practice-questions/72-detr3d-sparse-3d-object-queries.md
+  s_c22fa6af42cdbc::t_d64ffb1977e12e 68,70-71
+  s_c22fa6af42cdbc::t_16d8d2915bcd24 104,106-107,132-134,140,142-143,168-170,185-186,188
+courses/CMPE258-DeepLearning/study-guide/practice-questions/44-rag-retrieval-metrics-benchmarks-and-seq2seq.md
+  s_c22fa6af42cdbc::t_a7908703e917f5 50-52,86-88,112-114,122-124
+  s_c22fa6af42cdbc::t_56acdbb5f2566e 58-61,131,133,139-142,149,151,157-160
+  s_c22fa6af42cdbc::t_4e006ed379834b 130,132,148,150
+courses/CMPE258-DeepLearning/study-guide/practice-questions/33-lstm-gates-cell-state-gradient-flow.md
+  s_c22fa6af42cdbc::t_5649083217e1b0 60-62,68,70,77-80,86-89,106-107,113-116,122-125,142,169-170,185,188,194-195
+  s_c22fa6af42cdbc::t_914227666d5b97 59,69,71,104-105,140-141,143,167-168,186-187,196-197
+courses/CMPE258-DeepLearning/study-guide/practice-questions/04-major-learning-paradigms.md
+  s_c22fa6af42cdbc::t_a4f3a44ab54a25 57-60,67,75-78,86-87,93-96,103,120-122,149,159,195
+  s_c22fa6af42cdbc::t_f23aff0d5a7be3 66,68-69,84-85,102,104-105,147-148,150,156-158,192-194
+courses/CMPE249-Autonomous/study-guide/practice-questions/68-camera-3d-detection-timeline-fcos3d-and-pgd.md
+  s_c22fa6af42cdbc::t_72cc91aeec60b5 75-76,78,166-168,174,176-177
+courses/CMPE249-Autonomous/study-guide/practice-questions/60-pointpillars-loss-training-and-nms-inference.md
+  s_c22fa6af42cdbc::t_c7318168b86ee3 75-76,78,102,104-105,120-122,130-132,147-148,150,156-158,166-168,183-184,186
+courses/CMPE258-DeepLearning/study-guide/practice-questions/54-ppo-clipped-objective-kl-penalty-and-reward-hacking.md
+  s_c22fa6af42cdbc::t_d31fae3884e507 54-56,179-180,182,188-190,198-200
+courses/CMPE249-Autonomous/study-guide/practice-questions/52-vision-transformer-vit.md
+  s_c22fa6af42cdbc::t_99fc1a85966518 58-60,95-96,102,104-105,130-132,138,140-141,166-168,174,176-177,192-194,210,212-213,220,222,228-229
+  s_c22fa6af42cdbc::t_3f8174e1bb49bd 94,219,230
+courses/CMPE258-DeepLearning/study-guide/practice-questions/52-rlhf-as-a-reinforcement-learning-problem-and-pipeline.md
+  s_c22fa6af42cdbc::t_d31fae3884e507 80-82,162-164,170,172-173,179-180,182
+courses/CMPE249-Autonomous/study-guide/practice-questions/06-classical-modular-av-stack.md
+  s_c22fa6af42cdbc::t_66042925c1a175 102,104-105,111-112,114,120-122,132,149-150,166-168,228-230
+  s_c22fa6af42cdbc::t_75b5e2579ec306 129-131,147-148,220
+  s_c22fa6af42cdbc::t_88814c46b94837 221-222
+  s_c22fa6af42cdbc::t_5ef02b0b6e5de6 219
+courses/CMPE258-DeepLearning/study-guide/practice-questions/12-pytorch-loss-functions-l1-mse-and-smooth-l1.md
+  s_c22fa6af42cdbc::t_af0f054f47ef79 66-68,75-78,93-95,102-104,129-132,138-141,156-159,165-168,192-195
+courses/CMPE249-Autonomous/study-guide/practice-questions/46-yolov8-architecture.md
+  s_c22fa6af42cdbc::t_fd75048ef2352e 159
+  s_c22fa6af42cdbc::t_1f13fd4ca50433 94-96,138-141,147-150,156-158,174-177,183-186,203-204,210,212-213
+  s_c22fa6af42cdbc::t_c6eaa13e21e848 201-202,211
+courses/CMPE249-Autonomous/study-guide/practice-questions/45-yolov7-architecture.md
+  s_c22fa6af42cdbc::t_fd75048ef2352e 149
+  s_c22fa6af42cdbc::t_1f13fd4ca50433 66-69,147-148,150,166-168,202-204
+  s_c22fa6af42cdbc::t_c6eaa13e21e848 201
+courses/CMPE249-Autonomous/study-guide/practice-questions/29-sliding-windows-region-proposals.md
+  s_c22fa6af42cdbc::t_ad494d22f240b3 131,166
+  s_c22fa6af42cdbc::t_ef99d8cd1c23a6 84-86,120-121,130,140-141,147,150,156-157,167
+  s_c22fa6af42cdbc::t_6f6bf64ba85242 112-113,116,122-123,125,129,132,134,138-139,143,148-149,152,158-159,161,165,168,170
+courses/CMPE249-Autonomous/study-guide/practice-questions/49-label-assignment-tal.md
+  s_c22fa6af42cdbc::t_d48c29f754f10c 147,149,174-175,210-211,228,231
+  s_c22fa6af42cdbc::t_610009b0f31ee1 84-86,93-96,129-132,138-141,148,150,156-159,165-168,176-177,183-186,192-195,212-213,229-230
+courses/CMPE258-DeepLearning/study-guide/practice-questions/02-emergence-general-cs-vs-deep-learning.md
+  s_c22fa6af42cdbc::t_fb996839c14a48 57,60,67,77,93,103,113,122-123,165,175,185
+  s_c22fa6af42cdbc::t_d2d67b162b0d52 95,105,167-168,174,177
+  s_c22fa6af42cdbc::t_9e3a456806a5d0 58-59,66,68-69,75-76,78,94,96,102,104,111-112,114,120-121,166,176,183-184,186
+courses/CMPE258-DeepLearning/study-guide/practice-questions/34-gru-gated-recurrent-unit.md
+  s_c22fa6af42cdbc::t_bb298ea9046f83 159,161
+  s_c22fa6af42cdbc::t_7efea4307bca6e 59-62,77-80,86-89,104-107,113-116,122-125,149-152,158,160,176-179,185-188,194-197
+courses/CMPE258-DeepLearning/study-guide/practice-questions/27-efficient-cnn-squeezenet-and-se-net.md
+  s_c22fa6af42cdbc::t_3a83441099a74c 93,129,149,165
+  s_c22fa6af42cdbc::t_a3980d7421dff8 95,132,150
+  s_c22fa6af42cdbc::t_16560119a43c6f 75-78,94,96,111-114,120-123,130-131,138,140-141,147-148,166-168,192-195
+courses/CMPE258-DeepLearning/study-guide/practice-questions/31-rnn-fundamentals.md
+  s_c22fa6af42cdbc::t_3a83441099a74c 89
+  s_c22fa6af42cdbc::t_bea2337d962877 59-62,68-71,86-88,95-98,122-125,131-134,158-161,176-179,194-197
+courses/CMPE258-DeepLearning/study-guide/practice-questions/28-efficient-cnn-mobilenet-v1-and-v2.md
+  s_c22fa6af42cdbc::t_4e006ed379834b 59-62,68-71,77-78,80,96,98,104,106,113-114,123-124,131-134,140-143,158-161,176,178-179,185-188
+  s_c22fa6af42cdbc::t_3a83441099a74c 95,105,115,125,177
+  s_c22fa6af42cdbc::t_a3980d7421dff8 97,107,116,122
+courses/CMPE249-Autonomous/study-guide/practice-questions/34-yolov3-architecture.md
+  s_c22fa6af42cdbc::t_6f6bf64ba85242 93-96,102,104-105,111-114,147-150,156-159,183-186,192-195,201-204,210-213,219-220,222,228-231
+courses/CMPE258-DeepLearning/study-guide/practice-questions/15-adagrad-rmsprop-and-the-adaptive-learning-rate-problem.md
+  s_c22fa6af42cdbc::t_2d53644a61245e 111-112,123,138,140,147-148
+  s_c22fa6af42cdbc::t_532e53dd321cbe 57-60,75-78,84-87,102-105,113-114,120-122,129-132,139,141,149-150,183-186,192-195
+courses/CMPE249-Autonomous/study-guide/practice-questions/35-yolov4-systems-recipe.md
+  s_c22fa6af42cdbc::t_6f6bf64ba85242 66-69,84-87,93-96,111-114,147-150,156-159,165-168,183-184,186,228-231
+courses/CMPE249-Autonomous/study-guide/practice-questions/73-hungarian-matching-training-without-nms.md
+  s_c22fa6af42cdbc::t_bf73a721c3452a 60-62,77-78,80,131-134,149-152,176,178-179,194-196
+courses/CMPE258-DeepLearning/study-guide/practice-questions/13-pytorch-loss-functions-crossentropy-nll-bce-and-bcewithlogits.md
+  s_c22fa6af42cdbc::t_af0f054f47ef79 75-78,93-96,111-114,120-123,129,147-150,156-159,165-168,174-177
+  s_c22fa6af42cdbc::t_532e53dd321cbe 130-132
+courses/CMPE249-Autonomous/study-guide/practice-questions/48-decoupled-head.md
+  s_c22fa6af42cdbc::t_f7061b2683ddb0 58,221-222,228,231
+  s_c22fa6af42cdbc::t_c6eaa13e21e848 60,84-86,147-150,156-159,219-220,229-230
+  s_c22fa6af42cdbc::t_d2c87b3eebefd0 57,59
+courses/CMPE249-Autonomous/study-guide/practice-questions/32-faster-rcnn-rpn.md
+  s_c22fa6af42cdbc::t_f72f8e63bc01a7 57-60,84-86,121-123,138-141,165-168,174-177,192-195,201-204,210-213,219-222,228-231
+  s_c22fa6af42cdbc::t_70a4098008aa66 120
+courses/CMPE258-DeepLearning/study-guide/practice-questions/50-perplexity-and-cross-entropy-evaluation.md
+  s_c22fa6af42cdbc::t_9ce3ae51479df4 67-70,130,132-133,139-140,142,158-160,175-176,178
+courses/CMPE258-DeepLearning/study-guide/practice-questions/58-do-we-need-a-reward-llm-and-deepseek-r1-alignment.md
+  s_c22fa6af42cdbc::t_b5d98d598f1c40 130,132-133,184-187
+courses/CMPE249-Autonomous/study-guide/practice-questions/56-dino-detr-improvement-lineage.md
+  s_c22fa6af42cdbc::t_1484e97581c8eb 68,70-71,86-87,89,122-124,158-160,176-179,185-187,204-205,213-215,221-222,224,232-233
+  s_c22fa6af42cdbc::t_08401445daaa99 88,188,206,212,230-231
+courses/CMPE258-DeepLearning/study-guide/practice-questions/38-bert-architecture-and-pretraining-mlm-nsp.md
+  s_c22fa6af42cdbc::t_89ed70fadb5abd 84-87
+  s_c22fa6af42cdbc::t_9b4d5669f76613 57-60,75-78,93-96,111-114,120-123,138-141,147-148,150,174-177,183-186,192-194
+courses/CMPE249-Autonomous/study-guide/practice-questions/25-cnn-backbones-resnet.md
+  s_c22fa6af42cdbc::t_72cc91aeec60b5 58-60,66,68-69,75-76,78,147-148,150,174-177,192-195,202-204,210-213,219-220,222,228-231
+courses/CMPE249-Autonomous/study-guide/practice-questions/30-rcnn-pipeline.md
+  s_c22fa6af42cdbc::t_b4a3278c45ea12 93-96,120-123,156-159,165-168,174-177,183-186,201-204,210-213,219-222,228-231
+courses/CMPE258-DeepLearning/study-guide/practice-questions/09-deep-learning-frameworks-and-pytorch.md
+  s_c22fa6af42cdbc::t_55817a8a9151d0 57-60,67,69,87,93-96,111-114,122-123,165,174,176-177,185,192,194
+  s_c22fa6af42cdbc::t_aa39a9f55fccb3 66,68,84-86,120-121,166-168,183-184,186,193,195
+courses/CMPE249-Autonomous/study-guide/practice-questions/59-anchor-target-assignment-and-residual-box-coding.md
+  s_c22fa6af42cdbc::t_1484e97581c8eb 111-112,114
+courses/CMPE258-DeepLearning/study-guide/practice-questions/45-bart-and-t5-text-to-text-pretraining.md
+  s_c22fa6af42cdbc::t_f706b2a7e6344b 139-140,142
+courses/CMPE249-Autonomous/study-guide/practice-questions/26-cnn-backbones-regnet-se.md
+  s_c22fa6af42cdbc::t_72cc91aeec60b5 58-60,75-76,78,111-112,114,147-148,150,201,231
+  s_c22fa6af42cdbc::t_d5865fe5b72b3f 219-220,222
+  s_c22fa6af42cdbc::t_f35cd79d432966 202-204,228-230
+  s_c22fa6af42cdbc::t_c9215ee2e5da6a 221
+courses/CMPE249-Autonomous/study-guide/practice-questions/03-embodied-ai-beyond-cars.md
+  s_c22fa6af42cdbc::t_387765939a1d4b 89
+  s_c22fa6af42cdbc::t_f7061b2683ddb0 102-103,202-203
+  s_c22fa6af42cdbc::t_6c21918d15c445 75-76,78,84-86,104-105,120-122,183-184,186,192-194,201,204,210,212-213
+courses/CMPE258-DeepLearning/study-guide/practice-questions/07-softmax-cross-entropy-and-logistic-regression.md
+  s_c22fa6af42cdbc::t_8852cca0720cb0 58-59,93,111-112,123,156,159,183,186
+  s_c22fa6af42cdbc::t_14e43a524bed73 57,60,75-78,94-96,113-114,120-122,129-132,147-150,157-158,166-168,174-177,184-185
+courses/CMPE249-Autonomous/study-guide/practice-questions/71-bev-transformer-encoder-decoder-and-cross-attention.md
+  s_c22fa6af42cdbc::t_16d8d2915bcd24 77-78,80,86-88,140,142-143,194-196
+  s_c22fa6af42cdbc::t_5ac39a4a5db9bb 69
+  s_c22fa6af42cdbc::t_d64ffb1977e12e 68,70-71
+courses/CMPE249-Autonomous/study-guide/practice-questions/31-fast-rcnn.md
+  s_c22fa6af42cdbc::t_b4a3278c45ea12 57-60,174-177,183-186,192-195,201-204,228-231
+courses/CMPE249-Autonomous/study-guide/practice-questions/13-end-to-end-spectrum-levels-a-e.md
+  s_c22fa6af42cdbc::t_9484fc713655a7 120-123,129-132,228-231
+courses/CMPE249-Autonomous/study-guide/practice-questions/66-depth-foundation-models-losses-data-and-metric-depth.md
+  s_c22fa6af42cdbc::t_8e16789e401c67 111-112,114,165-168,192-194
+courses/CMPE258-DeepLearning/study-guide/practice-questions/03-deep-learning-history-and-key-figures.md
+  s_c22fa6af42cdbc::t_a4f3a44ab54a25 67-68,84-86,93-96,111-114,120-123,129-132,149
+  s_c22fa6af42cdbc::t_f23aff0d5a7be3 66,69,147-148,150
+courses/CMPE249-Autonomous/study-guide/practice-questions/38-scaled-yolov4.md
+  s_c22fa6af42cdbc::t_c4878db286cd57 57-60,66,68-69,84-87,111-114,120-123,165-168,219-222,228-231
+courses/CMPE258-DeepLearning/study-guide/practice-questions/10-autograd-and-computational-graph-mechanics.md
+  s_c22fa6af42cdbc::t_ea8bfe746c73d0 102,104,111-112,130-131,147-148,156-157,174,177
+  s_c22fa6af42cdbc::t_aa39a9f55fccb3 57-60,66-69,75-76,78,93-96,103,105,113-114,129,132,149-150,158-159,175-176,183-186
+courses/CMPE249-Autonomous/study-guide/practice-questions/21-av-industry-platform-history.md
+  s_c22fa6af42cdbc::t_19e633e79f9d56 93-96,166-168,202-204,210,212-213,219-220,222,231
+  s_c22fa6af42cdbc::t_72cc91aeec60b5 201,228-230
+courses/CMPE249-Autonomous/study-guide/practice-questions/51-yolo11-c3k2-c2psa-attention.md
+  s_c22fa6af42cdbc::t_fcc39e521fd5fe 84-87,93-96,156-159,165-168,174-177,201-204,228-230
+  s_c22fa6af42cdbc::t_f78aa9eae91caf 231
+courses/CMPE258-DeepLearning/study-guide/practice-questions/17-adamw-vs-adam-l2-regularization-early-stopping-label-smoothing.md
+  s_c22fa6af42cdbc::t_24d25dbe624e24 183-186
+  s_c22fa6af42cdbc::t_2d53644a61245e 57-60,66-69,93-96,102-105,111-114,120-123,138-141,147-150,156-159,165-168,192-195
+courses/CMPE249-Autonomous/study-guide/practice-questions/75-bev-representation-explicit-lifting-vs-query-sampling.md
+  s_c22fa6af42cdbc::t_bf73a721c3452a 96-98,104,106-107,158-160,168-170,176,178-179
+courses/CMPE249-Autonomous/study-guide/practice-questions/57-pointpillars-pillarization-and-pfn.md
+  s_c22fa6af42cdbc::t_1484e97581c8eb 84-86,183-184,186
+courses/CMPE249-Autonomous/study-guide/practice-questions/63-detection-metrics-kitti-nuscenes-waymo.md
+  s_c22fa6af42cdbc::t_8e16789e401c67 84-86,147-148,150,174,176-177,183-184,186
+courses/CMPE258-DeepLearning/study-guide/practice-questions/40-subword-tokenization-and-word-embeddings.md
+  s_c22fa6af42cdbc::t_fa86d93924ac0d 57-60,84-87,98-101,107-110,116-117,119,125-128,143-146,152-155,170-173,179,181-182,188-191,197-200
+courses/CMPE249-Autonomous/study-guide/practice-questions/64-camera-depth-bins-and-lift-to-bev.md
+  s_c22fa6af42cdbc::t_8e16789e401c67 102,104-105,130-132,156-158,183-184,186
+courses/CMPE249-Autonomous/study-guide/practice-questions/61-centerpoint-heatmap-and-box-regression.md
+  s_c22fa6af42cdbc::t_c7318168b86ee3 84-86,130-132,166-168
+courses/CMPE258-DeepLearning/study-guide/practice-questions/24-resnet-and-skip-connections.md
+  s_c22fa6af42cdbc::t_ee59d62103de03 59-60,66,68-69,75-76,84-87,95-96,111-112,114,120-122,140-141,147-148,150
+  s_c22fa6af42cdbc::t_a3980d7421dff8 58,78,94,138
+  s_c22fa6af42cdbc::t_3a83441099a74c 57,67,77,93,113,139,149
+courses/CMPE258-DeepLearning/study-guide/practice-questions/56-do-we-need-a-value-llm-and-grpo-group-baseline.md
+  s_c22fa6af42cdbc::t_b5d98d598f1c40 174,176-177
+courses/CMPE249-Autonomous/study-guide/practice-questions/53-detr-set-prediction.md
+  s_c22fa6af42cdbc::t_99fc1a85966518 66,68-69,75-76,78,84-86,111-112,114,120-123,130-132,139-141,148,150,210-211,213,219-222,229-230
+  s_c22fa6af42cdbc::t_3f8174e1bb49bd 138,147,212,228
+courses/CMPE258-DeepLearning/study-guide/practice-questions/01-ai-ml-dl-genai-llm-taxonomy.md
+  s_c22fa6af42cdbc::t_fb996839c14a48 57-60,84,87,93-94,103,105,112-113,122-123,139,156,158-159,166-168
+  s_c22fa6af42cdbc::t_9e3a456806a5d0 85-86,95-96,102,104,111,114,120-121,138,140-141,157
+courses/CMPE258-DeepLearning/study-guide/practice-questions/20-why-cnns-beat-fully-connected-layers-for-images.md
+  s_c22fa6af42cdbc::t_e41b4895c01483 57-60,66-69,75-78,84-87,93-96,111-114,120-123,138-141,147-150
+courses/CMPE249-Autonomous/study-guide/practice-questions/44-degradation-problem-elan-cspnet.md
+  s_c22fa6af42cdbc::t_1f13fd4ca50433 93
+  s_c22fa6af42cdbc::t_97444dfcb1fb64 75-78,94-96,156-159,192-195,201-204,210-213,219-222,228-231
+courses/CMPE258-DeepLearning/study-guide/practice-questions/43-hard-negative-mining-and-mnrl.md
+  s_c22fa6af42cdbc::t_56acdbb5f2566e 67-69,85-87,121-124,157-159
+  s_c22fa6af42cdbc::t_a7908703e917f5 50-52,58,60-61,70,76-78,88,94,96-97,130,132-133,160,184-186
+courses/CMPE249-Autonomous/study-guide/practice-questions/27-cnn-backbones-feature-pyramids.md
+  s_c22fa6af42cdbc::t_f35cd79d432966 147-148,192-194
+  s_c22fa6af42cdbc::t_d5865fe5b72b3f 228-230
+  s_c22fa6af42cdbc::t_72cc91aeec60b5 57-60,84-87,149-150,202-204,210-213,219-220,222,231
+courses/CMPE249-Autonomous/study-guide/practice-questions/08-tesla-occupancy-network.md
+  s_c22fa6af42cdbc::t_5ef02b0b6e5de6 57-60,66-69,75-76,78,94-96,111-114,120-122,156-158,174,176-177,183-184,186,219-220,222,228-231
+  s_c22fa6af42cdbc::t_88814c46b94837 77,93
+courses/CMPE249-Autonomous/study-guide/practice-questions/01-physical-ai-perceive-predict-plan-act-learn-loop.md
+  s_c22fa6af42cdbc::t_09cf2f68992f17 193
+  s_c22fa6af42cdbc::t_8db1ed1d29a55d 94-96,102,104-105,120-122,183-184,186,192,194,202-204
+courses/CMPE249-Autonomous/study-guide/practice-questions/42-kitti-coordinate-frames-calibration.md
+  s_c22fa6af42cdbc::t_970e65a35e416e 75-78,129-132,138-141,174-177,219-222,228-231
+courses/CMPE249-Autonomous/study-guide/practice-questions/50-distribution-focal-loss.md
+  s_c22fa6af42cdbc::t_d48c29f754f10c 57-60,93-96,138-141,147-150,156-159,165-168,174-177,183-186,201-204,222
+  s_c22fa6af42cdbc::t_fcc39e521fd5fe 219-221
+courses/CMPE249-Autonomous/study-guide/practice-questions/74-petr-and-streampetr-position-embedding-and-temporal-memory.md
+  s_c22fa6af42cdbc::t_bf73a721c3452a 60-62,68,70-71,77-78,80,86-88,96-98,122-124,141,168-170
+  s_c22fa6af42cdbc::t_a173f50a411d1c 140,142-143
+courses/CMPE258-DeepLearning/study-guide/practice-questions/19-dropout-variants.md
+  s_c22fa6af42cdbc::t_6f6bf64ba85242 57-60,66-69,75-78,84-87,93-96,102-105,111-114,120-123,130-132
+courses/CMPE258-DeepLearning/study-guide/practice-questions/16-adam-mechanism-bias-correction-and-variants.md
+  s_c22fa6af42cdbc::t_24d25dbe624e24 174-177
+  s_c22fa6af42cdbc::t_2d53644a61245e 57-60,66-69,84-87,93-96,102-105,111-114,120-123,129-132,138-141,165-168
+courses/CMPE249-Autonomous/study-guide/practice-questions/55-deformable-detr.md
+  s_c22fa6af42cdbc::t_ffe9f6cd9a430f 84-86,93-96,111-114,120-122,130-132,165,167-168,183,186,192,194-195,201-203,210-212,219-220,222,228-229,231
+  s_c22fa6af42cdbc::t_1dd321c8d7d4a0 204
+  s_c22fa6af42cdbc::t_b71da292e0ba9d 166,184,193,213,230
+courses/CMPE249-Autonomous/study-guide/practice-questions/69-lss-bevdet-and-bevdepth-explicit-depth-lifting.md
+  s_c22fa6af42cdbc::t_16d8d2915bcd24 58-60,129-132,183-184,186
+courses/CMPE258-DeepLearning/study-guide/practice-questions/55-value-model-advantage-and-on-vs-off-policy.md
+  s_c22fa6af42cdbc::t_d31fae3884e507 179-181,188,190-191,208-211
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "29f742551d2d18ccbe0a3059eec0f757113dea4f",
+  "prompts": {},
+  "sessions": {
+    "s_c22fa6af42cdbc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9d127ba2-c104-4ab3-acf4-bb52f79ff825",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
