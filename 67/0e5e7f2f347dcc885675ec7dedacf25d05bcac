@@ -1,0 +1,69 @@
+courses/CMPE249-Autonomous/study-guide/practice-questions/79-monoscene-flosp-and-tpvformer-tri-perspective-memory.md
+  s_c22fa6af42cdbc::t_d6473eb4b4b640 7,19,23,35,57,66,93,102,111,120,129,138,156,183,192
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/87-token-budget-thresholds-attack-cost-and-alert-precision.md
+  s_c22fa6af42cdbc::t_a3ab93bdf893a6 13,65,128
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/89-attestation-numbers-nonce-length-and-tee-economics.md
+  s_c22fa6af42cdbc::t_a3ab93bdf893a6 47,56,110,137,146,164
+courses/CMPE249-Autonomous/study-guide/practice-questions/77-bev-error-sources-depth-supervision-and-camera-lidar-fusion.md
+  s_c22fa6af42cdbc::t_d6473eb4b4b640 15,31,35,39,57,66,75,138,147,165,213
+courses/CMPE249-Autonomous/study-guide/practice-questions/81-occupancy-metrics-voxel-miou-geo-iou-rayiou-tail-iou.md
+  s_c22fa6af42cdbc::t_d6473eb4b4b640 11,47,66,129,138,147,174,208
+courses/CMPE258-DeepLearning/study-guide/practice-questions/60-grpo-limits-pass-at-k-entropy-collapse-sparse-credit-rollout-cost.md
+  s_c22fa6af42cdbc::t_9ad149d76aae51 5,13,37,41,56,65,92,110,119,164,173,188
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/88-provenance-survival-slsa-tamper-odds-and-hash-mechanics.md
+  s_c22fa6af42cdbc::t_a3ab93bdf893a6 74,128,137,173
+courses/CMPE249-Autonomous/study-guide/practice-questions/84-choosing-perception-outputs-and-method-maturity.md
+  s_c22fa6af42cdbc::t_d6473eb4b4b640 7,11,23,35,39,43,51,57,84,93,102,111,129,138,147,156,174,213
+courses/CMPE258-DeepLearning/study-guide/practice-questions/59-grpo-why-it-works-zero-signal-groups-and-hardware-fit.md
+  s_c22fa6af42cdbc::t_9ad149d76aae51 13,17,25,65,74,92,155,164,188,192
+courses/CMPE249-Autonomous/study-guide/practice-questions/82-occupancy-loss-weighting-factorization-lovasz-and-visibility.md
+  s_c22fa6af42cdbc::t_d6473eb4b4b640 7,27,31,43,66,84,102,120,129,138,147,156,174,183,213
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/83-green-list-bias-and-green-token-probability.md
+  s_c22fa6af42cdbc::t_a3ab93bdf893a6 29,33,41,128,137,164,173
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/85-paraphrase-dilution-and-sprt-token-savings.md
+  s_c22fa6af42cdbc::t_a3ab93bdf893a6 25,41,159
+courses/CMPE249-Autonomous/study-guide/practice-questions/83-efficient-occupancy-lift-splat-bevdet-occ-flashocc-and-panoocc.md
+  s_c22fa6af42cdbc::t_d6473eb4b4b640 7,19,27,35,39,75,84,93,102,111,138,147,174,183,192
+courses/CMPE258-DeepLearning/study-guide/practice-questions/65-llm-development-phases-and-current-status-of-rl.md
+  s_c22fa6af42cdbc::t_9ad149d76aae51 5,13,21,33,41,47,83,110,128,137,146,155,188,192
+courses/CMPE249-Autonomous/study-guide/practice-questions/15-why-llm-maturity-changed-av.md
+  s_c22fa6af42cdbc::t_36440d65523b45 154-158,161
+  s_c22fa6af42cdbc::t_735b3754985fc7 159
+  s_c22fa6af42cdbc::t_0f36da53c7b07d 160
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/90-governance-numbers-maturity-compute-threshold-and-layered-defense.md
+  s_c22fa6af42cdbc::t_a3ab93bdf893a6 21,92,110,119,155
+courses/CMPE258-DeepLearning/study-guide/practice-questions/61-dpo-loss-reference-ratios-and-distribution-shift.md
+  s_c22fa6af42cdbc::t_9ad149d76aae51 5,13,17,21,25,29,60,69,78,114,150,159,168,192,196
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/84-watermark-z-test-sample-size-and-power.md
+  s_c22fa6af42cdbc::t_a3ab93bdf893a6 37,41
+courses/CMPE258-DeepLearning/study-guide/practice-questions/64-mopd-multi-teacher-distillation-and-deepseek-v4-post-training.md
+  s_c22fa6af42cdbc::t_9ad149d76aae51 9,33,56,83,92,119,146,164,173,188
+courses/CMPE258-DeepLearning/study-guide/practice-questions/63-top-k-distillation-gpu-bubble-and-rollout-engineering.md
+  s_c22fa6af42cdbc::t_9ad149d76aae51 5,9,33,47,56,74,137,173,184,192
+courses/CMPE249-Autonomous/study-guide/practice-questions/76-tesla-occupancy-volume-queryable-outputs-and-surface.md
+  s_c22fa6af42cdbc::t_d6473eb4b4b640 11,23,31,35,39,51,66,93,111,120,138,147,174,192,208,213
+courses/CMPE249-Autonomous/study-guide/practice-questions/80-surroundocc-3d-attention-and-occnet-two-stage-planning.md
+  s_c22fa6af42cdbc::t_d6473eb4b4b640 15,19,27,51,66,84,93,102,111,120,129,147,183
+courses/CMPE253-ThreatIntel/study-guide/practice-questions/86-agent-risk-scores-control-effect-and-tool-guard.md
+  s_c22fa6af42cdbc::t_a3ab93bdf893a6 9,13,17,41,65,74,83,92,164
+courses/CMPE258-DeepLearning/study-guide/practice-questions/62-on-policy-distillation-opd-and-self-distillation-opsd.md
+  s_c22fa6af42cdbc::t_9ad149d76aae51 13,17,25,29,41,47,74,83,92,119,155,188,192
+courses/CMPE249-Autonomous/study-guide/practice-questions/78-semantic-occupancy-definition-and-label-generation.md
+  s_c22fa6af42cdbc::t_d6473eb4b4b640 15,19,23,47,51,66,75,84,111,120,174,213
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "670e5e7f2f347dcc885675ec7dedacf25d05bcac",
+  "prompts": {},
+  "sessions": {
+    "s_c22fa6af42cdbc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9d127ba2-c104-4ab3-acf4-bb52f79ff825",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
