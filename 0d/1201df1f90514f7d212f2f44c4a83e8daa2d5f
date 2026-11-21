@@ -1,0 +1,20 @@
+courses/CMPE258-DeepLearning/assignments/hw2/report/HW2_Report.tex
+  h_566954f6ea4a9a 36,52,56,68,230,277
+courses/CMPE258-DeepLearning/assignments/hw2/report/make_tables.py
+  h_566954f6ea4a9a 452
+courses/CMPE258-DeepLearning/assignments/hw2/report/tables/t3_slopes_bf16.tex
+  h_566954f6ea4a9a 3
+courses/CMPE258-DeepLearning/assignments/hw2/report/tables/t3_slopes_fp32.tex
+  h_566954f6ea4a9a 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "0d1201df1f90514f7d212f2f44c4a83e8daa2d5f",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
