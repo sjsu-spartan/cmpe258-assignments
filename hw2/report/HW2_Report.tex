@@ -33,7 +33,7 @@ This report covers three controlled experiments with the course \cfg{nanolm} pac
 
 The expectations below come from the course tutorial (\tutorial). They are hypotheses to test, and the tutorial numbers come from its own runs, not from this one. The tutorial reports that large vocabularies peak within a few hundred steps and then overfit on the 1 MB corpus (section 1.8). It reports that WSD ($-0.058$ bpb) and Muon ($-0.081$ bpb) give the largest gains in its recipe chain, while the SwiGLU step was worse on both seeds ($+0.042$ bpb, paired $p = 0.23$, 49M tokens, section 2.2.2). It also cites the compute-optimal result of Hoffmann et al. (2022, ``Chinchilla''), which puts tokens at roughly 20 times the parameter count (section 2.3). Whether any of this holds at 2000 steps of 8192 tokens, or 1000 steps of 16384 tokens, on a smaller grid, is what the experiments test. The optimizer used in the last recipe steps is Muon (Jordan et al., 2024, as cited in the tutorial).
 
-Table~\ref{tab:rq} maps each question to its metric, its baseline and its success threshold. All thresholds are copied from \cfg{hw2/PLAN.txt}, which is committed in the repository before the result files. Rows where \cfg{PLAN.txt} gives no threshold are marked ``no threshold in PLAN.txt''. For those rows the rule has to be stated in the report before the numbers are interpreted.
+Table~\ref{tab:rq} maps each question to its metric, its baseline and its success threshold. All thresholds are copied from \cfg{hw2/PLAN.txt}, which is committed in the repository before the result files. Three rows have no pre-registered threshold: the Task 1 comparison, the Task 1 fixes, and whether the size trend flattens. A rule written now would be chosen after the results were visible, so none is added. For those rows the report gives the measured differences next to the seed spread and draws no verdict.
 
 \begin{table}[H]
 \centering
@@ -49,11 +49,11 @@ RQ0. Does the pipeline reproduce the tutorial reference for the L4q size?
 RQ1. How do five tokenizers compare at equal model and budget?
  & Final and best validation bpb, passes over the data
  & \cfg{char}
- & \todo{no threshold in PLAN.txt for Task 1; state the rule before reading the table} \\
+ & None pre-registered (PLAN.txt fixes no Task 1 rule). Gaps are described against the seed sd, with no verdict word \\
 RQ2. Does a fix (stop at 500 steps, or dropout 0.3) help the overfitting tokenizer?
  & Final validation bpb, paired by seed
  & \cfg{sp\_bpe\_2048} final at step 2000; also its unannealed eval at step 500 for the stop fix
- & \todo{no threshold in PLAN.txt; state the rule before reading the table} \\
+ & None pre-registered. The report gives the paired differences and the seed spread and draws no resolved/not resolved verdict \\
 RQ3. Which recipe change matters most, and which fails to reproduce?
  & Paired difference in final validation bpb (to minus from), same seeds
  & The previous row of the chain (A, B, C, G1, D, E)
@@ -65,7 +65,7 @@ RQ4. 2$\times$ model or 2$\times$ tokens at width 192?
 RQ5. Does the size trend flatten?
  & Change in bpb per decade of non-embedding parameters and of FLOPs between neighbouring sizes
  & Adjacent size points
- & \todo{no threshold in PLAN.txt; state what counts as flat} \\
+ & None pre-registered. The report gives the slopes and a noise band computed after the results (not a rule), and draws no flat/not flat verdict \\
 \bottomrule
 \end{tabular}
 \caption{Research questions, metrics, baselines and thresholds. Thresholds are the ones fixed in \cfg{hw2/PLAN.txt}.}
@@ -227,7 +227,7 @@ Table~\ref{tab:t3_scaling} has one row per configuration, with width and depth, 
 \centering
 \footnotesize
 \resizebox{\linewidth}{!}{\input{tables/t3_slopes_fp32.tex}}
-\caption{Task 3 slopes between neighbouring sizes, fp32.}
+\caption{Task 3 slopes between neighbouring sizes, fp32. The 2$\times$ band is twice the standard deviation of the change in slope, propagated from the pooled Task 2 seed sd. It was computed after the results and is not a pre-registered threshold, so the last column describes the size of a change relative to that band and is not a flat or not flat verdict.}
 \label{tab:t3_slopes}
 \end{table}
 
@@ -274,7 +274,7 @@ The pair is not exactly iso-FLOP. The PFLOP (full) column of Table~\ref{tab:t3_s
 For this pair, the answer the data supports is that 2$\times$ tokens gave the lower bpb than 2$\times$ depth in both seeds and both precisions. The scope is one depth-only pair at width 192, going from 4 to 8 layers, with the learning rate not retuned. The data do not say what happens at other widths, with width doubled instead of depth, or with a retuned learning rate.
 
 \subsection{Does the scaling curve flatten}
-Table~\ref{tab:t3_slopes} gives the slope of bpb per decade of non-embedding parameters for four segments. In fp32 the slopes are $-0.338$ (64$\times$2 to 128$\times$3), $-0.238$ (to 192$\times$4), $-0.186$ (to 256$\times$4) and $-0.106$ (to 384$\times$6). The bf16 set (\cfg{tables/t3\_slopes\_bf16.tex}) gives $-0.338$, $-0.241$, $-0.184$ and $-0.107$. The change in slope between neighbouring segments is $+0.100$, $+0.052$ and $+0.080$ in fp32, against 2 times noise bands of 0.026, 0.047 and 0.046. In bf16 the changes are $+0.097$, $+0.057$ and $+0.078$, against 0.025, 0.045 and 0.044. The Exceeds column reads yes in all three rows of both sets. The band uses the pooled Task 2 sd. The smallest margin is the 192$\times$4 to 256$\times$4 change in fp32, 0.052 against 0.047.
+Table~\ref{tab:t3_slopes} gives the slope of bpb per decade of non-embedding parameters for four segments. In fp32 the slopes are $-0.338$ (64$\times$2 to 128$\times$3), $-0.238$ (to 192$\times$4), $-0.186$ (to 256$\times$4) and $-0.106$ (to 384$\times$6). The bf16 set (\cfg{tables/t3\_slopes\_bf16.tex}) gives $-0.338$, $-0.241$, $-0.184$ and $-0.107$. The change in slope between neighbouring segments is $+0.100$, $+0.052$ and $+0.080$ in fp32, against 2 times bands of 0.026, 0.047 and 0.046. In bf16 the changes are $+0.097$, $+0.057$ and $+0.078$, against 0.025, 0.045 and 0.044. The last column (change above band) reads yes in all three rows of both sets. The band is computed from the pooled Task 2 sd after the results were available. It is a description of the size of each change, and PLAN.txt fixes no rule for flattening, so no flat or not flat verdict is drawn. The smallest margin is the 192$\times$4 to 256$\times$4 change in fp32, 0.052 against 0.047.
 
 The slope magnitude falls at every segment in both sets. The last slope is 0.31 of the first per decade of parameters in fp32 and 0.32 in bf16, and 0.26 of the first per decade of FLOPs in both. The size of each fall is uneven (0.100, 0.052 and 0.080 in fp32). This supports a statement that the curve gets shallower over these five sizes. It does not show why. All five sizes were trained for 1000 steps, so tokens per parameter fall from 166.6 to 1.5 along the curve (Table~\ref{tab:t3_scaling}), and head dimension changes from 32 to 64. Size is confounded with both, and the data cannot separate them.
 
