@@ -1,0 +1,116 @@
+HW3 EXECUTION PLAN (final, after four review rounds). Target: RunPod single GPU, run manually by the student.
+STATUS: task 5 is implemented and verified. Tasks 1 to 4 are implemented (specs/hw3.yaml, scripts/run_hw3.py and wrappers)
+and smoke-tested on CPU with tiny random models only (53 jobs, 0 check failures). Nothing has run on a GPU. Nothing here is a result.
+See RUNBOOK.md for the manual run steps. Review rounds: design, code correctness, statistics and claims, final adversarial pass.
+
+DECISIONS TAKEN WITH THE STUDENT
+ - Compute: RunPod (CUDA). SmolLM2 models are excluded. Claude has no open weights and cannot be a measured row.
+ - SFT study: LoRA rank r in {4, 16, 64}, 2 seeds per setting, lora_alpha = 2r so alpha/r stays 2. The library default
+   alpha 32 would give multipliers 8, 2 and 0.5 and confound rank with update scale. Under Adam a constant alpha/r still
+   lets the update grow with r (rsLoRA scales by alpha/sqrt(r)); the report says so.
+ - Llama appears only in task 5. Llama-3.2-1B is 1.24B (over the 0.8B limit of task 1) and gated; its config is read from
+   the unsloth mirror and checked against Meta's official parameter count (1,235,814,400).
+ - Gemma dropped (gated token, little gain).
+
+TASK 1 evaluate small models (<= 0.8B)
+ Models: Qwen2.5-0.5B (494M), Qwen3-0.6B-Base (596M), GPT-2 medium (use metrics["params"]; the HF metadata says 380M).
+ (a) FineWeb bpb with part2/P1_eval_bpb.yaml, 200 docs, ctx 1024, model.dtype=fp32 (the library default is bf16 on CUDA).
+     The FineWeb shards are gitignored: copy data/golf/fineweb10B_sp1024 and the tokenizer to the pod; install sentencepiece.
+     Cross-model bpb has a confound: a fixed 1024-token window gives each tokenizer a different byte context. Stated in report.
+ (b) the B2_laptop.yaml tasks, split into three groups (specs/hw3.yaml), dtype float32 for base and adapter rows alike:
+     commonsense = arc_easy, arc_challenge, hellaswag at limit 1000 each (SE about 1.5 points; limit 300 would give about 2.8
+     and make the paired tax almost always "not resolved"); mmlu 0-shot at limit 300 PER SUBJECT (about 10.9k questions,
+     re-weighted toward small subjects, so not the full-MMLU number a model card reports); gsm8k 5-shot at limit 500
+     (limit 100 gives SE about 4.6 points). n is counted from the per-item samples and cross-checked against lm_eval's
+     n-samples. SE = sqrt(p(1-p)/n). GPT-2 medium skips gsm8k (1024-token context, estimate not measured).
+     Chance level = mean(1/K) over the scored items (ARC-C has some 3 and 5 choice items); GSM8K about 0. Report
+     z = (p - chance)/SE per model and task for the near-chance question.
+ Model card comparison, numbers read from sources and to be re-verified before quoting:
+     Qwen2.5 blog (qwenlm.github.io/blog/qwen2.5-llm), Qwen2.5-0.5B: MMLU 47.5 (5-shot), ARC-C 35.6 (25-shot), HellaSwag 52.1
+     (10-shot), Winogrande 56.3 (5-shot), GSM8K 41.6 (4-shot). Qwen3 report (arXiv 2505.09388) Table 8: Qwen3-0.6B-Base MMLU
+     52.81, GSM8K 59.59 (4-shot, CoT). GPT-2 medium card has no benchmark numbers (language-modelling datasets only).
+     All numbers in this block are [VERIFY]: confirm against the source page before they enter a report.
+     Differences to examine: shot count (controls on the two Qwen models: MMLU 5-shot at limit 100, ARC-C 25-shot and
+     HellaSwag 10-shot at limit 1000, GSM8K 4-shot at limit 500, each paired against the 0-shot or 5-shot run on the shared
+     items), log-likelihood vs generative scoring (discussed; GSM8K strict-match is also reported), acc vs acc_norm,
+     chat template and thinking mode (not applicable to base models; discussed only).
+
+TASK 2 check the scoring rule
+ crosscheck <model> --limit 300 and lm_eval on the same ARC-Easy test items with --log_samples --batch_size 1, fp32.
+ Compare per doc_id and report the mismatch count, not just the two accuracies (padding and sorting can flip near-ties).
+ Models: Qwen2.5-0.5B and GPT-2 medium (two tokenizers).
+ The self-check re-scores all 300 items with nanolm's mc_accuracy and requires acc and acc_norm to match.
+ Token normalization: nanolm/benchmarks.py is library code and is not edited. hw3/scripts/score_arc.py re-runs the scoring loop once,
+ stores each item's choice log-probs and lengths, and derives the character rule and the token rule from the same
+ scores (token count = len(full) - n_ctx). Reports the flip count, the accuracy change, and a few flipped items with
+ choice lengths in characters and tokens.
+
+TASK 3 SFT study (LoRA rank sweep)
+ Model: Qwen2.5-0.5B. Reason: Qwen3-0.6B-Base's chat template inserts an empty <think></think> block inside the labelled
+ assistant turn (checked) but not in the generation prompt, so SFT would train the model to emit it. Qwen2.5-0.5B has no
+ such block. Its base already follows instructions, so the before/after contrast will be small; stated in advance.
+ Data: yahma/alpaca-cleaned, n_train 2000, n_val 500 (fixed for all runs; changing it later changes the training
+ examples; validation is idx[:2500] of the shuffled split and training idx[2500:], so they are disjoint), max_len 384, 250 steps, batch 4 x accum 4, lr 2e-4, cosine, max_time_sec 0 with steps asserted.
+ Ranks 4, 16, 64 with alpha = 2r, seeds 1337 and 42. The seed changes LoRA A init, LoRA dropout masks (0.05) and batch
+ order; the data subset is fixed by Random(0). CUDA bf16 runs are not bit-reproducible; model.dtype=fp32 is preferred.
+ Reported: held-out answer NLL before and after, samples before and after, at least 20 prompts for the qualitative
+ part (length, end-of-sequence rate), trainable parameter counts, wall time.
+ Alignment tax: lm_eval with peft=<run_dir>/adapter on the task 1 benchmarks, paired against the base on the same items.
+ The library driver never passes --log_samples, so run_hw3.py builds its own lm_eval commands with the flag, and
+ analyze_hw3.py computes paired differences and an exact McNemar test from the per-item records (MMLU items are keyed by
+ subtask and doc_id because doc_ids restart in each of the 57 subtasks). The rule applied: resolved if |difference| > 2 x
+ paired SE; ranks 4 and 64 have one seed, rank 16 two, with a replicate column. The table prints the change, a 95 percent CI,
+ the McNemar p, and "beyond 2 SE" (not "resolved"): "no" means not distinguishable from zero, not that there is no effect.
+ About 15 comparisons plus 5 replicate rows are made without multiplicity correction; the caption states how many would
+ exceed 2 SE by chance. This is the rule applied; the earlier text of this plan that required both seeds and 2 x seed range
+ for the tax applies to the SFT NLL, not to the tax. Tax at all 3 ranks for seed 1337 and the
+ second seed only at rank 16 to stay in budget. Verify once that the adapter changes the outputs (it can be ignored
+ silently). Tax prompts are raw Question/Answer text, not the chat template SFT used; stated.
+
+TASK 4 DPO beta sweep
+ Model: Qwen2.5-0.5B-Instruct, trl-lib/ultrafeedback_binarized, n_train 800, n_val 240 (val_split test, free of the
+ training pool; the test split has 1000 pairs, 396 with score gap >= 2, 240 usable at max_len 512, counted on 2026-11-20),
+ score gap >= 2.0, 100 steps, lr 5e-5, LoRA r 16, model.dtype=fp32. beta in {0.05, 0.1, 0.5}, 2 seeds.
+ Before-tuning reward accuracy is 0.5 by construction (policy equals reference, ties count half) and is not reported as
+ a result; report val_policy_prefers_chosen for the before state. Margin is in units of beta times a log-ratio, so
+ margins are compared as margin/beta (the log-ratio difference in nats); reward accuracy is sign-based and comparable
+ across betas. val_policy_prefers_chosen is a separate policy-only length-normalised diagnostic, not the DPO objective.
+
+Expectation stated in advance: Adam normalises gradient scale, so with lr 5e-5 and 100 steps the policy may move similarly
+ for all betas, and with 240 held-out pairs (binomial SE about 0.03) reward accuracy may not separate them.
+ The tie rule |margin| < 1e-3 is in beta-scaled units, so the tie width in log-ratio units is 0.001/beta.
+
+QUALITATIVE EVIDENCE (probe_samples.py)
+ 24 fixed prompts, greedy decoding with repetition_penalty 1.0 and sampling parameters cleared (the Qwen2.5-Instruct
+ generation_config sets repetition_penalty 1.1, which do_sample=False does not remove), 384 new tokens, stop tokens
+ <|im_end|> and <|endoftext|>. Verified on 2026-11-20: Qwen2.5-0.5B base generation_config stops only at 151643, while SFT
+ teaches the chat-template end token 151645, so the library's own sample files would show an SFT model that never stops.
+ Reported: mean length, stop rate, truncated fraction, repeated-line rate. The library's samples_before/after.txt are not cited.
+
+TASK 5 read an architecture (DONE, verified)
+ hw3/scripts/arch_report.py, run with --verify. Qwen3.5-2B hybrid vs Qwen3-1.7B and Llama-3.2-1B (dense) plus a
+ counterfactual all-full-attention Qwen3.5-2B. Formulas match meta-device builds exactly for every component and total.
+ Cache dtype assumptions (KV bf16, recurrent state fp32, conv state bf16) are stated in the script; nothing is measured.
+
+CONTROLS AND CHECKS (built; see check_runs.py)
+ - One device, GPU type and weight dtype per comparison; check_runs.py reads metrics["dtype"], not the device string.
+ - Each run has a unique name and an explicit run_dir; lm_eval job dirs are deleted before a re-run (the driver treats any
+   results file as DONE). The summary pivot averages duplicates, so each model and task must have one results file.
+ - train.max_time_sec = 0 and steps asserted equal to the config.
+ - Decision rule fixed in advance: with 2 seeds the sd has 1 degree of freedom, so the seed range is the floor. A change is
+   "resolved" only if both seeds agree in sign, the mean change exceeds the larger of 2 x seed range and 2 x the paired
+   SE. About 15 comparisons are made without multiplicity correction; stated. Accuracy changes under 2 SE are "not resolved".
+ - Contamination caveat: Qwen base models likely saw MMLU and ARC test text.
+
+COMPUTE (estimate only, GPU not yet known; assumes A100 class, fp32, 65 jobs)
+ about 6 to 8 h: task 1 plus the shot controls about 1.5 to 2 h; task 2 under 0.2 h; 6 SFT runs about 1 to 1.5 h; 12 tax jobs
+ about 1.5 h; 6 DPO runs about 1 h; 14 probes about 1 h; setup about 0.5 h. Measure on the pod before committing.
+
+OPEN ITEMS
+ 1. The pod's GPU type, and whether it can reach huggingface.co and the datasets (the driver's preflight checks both).
+ 2. Verify the model-card numbers above against the source pages ([VERIFY]) before they enter a report.
+ 3. TF32: nanolm.finetune and bpb_docs.py enable TF32 matmul on CUDA, lm_eval, score_arc and probe_samples run strict fp32
+    (weights are fp32 everywhere). Recorded in env.json; the report must state it.
+ 4. Memory and time are estimates: lm_eval batch sizes were set for a 40 GB card (MMLU batch 4, commonsense 16, few-shot 2 to 8).
+ 5. Not done: per-example NLL and per-pair DPO records (the library returns totals), so the SFT NLL and the DPO accuracy have no
+    paired standard error across ranks or betas. The report must not claim a rank or beta ordering from 2 seeds.

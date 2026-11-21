@@ -1,0 +1,9 @@
+model,context,kv_cache,recurrent_state,conv_state,total,native_context,beyond_native
+Qwen3.5-2B (hybrid),32768,402653184,18874368,663552,422191104,262144,False
+Qwen3.5-2B (hybrid),262144,3221225472,18874368,663552,3240763392,262144,False
+Qwen3-1.7B (dense),32768,3758096384,0,0,3758096384,40960,False
+Qwen3-1.7B (dense),262144,30064771072,0,0,30064771072,40960,True
+"Llama-3.2-1B (dense, mirror)",32768,1073741824,0,0,1073741824,131072,False
+"Llama-3.2-1B (dense, mirror)",262144,8589934592,0,0,8589934592,131072,True
+"Qwen3.5-2B, all layers full attention (counterfactual)",32768,1610612736,0,0,1610612736,262144,False
+"Qwen3.5-2B, all layers full attention (counterfactual)",262144,12884901888,0,0,12884901888,262144,False

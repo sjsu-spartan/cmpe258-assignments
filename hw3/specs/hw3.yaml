@@ -1,0 +1,90 @@
+# HW3 experiment specification. Everything the driver runs comes from this file plus the CLI flags
+# --device and --dtype (recorded in env.json and enforced to stay the same across resumes).
+# Library code under nanolm_course/nanolm is never edited.
+models:                       # task 1 and task 2 (all <= 0.8B parameters)
+  qwen25_05b:     {hf: Qwen/Qwen2.5-0.5B}
+  qwen3_06b_base: {hf: Qwen/Qwen3-0.6B-Base}
+  gpt2_medium:    {hf: openai-community/gpt2-medium, skip_groups: [math]}   # 1024-token context cannot hold a 5-shot GSM8K prompt plus 256 generated tokens (estimate, not measured)
+bpb: {docs: 200, ctx_len: 1024}
+bench:
+  seed: 1234
+  groups:                     # same tasks as part3/B2_laptop.yaml. `limit` is per task, and per SUBJECT for MMLU
+    commonsense: {tasks: [arc_easy, arc_challenge, hellaswag], num_fewshot: 0, limit: 1000, batch_size: 16}   # n = 1000 per task: SE about 1.5 points
+    mmlu:        {tasks: [mmlu], num_fewshot: 0, limit: 300, batch_size: 4}    # fp32 logits over a 152k vocabulary: batch 16 is about 23 GB for the longest subject (estimate), batch size does not change what is scored   # per subject, so about 10.9k questions, re-weighted toward small subjects vs the full set
+    math:        {tasks: [gsm8k], num_fewshot: 5, limit: 500, batch_size: 16}
+  extra_groups:               # shot-count controls for the model-card comparison (the cards report these shot counts: see PLAN.txt, [VERIFY])
+    arc_c_25shot: {tasks: [arc_challenge], num_fewshot: 25, limit: 1000, batch_size: 4, models: [qwen25_05b, qwen3_06b_base]}
+    hellaswag_10shot: {tasks: [hellaswag], num_fewshot: 10, limit: 1000, batch_size: 4, models: [qwen25_05b, qwen3_06b_base]}
+    gsm8k_4shot: {tasks: [gsm8k], num_fewshot: 4, limit: 500, batch_size: 8, models: [qwen25_05b, qwen3_06b_base]}
+    mmlu_5shot: {tasks: [mmlu], num_fewshot: 5, limit: 100, batch_size: 2, models: [qwen25_05b, qwen3_06b_base]}   # small batch: 5-shot prompts are long and fp32 logits over a 152k vocabulary are large (estimate, not measured)
+crosscheck: {models: [qwen25_05b, gpt2_medium], limit: 300}
+sft:                          # task 3: LoRA rank sweep, alpha = 2 r
+  model: Qwen/Qwen2.5-0.5B
+  base_key: qwen25_05b
+  config: part2/P2_sft_alpaca.yaml
+  ranks: [4, 16, 64]
+  seeds: [1337, 42]
+  alpha_per_rank: 2
+  steps: 250
+  n_train: 2000
+  n_val: 500
+  max_len: 384
+  batch_size: 4
+  grad_accum: 4
+  tax:                        # alignment-tax passes: seed -> ranks (the second seed only at rank 16, to stay in budget)
+    1337: [4, 16, 64]
+    42: [16]
+dpo:                          # task 4
+  model: Qwen/Qwen2.5-0.5B-Instruct
+  config: part2/P3_dpo.yaml
+  betas: [0.05, 0.1, 0.5]
+  seeds: [1337, 42]
+  steps: 100
+  n_train: 800
+  n_val: 240                  # the UltraFeedback test split has only 240 usable pairs (score gap >= 2, max_len 512)
+  max_len: 512
+  batch_size: 2
+  grad_accum: 4
+  lora_r: 16
+  lora_alpha: 32
+probe: {n_prompts: 24, max_new_tokens: 384}   # 128 truncates most instruct answers and hides length changes
+arch: {run: true}
+smoke:                        # merged over everything above by `--smoke`; placeholders are filled by the driver
+  models:
+    qwen25_05b:     {hf: "${TINY}/qwen2-tiny"}
+    qwen3_06b_base: {hf: "${TINY}/qwen3-tiny"}
+    gpt2_medium:    {hf: "${TINY}/gpt2-tiny", skip_groups: [math]}
+  bpb: {docs: 2, ctx_len: 128}
+  bench:
+    groups:
+      commonsense: {tasks: [arc_easy, arc_challenge, hellaswag], num_fewshot: 0, limit: 4, batch_size: 4}
+      mmlu:        {tasks: [mmlu], num_fewshot: 0, limit: 2, batch_size: 4}
+      math:        {tasks: [gsm8k], num_fewshot: 5, limit: 2, batch_size: 2}
+    extra_groups:
+      arc_c_25shot: {tasks: [arc_challenge], num_fewshot: 25, limit: 2, batch_size: 2, models: [qwen25_05b, qwen3_06b_base]}
+      hellaswag_10shot: {tasks: [hellaswag], num_fewshot: 10, limit: 2, batch_size: 2, models: [qwen25_05b, qwen3_06b_base]}
+      gsm8k_4shot: {tasks: [gsm8k], num_fewshot: 4, limit: 2, batch_size: 2, models: [qwen25_05b, qwen3_06b_base]}
+      mmlu_5shot: {tasks: [mmlu], num_fewshot: 5, limit: 1, batch_size: 2, models: [qwen25_05b, qwen3_06b_base]}
+  crosscheck: {models: [qwen25_05b, gpt2_medium], limit: 12}
+  sft:
+    model: "${TINY}/qwen2-tiny"
+    ranks: [4, 16]
+    seeds: [1337, 42]
+    steps: 3
+    n_train: 16
+    n_val: 8
+    max_len: 128
+    batch_size: 2
+    grad_accum: 1
+    tax: {1337: [4, 16], 42: [16]}
+  dpo:
+    model: "${TINY}/qwen2-tiny"
+    betas: [0.05, 0.5]
+    seeds: [1337, 42]
+    steps: 3
+    n_train: 8
+    n_val: 8
+    max_len: 192
+    batch_size: 2
+    grad_accum: 1
+  probe: {n_prompts: 3, max_new_tokens: 8}

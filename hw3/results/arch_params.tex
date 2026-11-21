@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+model & embed & full attn & linear attn & MLP & norms & total & embed share \\
+\midrule
+Qwen3.5-2B (hybrid) & 508.6 & 88.1 & 379.1 & 906.0 & 0.1 & 1881.8 & 27\% \\
+Qwen3-1.7B (dense) & 311.2 & 352.3 & 0.0 & 1057.0 & 0.1 & 1720.6 & 18\% \\
+Llama-3.2-1B (dense, mirror) & 262.7 & 167.8 & 0.0 & 805.3 & 0.1 & 1235.8 & 21\% \\
+Qwen3.5-2B, all layers full attention (cf.) & 508.6 & 352.3 & 0.0 & 906.0 & 0.1 & 1767.0 & 29\% \\
+\bottomrule
+\end{tabular}
+\caption{Parameters (millions) by component, computed from \texttt{config.json} and checked against a meta-device build.}
+\label{tab:arch_params}
+\end{table}

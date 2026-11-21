@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+model & KV 32k & state 32k & total 32k & KV 262k & state 262k & total 262k \\
+\midrule
+Qwen3.5-2B (hybrid) & 0.40 & 0.02 & 0.42 & 3.22 & 0.02 & 3.24 \\
+Qwen3-1.7B (dense) & 3.76 & 0.00 & 3.76 & 30.06 & 0.00 & 30.06 \\
+Llama-3.2-1B (dense, mirror) & 1.07 & 0.00 & 1.07 & 8.59 & 0.00 & 8.59 \\
+Qwen3.5-2B, all layers full attention (cf.) & 1.61 & 0.00 & 1.61 & 12.88 & 0.00 & 12.88 \\
+\bottomrule
+\end{tabular}
+\caption{Cache per sequence in GB (1e9 bytes): KV of full-attention layers (bf16) and fixed recurrent state of linear-attention layers.}
+\label{tab:arch_cache}
+\end{table}
