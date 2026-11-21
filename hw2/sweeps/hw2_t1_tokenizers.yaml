@@ -1,0 +1,51 @@
+# HW2 Task 1: tokenizer study on Tiny Shakespeare (4 x 256 modern GPT, 2000 steps x 8192 tokens).
+# Learned vocabularies are trained on the train split only (nanolm/data.py).
+# sp_bpe_2048 doubles as the overfitting baseline for the two fixes below.
+#   fixA_stop500 : max_steps 500 with the cosine schedule matched to 500 steps (val-tuned stop point).
+#   fixB_drop03  : dropout 0.3 instead of 0.1 (regularization instead of a shorter run).
+name: hw2_t1_tokenizers
+base: ../../nanolm_course/nanolm/configs/laptop/L3_tokenizer.yaml
+seeds: [1337, 42]
+common:
+  device: cpu
+  precision: fp32
+  train.max_time_sec: 0
+  train.save_checkpoint: false
+  train.compile: false
+  train.eval_every: 125
+  train.max_steps: 2000
+  train.seq_len: 256
+  train.batch_size: 32
+  train.grad_accum: 1
+  train.warmup_steps: 100
+  train.min_lr_frac: 0.1
+  train.schedule: cosine
+  model.dropout: 0.1
+  model.dim: 256
+  model.n_layers: 4
+  model.n_heads: 4
+  model.norm: rmsnorm
+  model.pos: rope
+  model.mlp: swiglu
+  model.bias: false
+  train.optimizer: adamw
+  train.lr: 1e-3
+  train.embed_lr: 0
+  train.weight_decay: 0.1
+  train.grad_clip: 1.0
+  eval.sample_tokens: 0
+runs:
+  - name: char
+    overrides: {data.tokenizer: char}
+  - name: word_2048
+    overrides: {data.tokenizer: "word:2048"}
+  - name: word_8192
+    overrides: {data.tokenizer: "word:8192"}
+  - name: sp_bpe_512
+    overrides: {data.tokenizer: "sp_train:bpe:512"}
+  - name: sp_bpe_2048
+    overrides: {data.tokenizer: "sp_train:bpe:2048"}
+  - name: fixA_stop500
+    overrides: {data.tokenizer: "sp_train:bpe:2048", train.max_steps: 500, train.warmup_steps: 25}   # warmup kept at 5% of the run, as in the 2000-step baseline
+  - name: fixB_drop03
+    overrides: {data.tokenizer: "sp_train:bpe:2048", model.dropout: 0.3}

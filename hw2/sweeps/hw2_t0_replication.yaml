@@ -1,0 +1,43 @@
+# HW2 Task 2 sanity check: E (L4q default recipe, sequential sampler, seed 1337) against the tutorial's
+# reference for laptop/L4q_gpt_fineweb_quick: val bpb 1.879 (reference) and 1.884 (their Mac run).
+# Pass criterion fixed in advance: |bpb - 1.879| < 0.02. Settings are the same as E_swiglu in hw2_t2_recipe
+# except data.sampler. If this fails, the pipeline (not the recipe) is the first suspect.
+name: hw2_t0_replication
+base: ../../nanolm_course/nanolm/configs/laptop/L4q_gpt_fineweb_quick.yaml
+seeds: [1337]
+common:
+  device: cpu
+  precision: fp32
+  data.sampler: sequential
+  model.dim: 256
+  model.n_layers: 4
+  model.n_heads: 4
+  model.dropout: 0.0
+  model.norm: rmsnorm
+  model.pos: rope
+  model.mlp: swiglu
+  model.bias: false
+  train.seq_len: 512
+  train.batch_size: 16
+  train.grad_accum: 2
+  train.max_steps: 1000
+  train.max_time_sec: 0
+  train.save_checkpoint: false
+  train.compile: false
+  train.eval_every: 100
+  train.eval_tokens: 262144
+  train.warmup_steps: 200
+  train.weight_decay: 0.1
+  train.grad_clip: 1.0
+  train.optimizer: muon
+  train.matrix_lr: 0.02
+  train.lr: 3e-3
+  train.embed_lr: 3e-3
+  train.schedule: wsd
+  train.warmdown_frac: 0.3
+  train.min_lr_frac: 0.0
+  eval.final_eval_tokens: 2097152
+  eval.batch_size: 8
+  eval.sample_tokens: 0
+runs:
+  - name: E_seqref

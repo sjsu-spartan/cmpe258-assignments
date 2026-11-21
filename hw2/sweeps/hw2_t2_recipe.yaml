@@ -1,0 +1,61 @@
+# HW2 Task 2: training recipe on FineWeb (sp1024), L4q size (4 x 256), 1000 steps x 16384 tokens.
+# One change per row. MLP stays GELU in A-D so that SwiGLU is a separate row (E).
+# Every inherited knob is pinned in `common` or in the row, so nothing silently comes from the base config.
+#   A textbook          LayerNorm, learned positions, GELU, biases, AdamW lr 1e-3, cosine (min_lr 0.1)
+#   B + RMSNorm/RoPE    no biases (a bundle of three changes, reported as one row)
+#   C + WSD             schedule only; AdamW lr 1e-3 (warmdown 0.3, min_lr 0)
+#   G1 C with lr 3e-3   control: Muon's Adam groups use 3e-3, so this separates lr from optimizer
+#   D + Muon            matrix_lr 0.02, Adam lr/embed_lr 3e-3, WSD (also: no weight decay on matrices,
+#                       Nesterov momentum and a momentum warmup, which are part of "Muon" in nanolm)
+#   E + SwiGLU          = laptop/L4q_gpt_fineweb_quick default; SwiGLU row of the tutorial table
+name: hw2_t2_recipe
+base: ../../nanolm_course/nanolm/configs/laptop/L4q_gpt_fineweb_quick.yaml
+seeds: [1337, 42]
+common:
+  device: cpu
+  precision: fp32
+  data.sampler: random
+  model.dim: 256
+  model.n_layers: 4
+  model.n_heads: 4
+  model.dropout: 0.0
+  train.seq_len: 512
+  train.batch_size: 16
+  train.grad_accum: 2
+  train.max_steps: 1000
+  train.max_time_sec: 0
+  train.save_checkpoint: false
+  train.compile: false
+  train.eval_every: 100
+  train.eval_tokens: 262144
+  train.warmup_steps: 200
+  train.weight_decay: 0.1
+  train.grad_clip: 1.0
+  eval.final_eval_tokens: 2097152
+  eval.batch_size: 8
+  eval.sample_tokens: 0
+runs:
+  - name: A_textbook
+    overrides: {model.norm: layernorm, model.pos: learned, model.mlp: gelu, model.bias: true,
+                train.optimizer: adamw, train.lr: 1e-3, train.embed_lr: 1e-3,
+                train.schedule: cosine, train.min_lr_frac: 0.1}
+  - name: B_rmsnorm_rope
+    overrides: {model.norm: rmsnorm, model.pos: rope, model.mlp: gelu, model.bias: false,
+                train.optimizer: adamw, train.lr: 1e-3, train.embed_lr: 1e-3,
+                train.schedule: cosine, train.min_lr_frac: 0.1}
+  - name: C_wsd
+    overrides: {model.norm: rmsnorm, model.pos: rope, model.mlp: gelu, model.bias: false,
+                train.optimizer: adamw, train.lr: 1e-3, train.embed_lr: 1e-3,
+                train.schedule: wsd, train.warmdown_frac: 0.3, train.min_lr_frac: 0.0}
+  - name: G1_wsd_lr3e-3
+    overrides: {model.norm: rmsnorm, model.pos: rope, model.mlp: gelu, model.bias: false,
+                train.optimizer: adamw, train.lr: 3e-3, train.embed_lr: 3e-3,
+                train.schedule: wsd, train.warmdown_frac: 0.3, train.min_lr_frac: 0.0}
+  - name: D_muon
+    overrides: {model.norm: rmsnorm, model.pos: rope, model.mlp: gelu, model.bias: false,
+                train.optimizer: muon, train.matrix_lr: 0.02, train.lr: 3e-3, train.embed_lr: 3e-3,
+                train.schedule: wsd, train.warmdown_frac: 0.3, train.min_lr_frac: 0.0}
+  - name: E_swiglu
+    overrides: {model.norm: rmsnorm, model.pos: rope, model.mlp: swiglu, model.bias: false,
+                train.optimizer: muon, train.matrix_lr: 0.02, train.lr: 3e-3, train.embed_lr: 3e-3,
+                train.schedule: wsd, train.warmdown_frac: 0.3, train.min_lr_frac: 0.0}

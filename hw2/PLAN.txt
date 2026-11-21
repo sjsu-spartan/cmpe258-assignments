@@ -1,0 +1,41 @@
+HW2 EXECUTION PLAN (final, after two reviews). Device: CPU fp32 (pinned in every sweep), M2 Pro 16 GB.
+Measured with nanolm.bench: L4q 256x4 = 25k tok/s alone; 2 workers x 4 threads = 16.2k tok/s each (1.27x total).
+
+GLOBAL
+ - device: cpu, precision: fp32, train.max_time_sec: 0 (a cap would silently cut tokens and the WSD schedule),
+   train.save_checkpoint: false, eval.sample_tokens: 0. nanolm code is not edited.
+ - Every inherited knob is pinned in the sweep file. check_runs.py compares each run's config.yaml with the
+   config the sweep resolves to, and checks that compared rows differ only in the intended keys.
+ - FineWeb sweeps use data.sampler: random so a seed changes init and data order. One sequential run (hw2_t0_replication)
+   checks the pipeline against the tutorial reference for L4q (1.879 val bpb). Pass if |bpb - 1.879| < 0.02.
+ - Tokenizer caches are built serially before the workers start (SentencePiece writes a shared temp file).
+ - Deltas use the final 2.1M-token validation bpb. Periodic curves (eval_every 100, 262k tokens) are a different estimator.
+ - Decision rule fixed in advance: a difference is "resolved" only if both seeds agree in sign and |mean delta| is above
+   2x the pooled within-configuration sd (pooled over Task 2). Otherwise "not resolved". n = 2 gives 1 degree of freedom,
+   so no p-values are used as evidence.
+
+TASK 1 (Tiny Shakespeare, 4x256 modern GPT, 2000 steps x 8192 tokens, eval_every 125, seeds 1337 and 42)
+ Tokenizers: char, word:2048, word:8192, sp_bpe_512, sp_bpe_2048. Reported: final bpb, best bpb (+step), passes
+ (tokens_seen / train tokens), bytes per token, loss per token (for the "why not per-token loss" question).
+ Overfitting tokenizer: sp_bpe_2048. Fixes (same seeds): fixA_stop500 (500 steps, cosine matched, warmup 25) and
+ fixB_drop03 (dropout 0.3). fixA is compared with the baseline final and with the baseline's unannealed eval at step 500.
+ Caveat: the stop point was read off the same validation text, so fixA is a val-tuned stop point.
+
+TASK 2 (FineWeb sp1024, 4x256, 1000 steps x 16384 tokens, seeds 1337 and 42, MLP = GELU in A to D)
+ A textbook (layernorm, learned pos, gelu, bias; AdamW lr = embed_lr = 1e-3, cosine, min_lr 0.1)
+ B + RMSNorm/RoPE/no bias (three changes bundled; reported as one row)
+ C + WSD (warmdown 0.3, min_lr 0), AdamW lr 1e-3          schedule control: B -> C changes only the schedule
+ G1 C with lr = embed_lr = 3e-3                            control: Muon's Adam groups use 3e-3
+ D + Muon (matrix_lr 0.02, Adam lr 3e-3, WSD)              G1 -> D changes only the optimizer
+ E + SwiGLU (= L4q default)                                D -> E changes only the MLP
+ "Muon" in nanolm also means no weight decay on matrices, Nesterov momentum and a momentum warmup: reported as part of the row.
+ Paired differences (to minus from): B-A, C-B, G1-C, D-G1, D-C, E-D, D-A.
+
+TASK 3 (FineWeb, recipe E, 1000 steps x 16384 tokens, seeds 1337 and 42)
+ Sizes dim x layers (heads): 64x2 (2), 128x3 (4), 192x4 (4), 256x4 (4, taken from E_swiglu), 384x6 (6).
+ FLOPs = 6 N_nonemb D + 12 L dim T D (nanolm/bench.py) and the same plus 6 dim V D for the output head. Both are stored.
+ Iso-FLOP pair at width 192: 192x8 for 1000 steps (2x model) vs 192x4 for 2000 steps (2x tokens).
+ Scope of the answer: one depth-only pair at one scale. LR is not retuned per size.
+
+QUEUE ORDER: replication run, 384x6 (both seeds), Task 2, rest of Task 3, Task 1. Two workers x 4 threads.
+ Rough estimate 5 to 6 h. If over budget, drop Task 1 seed 42 for word_8192 and sp_bpe_512 first, then fixB.
