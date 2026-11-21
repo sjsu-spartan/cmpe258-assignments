@@ -24,10 +24,23 @@ SWEEPS = ["hw2_t0_replication", "hw2_t1_tokenizers", "hw2_t2_recipe", "hw2_t3_sc
 REPLICATION_REF_BPB = 1.879
 REPLICATION_TOL = 0.02
 
+# Map config precision names to the string emitted by nanolm.device.DeviceInfo.__str__
+PRECISION_STR = {"fp32": "fp32", "bf16": "bfloat16", "fp16": "float16"}
+
 SMOKE_COMMON = {
-    "train.max_steps": 4, "train.eval_every": 2, "train.eval_tokens": 16384, "train.warmup_steps": 1,
+    "train.max_steps": 4, "train.eval_every": 2, "train.eval_tokens": 16384, "train.warmup_steps": 2,
     "train.log_every": 1, "eval.final_eval_tokens": 16384,
 }
+
+
+def runtime_overrides(device: str | None = None, precision: str | None = None) -> list[str]:
+    """Build nanolm CLI overrides for device/precision without editing the sweep YAMLs."""
+    extra = []
+    if device:
+        extra.append(f"device={device}")
+    if precision:
+        extra.append(f"precision={precision}")
+    return extra
 
 
 def setup_nanolm() -> None:
@@ -51,6 +64,9 @@ def spec_path(name: str, smoke: bool = False) -> Path:
         ov = r.get("overrides") or {}
         if "train.max_steps" in ov:                          # keep the 2x-steps / short-run rows distinct
             ov["train.max_steps"] = max(2, int(ov["train.max_steps"]) // 250)
+        if "train.warmup_steps" in ov:                       # keep scaled warmup < max_steps and distinct from SMOKE_COMMON
+            ms = int(ov.get("train.max_steps", SMOKE_COMMON["train.max_steps"]))
+            ov["train.warmup_steps"] = max(1, min(int(ov["train.warmup_steps"]) // 250, ms - 1))
         if ov:
             r["overrides"] = ov
     dst = SMOKE_DIR / f"{spec['name']}.yaml"
@@ -62,11 +78,11 @@ def sweep_name(name: str, smoke: bool) -> str:
     return ("smoke_" + name) if smoke else name
 
 
-def plan_jobs(name: str, smoke: bool = False, only=None, seeds=None):
+def plan_jobs(name: str, smoke: bool = False, only=None, seeds=None, extra=None):
     """Resolve a sweep exactly like `python -m nanolm.sweep` does (validates every config)."""
     setup_nanolm()
     from nanolm.sweep import plan
-    return plan(str(spec_path(name, smoke)), only, None, seeds)
+    return plan(str(spec_path(name, smoke)), only, extra, seeds)
 
 
 def flatten(d: dict, prefix: str = "") -> dict:
@@ -86,11 +102,11 @@ def config_diff(a: dict, b: dict, ignore=("run_dir", "name", "seed", "tags")) ->
             if k not in ignore and fa.get(k) != fb.get(k)}
 
 
-def resolved_config(name: str, run: str, seed: int, smoke: bool = False) -> dict:
+def resolved_config(name: str, run: str, seed: int, smoke: bool = False, extra=None) -> dict:
     """The config nanolm would resolve for (sweep, run, seed), as a dict."""
     setup_nanolm()
     from nanolm.config import load_config, to_dict
-    info, jobs = plan_jobs(name, smoke)
+    info, jobs = plan_jobs(name, smoke, extra=extra)
     for j in jobs:
         if j["name"] == run and j["seed"] == seed:
             return to_dict(load_config(j["config"], j["args"]))

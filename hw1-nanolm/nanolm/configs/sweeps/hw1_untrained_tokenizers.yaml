@@ -1,0 +1,22 @@
+# HW 1 Task 1: Untrained model (train.max_steps=1) across tokenizers vs ln(V).
+# Includes both pure random init (lr=0.0) and literal 1-step (default lr=1e-3, warmup step 1/100).
+name: hw1_untrained_tokenizers
+base: ../02b_char_transformer_modern.yaml
+seeds: [1337, 42]
+common:
+  train.max_steps: 1
+  train.eval_every: 1
+  eval.sample_tokens: 0
+runs:
+  - name: init_char
+    overrides: {data.tokenizer: char, train.lr: 0.0}
+  - name: init_byte
+    overrides: {data.tokenizer: byte, train.lr: 0.0}
+  - name: init_word2048
+    overrides: {data.tokenizer: "word:2048", train.lr: 0.0}
+  - name: step1_char
+    overrides: {data.tokenizer: char}
+  - name: step1_byte
+    overrides: {data.tokenizer: byte}
+  - name: step1_word2048
+    overrides: {data.tokenizer: "word:2048"}

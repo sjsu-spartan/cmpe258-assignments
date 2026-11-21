@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -25,6 +26,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).parent))
 from hw2_common import HW2, SMOKE_DIR, SWEEPS, data_meta, load_sweep, setup_nanolm
 
 CHAIN = [("A_textbook", "B_rmsnorm_rope", "RMSNorm+RoPE+no bias"),
@@ -376,9 +378,13 @@ def main(argv=None) -> int:
     runs_all = [r for rs in data.values() for r in rs]
     if runs_all:
         r0 = runs_all[0]
-        info["environment"] = {"device": r0["metrics"]["device"], "torch": r0["meta"].get("torch"),
+        git_meta = r0["meta"].get("git") or {}
+        if not git_meta.get("commit") and os.environ.get("HW2_GIT_COMMIT"):
+            git_meta = {"commit": os.environ["HW2_GIT_COMMIT"], "source": "HW2_GIT_COMMIT"}
+        info["environment"] = {"device": r0["metrics"]["device"], "precision": r0["config"].get("precision"),
+                               "host": r0["meta"].get("host"), "torch": r0["meta"].get("torch"),
                                "python": r0["meta"].get("python"), "platform": r0["meta"].get("platform"),
-                               "git": r0["meta"].get("git"),
+                               "git": git_meta,
                                "total_train_hours": sum(r["metrics"]["train_time_sec"] for r in runs_all) / 3600,
                                "n_runs": len(runs_all)}
     (res / "summary.json").write_text(json.dumps(info, indent=1, default=str))

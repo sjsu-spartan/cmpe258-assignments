@@ -1,0 +1,27 @@
+# HW 1 Task 3: Context length sweep (seq_len = 64, 128, 256, 512) for LSTM and Modern Transformer.
+# Batch size is scaled inversely with seq_len so every run has the exact same token budget per step
+# (8,192 tokens/step x 1,000 steps = 8,192,000 tokens total).
+name: hw1_context_length
+base: ../02_char_transformer.yaml
+seeds: [1337, 42]
+common:
+  train.max_steps: 1000
+  train.eval_every: 250
+  eval.sample_tokens: 100
+runs:
+  - name: lstm_ctx64
+    overrides: {model.arch: lstm, model.n_layers: 2, model.dim: 256, train.lr: 2e-3, train.weight_decay: 0.0, train.seq_len: 64, train.batch_size: 128}
+  - name: lstm_ctx128
+    overrides: {model.arch: lstm, model.n_layers: 2, model.dim: 256, train.lr: 2e-3, train.weight_decay: 0.0, train.seq_len: 128, train.batch_size: 64}
+  - name: lstm_ctx256
+    overrides: {model.arch: lstm, model.n_layers: 2, model.dim: 256, train.lr: 2e-3, train.weight_decay: 0.0, train.seq_len: 256, train.batch_size: 32}
+  - name: lstm_ctx512
+    overrides: {model.arch: lstm, model.n_layers: 2, model.dim: 256, train.lr: 2e-3, train.weight_decay: 0.0, train.seq_len: 512, train.batch_size: 16}
+  - name: gpt_modern_ctx64
+    overrides: {model.norm: rmsnorm, model.pos: rope, model.mlp: swiglu, model.bias: false, train.seq_len: 64, train.batch_size: 128}
+  - name: gpt_modern_ctx128
+    overrides: {model.norm: rmsnorm, model.pos: rope, model.mlp: swiglu, model.bias: false, train.seq_len: 128, train.batch_size: 64}
+  - name: gpt_modern_ctx256
+    overrides: {model.norm: rmsnorm, model.pos: rope, model.mlp: swiglu, model.bias: false, train.seq_len: 256, train.batch_size: 32}
+  - name: gpt_modern_ctx512
+    overrides: {model.norm: rmsnorm, model.pos: rope, model.mlp: swiglu, model.bias: false, train.seq_len: 512, train.batch_size: 16}

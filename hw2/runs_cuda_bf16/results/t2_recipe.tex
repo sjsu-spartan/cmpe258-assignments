@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrl}
+\toprule
+run & params (M) & seeds & val bpb (mean, sd) \\
+\midrule
+A\_textbook & 3.68 & 2 & 2.2913, 0.0007 \\
+B\_rmsnorm\_rope & 3.41 & 2 & 2.0143, 0.0039 \\
+C\_wsd & 3.41 & 2 & 1.9609, 0.0014 \\
+G1\_wsd\_lr3e-3 & 3.41 & 2 & 1.8989, 0.0087 \\
+D\_muon & 3.41 & 2 & 1.7689, 0.0009 \\
+E\_swiglu & 3.41 & 2 & 1.7760, 0.0034 \\
+\bottomrule
+\end{tabular}
+\caption{Training recipe on FineWeb (sp1024), 16.4M tokens, final validation bpb on 2.1M tokens.}
+\label{tab:t2_recipe}
+\end{table}

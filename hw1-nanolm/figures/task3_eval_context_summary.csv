@@ -1,0 +1,9 @@
+family,eval_seq_len,bpb_mean,bpb_std
+"LSTM (2x256, 1.07M)",64,2.38715,0.00389
+"LSTM (2x256, 1.07M)",128,2.34095,0.00262
+"LSTM (2x256, 1.07M)",256,2.3182,0.00141
+"LSTM (2x256, 1.07M)",512,2.30758,0.00143
+"Transformer Modern (4x256, 3.16M)",64,2.24685,0.00502
+"Transformer Modern (4x256, 3.16M)",128,2.2058,0.00495
+"Transformer Modern (4x256, 3.16M)",256,2.1854,0.00424
+"Transformer Modern (4x256, 3.16M)",512,2.1745,0.00299
