@@ -1,0 +1,26 @@
+courses/CMPE258-DeepLearning/assignments/hw3/PLAN.txt
+  h_566954f6ea4a9a 1,3,106-107,115-121
+courses/CMPE258-DeepLearning/assignments/hw3/README.md
+  h_566954f6ea4a9a 4,19,29,40
+courses/CMPE258-DeepLearning/assignments/hw3/RUNBOOK.md
+  h_566954f6ea4a9a 49,61-62,88
+courses/CMPE258-DeepLearning/assignments/hw3/scripts/analyze_hw3.py
+  h_566954f6ea4a9a 273-281,326-376,506-549,584-587
+courses/CMPE258-DeepLearning/assignments/hw3/scripts/check_runs.py
+  h_566954f6ea4a9a 178-190
+courses/CMPE258-DeepLearning/assignments/hw3/scripts/per_example.py
+  h_566954f6ea4a9a 1-132
+courses/CMPE258-DeepLearning/assignments/hw3/scripts/run_hw3.py
+  h_566954f6ea4a9a 16,41,159,191,207-218
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "8487758ed11cf34227b3acc6e01d26688448b543",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
