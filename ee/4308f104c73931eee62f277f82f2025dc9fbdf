@@ -1,0 +1,54 @@
+courses/CMPE258-DeepLearning/assignments/hw2/PLAN.txt
+  h_566954f6ea4a9a 2-7
+courses/CMPE258-DeepLearning/assignments/hw2/README.md
+  h_566954f6ea4a9a 3-5,9-27,40-41,53-58,65,77-83
+courses/CMPE258-DeepLearning/assignments/hw2/report/AUDIT.txt
+  h_566954f6ea4a9a 1-301
+courses/CMPE258-DeepLearning/assignments/hw2/report/HW2_Report.tex
+  h_566954f6ea4a9a 1-320
+courses/CMPE258-DeepLearning/assignments/hw2/report/make_tables.py
+  h_566954f6ea4a9a 1-555
+courses/CMPE258-DeepLearning/assignments/hw2/report/tables/env.tex
+  h_566954f6ea4a9a 1-15
+courses/CMPE258-DeepLearning/assignments/hw2/report/tables/numbers.tex
+  h_566954f6ea4a9a 1-473
+courses/CMPE258-DeepLearning/assignments/hw2/report/tables/t1_bf16.tex
+  h_566954f6ea4a9a 1-14
+courses/CMPE258-DeepLearning/assignments/hw2/report/tables/t1_fixes.tex
+  h_566954f6ea4a9a 1-9
+courses/CMPE258-DeepLearning/assignments/hw2/report/tables/t1_main.tex
+  h_566954f6ea4a9a 1-14
+courses/CMPE258-DeepLearning/assignments/hw2/report/tables/t1_prec.tex
+  h_566954f6ea4a9a 1-14
+courses/CMPE258-DeepLearning/assignments/hw2/report/tables/t2_paired.tex
+  h_566954f6ea4a9a 1-13
+courses/CMPE258-DeepLearning/assignments/hw2/report/tables/t2_paired_bf16.tex
+  h_566954f6ea4a9a 1-13
+courses/CMPE258-DeepLearning/assignments/hw2/report/tables/t2_recipe.tex
+  h_566954f6ea4a9a 1-12
+courses/CMPE258-DeepLearning/assignments/hw2/report/tables/t2_recipe_bf16.tex
+  h_566954f6ea4a9a 1-12
+courses/CMPE258-DeepLearning/assignments/hw2/report/tables/t3_iso.tex
+  h_566954f6ea4a9a 1-9
+courses/CMPE258-DeepLearning/assignments/hw2/report/tables/t3_scaling.tex
+  h_566954f6ea4a9a 1-14
+courses/CMPE258-DeepLearning/assignments/hw2/report/tables/t3_scaling_bf16.tex
+  h_566954f6ea4a9a 1-14
+courses/CMPE258-DeepLearning/assignments/hw2/report/tables/t3_slopes_bf16.tex
+  h_566954f6ea4a9a 1-10
+courses/CMPE258-DeepLearning/assignments/hw2/report/tables/t3_slopes_fp32.tex
+  h_566954f6ea4a9a 1-10
+courses/CMPE258-DeepLearning/assignments/hw3/PLAN.txt
+  h_566954f6ea4a9a 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "ee4308f104c73931eee62f277f82f2025dc9fbdf",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
