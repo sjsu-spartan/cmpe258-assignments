@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrllrr}
+\toprule
+run & vocab & bytes/tok & passes & final bpb & best bpb (step) & loss/token & ppl \\
+\midrule
+char & 65 & 1.00 & 16.32 & 2.1177 $\pm$ 0.0028 & 2.1153 (1750/1875) & 1.468 & 4.34 \\
+fixA\_stop500 & 2048 & 2.41 & 10.86 & 2.1351 $\pm$ 0.0123 & 2.1351 (500/500) & 3.567 & 35.43 \\
+fixB\_drop03 & 2048 & 2.41 & 43.42 & 2.0955 $\pm$ 0.0053 & 2.0904 (1875/1875) & 3.501 & 33.16 \\
+sp\_bpe\_2048 & 2048 & 2.41 & 43.42 & 2.3724 $\pm$ 0.0130 & 2.1101 (500/500) & 3.964 & 52.67 \\
+sp\_bpe\_512 & 512 & 1.76 & 29.30 & 2.1474 $\pm$ 0.0110 & 2.1089 (1250/1250) & 2.616 & 13.69 \\
+word\_2048 & 2048 & 1.62 & 29.22 & 2.0761 $\pm$ 0.0057 & 2.0395 (1250/1375) & 2.334 & 10.32 \\
+word\_8192 & 8192 & 1.98 & 36.64 & 2.3011 $\pm$ 0.0041 & 2.0981 (625/625) & 3.155 & 23.45 \\
+\bottomrule
+\end{tabular}
+\caption{Tokenizer study on Tiny Shakespeare. Mean over the listed seeds. ``Best'' is the minimum over the periodic evaluations of the same validation split that ``final'' uses, so it is an optimistic estimate.}
+\label{tab:t1_tokenizers}
+\end{table}

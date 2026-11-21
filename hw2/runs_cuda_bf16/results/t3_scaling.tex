@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrrrl}
+\toprule
+run & dim x layers & N non-emb (M) & tokens/param & PFLOP (full) & seeds & val bpb (mean, sd) \\
+\midrule
+iso\_192x4\_2000 & 192x4 & 1.77 & 18.5 & 0.542 & 2 & 1.7374, 0.0043 \\
+iso\_192x8\_1000 & 192x8 & 3.54 & 4.6 & 0.522 & 2 & 1.7766, 0.0048 \\
+s064x2 & 64x2 & 0.10 & 166.6 & 0.029 & 2 & 2.2000, 0.0016 \\
+s128x3 & 128x3 & 0.59 & 27.8 & 0.110 & 2 & 1.9370, 0.0015 \\
+s192x4 & 192x4 & 1.77 & 9.3 & 0.271 & 2 & 1.8220, 0.0039 \\
+s384x6 & 384x6 & 10.62 & 1.5 & 1.315 & 2 & 1.7197, 0.0012 \\
+s256x4 & 256x4 & 3.15 & 5.2 & 0.438 & 2 & 1.7760, 0.0034 \\
+\bottomrule
+\end{tabular}
+\caption{Scaling at 16.4M training tokens (and the iso-FLOP pair at width 192).}
+\label{tab:t3_scaling}
+\end{table}

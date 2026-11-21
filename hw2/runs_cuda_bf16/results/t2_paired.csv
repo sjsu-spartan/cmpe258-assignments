@@ -1,0 +1,8 @@
+change,from,to,n,mean_delta_bpb,per_seed,same_sign,resolved,threshold_2x_pooled_sd
+RMSNorm+RoPE+no bias,A_textbook,B_rmsnorm_rope,2,-0.2770575229385013,"{""42"": -0.2803, ""1337"": -0.2738}",True,True,0.008425003601821447
+WSD schedule (AdamW lr 1e-3),B_rmsnorm_rope,C_wsd,2,-0.05341711105615954,"{""42"": -0.0516, ""1337"": -0.0552}",True,True,0.008425003601821447
+AdamW lr 1e-3 -> 3e-3 (control),C_wsd,G1_wsd_lr3e-3,2,-0.06191960763113846,"{""42"": -0.0547, ""1337"": -0.0691}",True,True,0.008425003601821447
+Muon (matched Adam lr 3e-3),G1_wsd_lr3e-3,D_muon,2,-0.13007110726466575,"{""42"": -0.1356, ""1337"": -0.1246}",True,True,0.008425003601821447
+Muon vs C (lr and optimizer together),C_wsd,D_muon,2,-0.19199071489580422,"{""42"": -0.1903, ""1337"": -0.1937}",True,True,0.008425003601821447
+SwiGLU,D_muon,E_swiglu,2,0.007145882867961029,"{""42"": 0.0089, ""1337"": 0.0054}",True,False,0.008425003601821447
+total A to D,A_textbook,D_muon,2,-0.522465348890465,"{""42"": -0.5223, ""1337"": -0.5226}",True,True,0.008425003601821447

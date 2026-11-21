@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrlr}
+\toprule
+change & mean delta bpb & per-seed deltas & resolved \\
+\midrule
+RMSNorm+RoPE+no bias & -0.2770 & -0.2802, -0.2738 & yes \\
+WSD schedule (AdamW lr 1e-3) & -0.0534 & -0.0518, -0.0551 & yes \\
+AdamW lr 1e-3 -> 3e-3 (control) & -0.0584 & -0.0505, -0.0662 & yes \\
+Muon (matched Adam lr 3e-3) & -0.1332 & -0.1397, -0.1268 & yes \\
+Muon vs C (lr and optimizer together) & -0.1916 & -0.1902, -0.1930 & yes \\
+SwiGLU & +0.0064 & +0.0075, +0.0053 & no \\
+total A to D & -0.5220 & -0.5222, -0.5219 & yes \\
+\bottomrule
+\end{tabular}
+\caption{Paired differences (to minus from), same seeds. Resolved means equal signs and $|\Delta| > 2 s_{pool}$, with $s_{pool} = 0.0044$ bpb.}
+\label{tab:t2_paired}
+\end{table}
