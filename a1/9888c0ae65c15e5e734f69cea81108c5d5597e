@@ -1,0 +1,142 @@
+courses/CMPE258-DeepLearning/assignments/CMPE258_HW1-4_Assignment_Questions.tex
+  h_566954f6ea4a9a 1-206
+courses/CMPE258-DeepLearning/assignments/hw2/PLAN.txt
+  h_566954f6ea4a9a 1-41
+courses/CMPE258-DeepLearning/assignments/hw2/README.md
+  h_566954f6ea4a9a 1-52
+courses/CMPE258-DeepLearning/assignments/hw2/scripts/analyze_hw2.py
+  h_566954f6ea4a9a 1-390
+courses/CMPE258-DeepLearning/assignments/hw2/scripts/check_runs.py
+  h_566954f6ea4a9a 1-154
+courses/CMPE258-DeepLearning/assignments/hw2/scripts/hw2_common.py
+  h_566954f6ea4a9a 1-134
+courses/CMPE258-DeepLearning/assignments/hw2/scripts/monitor.py
+  h_566954f6ea4a9a 1-106
+courses/CMPE258-DeepLearning/assignments/hw2/scripts/run_hw2.py
+  h_566954f6ea4a9a 1-228
+courses/CMPE258-DeepLearning/assignments/hw2/sweeps/hw2_t0_replication.yaml
+  h_566954f6ea4a9a 1-43
+courses/CMPE258-DeepLearning/assignments/hw2/sweeps/hw2_t1_tokenizers.yaml
+  h_566954f6ea4a9a 1-51
+courses/CMPE258-DeepLearning/assignments/hw2/sweeps/hw2_t2_recipe.yaml
+  h_566954f6ea4a9a 1-61
+courses/CMPE258-DeepLearning/assignments/hw2/sweeps/hw2_t3_scaling.yaml
+  h_566954f6ea4a9a 1-52
+courses/CMPE258-DeepLearning/assignments/nanolm_course/LAPTOP_QUICKSTART.md
+  h_566954f6ea4a9a 1-621
+courses/CMPE258-DeepLearning/assignments/nanolm_course/TUTORIAL_nanolm.md
+  h_566954f6ea4a9a 1-2198
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/README.md
+  h_566954f6ea4a9a 1-51
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/__init__.py
+  h_566954f6ea4a9a 1-9
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/analyze.py
+  h_566954f6ea4a9a 1-174
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/bench.py
+  h_566954f6ea4a9a 1-87
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/benchmarks.py
+  h_566954f6ea4a9a 1-249
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/compress.py
+  h_566954f6ea4a9a 1-77
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/config.py
+  h_566954f6ea4a9a 1-322
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/00_smoke.yaml
+  h_566954f6ea4a9a 1-6
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/01_char_rnn.yaml
+  h_566954f6ea4a9a 1-19
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/02_char_transformer.yaml
+  h_566954f6ea4a9a 1-25
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/02b_char_transformer_modern.yaml
+  h_566954f6ea4a9a 1-4
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/03_gpt_fineweb.yaml
+  h_566954f6ea4a9a 1-36
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/04_golf_baseline.yaml
+  h_566954f6ea4a9a 1-61
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/04_golf_lab.yaml
+  h_566954f6ea4a9a 1-19
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/05_golf_stack.yaml
+  h_566954f6ea4a9a 1-18
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/base.yaml
+  h_566954f6ea4a9a 1-19
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/laptop/L1_char_lstm.yaml
+  h_566954f6ea4a9a 1-5
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/laptop/L2_char_gpt.yaml
+  h_566954f6ea4a9a 1-5
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/laptop/L3_tokenizer.yaml
+  h_566954f6ea4a9a 1-7
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/laptop/L4_gpt_fineweb.yaml
+  h_566954f6ea4a9a 1-22
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/laptop/L4q_gpt_fineweb_quick.yaml
+  h_566954f6ea4a9a 1-6
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/laptop/L5_golf_mini.yaml
+  h_566954f6ea4a9a 1-23
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/laptop/L6_golf_mini_stack.yaml
+  h_566954f6ea4a9a 1-16
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/part2/P1_eval_bpb.yaml
+  h_566954f6ea4a9a 1-7
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/part2/P2_sft_alpaca.yaml
+  h_566954f6ea4a9a 1-10
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/part2/P3_dpo.yaml
+  h_566954f6ea4a9a 1-9
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/part3/B1_small_models.yaml
+  h_566954f6ea4a9a 1-31
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/part3/B2_laptop.yaml
+  h_566954f6ea4a9a 1-21
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/part3/B3_qwen35.yaml
+  h_566954f6ea4a9a 1-25
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/sweeps/01_char_models.yaml
+  h_566954f6ea4a9a 1-22
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/sweeps/02_tokenizers.yaml
+  h_566954f6ea4a9a 1-14
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/sweeps/03_transformer_recipe.yaml
+  h_566954f6ea4a9a 1-17
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/sweeps/04_golf_ablation.yaml
+  h_566954f6ea4a9a 1-40
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/sweeps/laptop_golf_ablation.yaml
+  h_566954f6ea4a9a 1-21
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/sweeps/laptop_tokenizers.yaml
+  h_566954f6ea4a9a 1-21
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/configs/sweeps/loss_positions.yaml
+  h_566954f6ea4a9a 1-9
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/data.py
+  h_566954f6ea4a9a 1-577
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/device.py
+  h_566954f6ea4a9a 1-104
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/evaluate.py
+  h_566954f6ea4a9a 1-132
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/finetune.py
+  h_566954f6ea4a9a 1-385
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/generate.py
+  h_566954f6ea4a9a 1-69
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/models/__init__.py
+  h_566954f6ea4a9a 1-27
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/models/gpt.py
+  h_566954f6ea4a9a 1-373
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/models/rnn.py
+  h_566954f6ea4a9a 1-72
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/optim.py
+  h_566954f6ea4a9a 1-172
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/prepare.py
+  h_566954f6ea4a9a 1-32
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/quant.py
+  h_566954f6ea4a9a 1-102
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/sweep.py
+  h_566954f6ea4a9a 1-172
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/tests/test_nanolm.py
+  h_566954f6ea4a9a 1-234
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/train.py
+  h_566954f6ea4a9a 1-321
+courses/CMPE258-DeepLearning/assignments/nanolm_course/nanolm/viz.py
+  h_566954f6ea4a9a 1-601
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "a19888c0ae65c15e5e734f69cea81108c5d5597e",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
