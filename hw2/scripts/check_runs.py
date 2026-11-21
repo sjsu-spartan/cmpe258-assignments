@@ -20,8 +20,11 @@ from __future__ import annotations
 import argparse
 import math
 import sys
+from pathlib import Path
 
-from hw2_common import (SWEEPS, config_diff, load_sweep, resolved_config, setup_nanolm, sweep_name)
+sys.path.insert(0, str(Path(__file__).parent))
+from hw2_common import (PRECISION_STR, SWEEPS, config_diff, load_sweep, resolved_config, runtime_overrides,
+                        setup_nanolm, sweep_name)
 
 # Keys that may differ between consecutive rows of the Task 2 chain.
 CHAIN_ALLOWED = {
@@ -34,7 +37,7 @@ CHAIN_ALLOWED = {
 SIZE_KEYS = {"model.dim", "model.n_layers", "model.n_heads"}
 
 
-def check_run(r: dict, smoke: bool, fails: list, warns: list) -> None:
+def check_run(r: dict, smoke: bool, device: str, precision: str, extra: list[str], fails: list, warns: list) -> None:
     m, cfg, tag = r["metrics"], r["config"], f"{r['sweep']}/{r['run']}_s{r['seed']}"
     if not math.isfinite(m.get("val_bpb", float("nan"))):
         fails.append(f"{tag}: val_bpb not finite")
@@ -46,19 +49,20 @@ def check_run(r: dict, smoke: bool, fails: list, warns: list) -> None:
     expect_tokens = tc["max_steps"] * tc["batch_size"] * tc["seq_len"] * tc["grad_accum"]
     if m["tokens_seen"] != expect_tokens:
         fails.append(f"{tag}: tokens_seen {m['tokens_seen']} != {expect_tokens}")
-    if cfg["precision"] != "fp32" or "precision=fp32" not in m.get("device", ""):
-        fails.append(f"{tag}: device/precision {m.get('device')} (config precision {cfg['precision']})")
-    if not str(m.get("device", "")).startswith("cpu"):
-        fails.append(f"{tag}: device {m.get('device')} (HW2 plan requires cpu for every run)")
-    if cfg["device"] != "cpu":
-        fails.append(f"{tag}: config device is {cfg['device']!r}, not 'cpu'")
+    expect_prec = PRECISION_STR[precision]
+    if cfg["precision"] != precision or f"precision={expect_prec}" not in str(m.get("device", "")):
+        fails.append(f"{tag}: device/precision {m.get('device')} (config precision {cfg['precision']}, expected {precision})")
+    if not str(m.get("device", "")).startswith(device):
+        fails.append(f"{tag}: device {m.get('device')} (expected {device} for every run)")
+    if cfg["device"] != device:
+        fails.append(f"{tag}: config device is {cfg['device']!r}, expected {device!r}")
     ev = r["eval"]
     if len(ev) and abs(float(ev["bpb"].iloc[-1]) - m["val_bpb"]) > 0.5:
         warns.append(f"{tag}: last periodic bpb {float(ev['bpb'].iloc[-1]):.3f} vs final {m['val_bpb']:.3f}")
     if r["meta"].get("git", {}).get("dirty"):
         warns.append(f"{tag}: nanolm git dirty flag set (meta.json); record the commit in the report")
     try:
-        want = resolved_config(r["sweep"], r["run"], r["seed"], smoke)
+        want = resolved_config(r["sweep"], r["run"], r["seed"], smoke, extra=extra)
         diff = config_diff(want, cfg)
         if diff:
             fails.append(f"{tag}: config.yaml differs from the sweep file: {diff}")
@@ -88,9 +92,9 @@ def check_t1_fixes(runs: list[dict], fails: list) -> None:
                 fails.append(f"sp_bpe_2048 -> {fx}: differing keys {sorted(diff)} != {sorted(allowed)}")
 
 
-def check_complete(name: str, runs: list[dict], smoke: bool, fails: list) -> None:
+def check_complete(name: str, runs: list[dict], smoke: bool, extra: list[str], fails: list) -> None:
     from hw2_common import plan_jobs
-    info, jobs = plan_jobs(name, smoke)
+    info, jobs = plan_jobs(name, smoke, extra=extra)
     have = {(r["run"], r["seed"]) for r in runs}
     for j in jobs:
         if (j["name"], j["seed"]) not in have:
@@ -115,21 +119,24 @@ def check_scaling_vs_t2(smoke: bool, fails: list) -> None:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--sweeps", nargs="*", default=SWEEPS)
+    ap.add_argument("--device", default="cpu", choices=["cpu", "cuda", "mps"])
+    ap.add_argument("--precision", default="fp32", choices=["fp32", "bf16", "fp16"])
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--strict", action="store_true", help="treat warnings as failures")
     args = ap.parse_args(argv)
+    extra = runtime_overrides(args.device, args.precision)
     setup_nanolm()
     fails, warns, n = [], [], 0
     for name in args.sweeps:
         runs = load_sweep(name, args.smoke)
         n += len(runs)
         for r in runs:
-            check_run(r, args.smoke, fails, warns)
+            check_run(r, args.smoke, args.device, args.precision, extra, fails, warns)
         if name == "hw2_t2_recipe":
             check_chain(runs, fails)
         if name == "hw2_t1_tokenizers":
             check_t1_fixes(runs, fails)
-        check_complete(name, runs, args.smoke, fails)
+        check_complete(name, runs, args.smoke, extra, fails)
     if "hw2_t2_recipe" in args.sweeps and "hw2_t3_scaling" in args.sweeps:
         check_scaling_vs_t2(args.smoke, fails)
     for name in args.sweeps:                         # replication criterion
