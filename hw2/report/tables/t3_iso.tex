@@ -1,0 +1,9 @@
+\begin{tabular}{lrrrr}
+\toprule
+Comparison (later minus earlier) & fp32 mean $\Delta$ & fp32 seed 1337 / 42 & bf16 mean $\Delta$ & bf16 status \\
+\midrule
+2$\times$ model: \cfg{iso\_192x8\_1000} $-$ \cfg{s192x4} & $-0.0475$ & $-0.0468$ / $-0.0482$ & $-0.0454$ & resolved \\
+2$\times$ tokens: \cfg{iso\_192x4\_2000} $-$ \cfg{s192x4} & $-0.0847$ & $-0.0833$ / $-0.0861$ & $-0.0846$ & resolved \\
+model arm $-$ token arm & $+0.0371$ & $+0.0365$ / $+0.0378$ & $+0.0392$ & resolved \\
+\bottomrule
+\end{tabular}

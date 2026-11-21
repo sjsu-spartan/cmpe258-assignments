@@ -1,0 +1,9 @@
+\begin{tabular}{llrlrl}
+\toprule
+Fix & Compared with & fp32 mean $\Delta$ & fp32 seed 1337 / 42 & bf16 mean $\Delta$ & bf16 seed 1337 / 42 \\
+\midrule
+\cfg{fixA\_stop500} & baseline final (step 2000) & $-0.2373$ & $-0.2194$ / $-0.2552$ & $-0.2460$ & $-0.2409$ / $-0.2511$ \\
+\cfg{fixA\_stop500} & baseline eval at step 500 (unannealed) & $+0.0251$ & $+0.0369$ / $+0.0133$ & $+0.0222$ & $+0.0243$ / $+0.0201$ \\
+\cfg{fixB\_drop03} & baseline final (step 2000) & $-0.2769$ & $-0.2640$ / $-0.2899$ & $-0.2786$ & $-0.2793$ / $-0.2780$ \\
+\bottomrule
+\end{tabular}

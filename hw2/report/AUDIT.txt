@@ -1,0 +1,301 @@
+HW2 AUDIT (read-only). Scope: hw2/runs_cuda_fp32, hw2/runs_cuda_bf16, hw2/PLAN.txt, hw2/sweeps, hw2/scripts.
+Paths below are relative to courses/CMPE258-DeepLearning/assignments/hw2 unless stated.
+Nothing was modified, committed, pushed, pulled or fetched. This file is the only file written.
+
+LIMITATION THAT AFFECTS STEP 3 (read first)
+Per-run metrics.json files are NOT available. runs_cuda_fp32/ and runs_cuda_bf16/ contain only results/ and figures/.
+The per-run directories (results/runs/, config.yaml, meta.json, stdout.log) are not in the commit 9f5b85e, and the
+repo .gitignore has the rule "runs/" (line 36) and "outputs/". Searches of the repo, hw2/results (empty),
+hw2/figures (empty) and nanolm_course/outputs found no per-run files for the A40 runs. The only metrics.json files
+on disk are 4-step smoke runs under nanolm_course/outputs/hw2_smoke/ (not used here).
+Consequence: step 3 was recomputed from the per_seed column of results/t2_recipe.csv (values rounded to 4 decimals)
+and cross-checked against the full-precision per-seed deltas in results/summary.json. It is not a recomputation
+from raw metrics.json. Also unavailable: config.yaml per run, meta.json (git dirty flag), stdout.log,
+runpod_hw2.log, and the output of check_runs.py. Whether check_runs.py passed on the A40 runs cannot be verified.
+
+------------------------------------------------------------------------------------------------------
+1. CONTENTS OF THE RUN DIRECTORIES AND ENVIRONMENT BLOCKS
+------------------------------------------------------------------------------------------------------
+Both directories have the same 17 files (commit 9f5b85e, 2026-11-20, "39 runs each"):
+  figures/: t1_tokenizer_curves.{pdf,png}, t2_recipe.{pdf,png}, t3_scaling.{pdf,png}
+  results/: summary.json, t1_fixes.csv, t1_tokenizers.{csv,tex}, t2_paired.{csv,tex}, t2_recipe.{csv,tex},
+            t3_scaling.{csv,tex}, t3_slopes.csv
+No runs/, config.yaml, meta.json, logs or checkpoints. hw2/results and hw2/figures are empty directories.
+
+summary.json "environment" block, quoted:
+  runs_cuda_fp32/results/summary.json
+    device: "cuda (precision=fp32, compile=yes)"
+    precision: "fp32"
+    host: "9a973c3caa97"
+    torch: "2.8.0+cu128", python "3.12.3", platform "Linux-6.8.0-149-generic-x86_64-with-glibc2.39"
+    git: {"commit": "e51afea1dea257cbb34cedd0680f45c231119c01", "source": "HW2_GIT_COMMIT"}
+    total_train_hours: 0.8465138888888888
+    n_runs: 39
+  runs_cuda_bf16/results/summary.json
+    device: "cuda (precision=bfloat16, compile=yes)"
+    precision: "bf16"
+    host: "e40b13f88bf5"
+    torch: "2.8.0+cu128", python "3.12.3", platform "Linux-6.8.0-138-generic-x86_64-with-glibc2.39"
+    git: {"commit": "97ea9e76c6de4c8110412b3825d2d2516b6dd832", "source": "HW2_GIT_COMMIT"}
+    total_train_hours: 0.8619083333333333
+    n_runs: 39
+
+Facts about this block:
+ - There is no "gpu" key and no "dirty" key in either block. The string "A40" does not appear in summary.json.
+   The GPU model is therefore not recorded in the committed results; it is known only from the commit message
+   ("Runpod NVIDIA A40") and from the task description.
+ - There is no dirty flag. The git field has only commit and source. "source": "HW2_GIT_COMMIT" means the
+   remote nanolm meta.json had no git commit (the synced tree has no .git) and analyze_hw2.py filled the commit
+   from the environment variable written by runpod_hw2.sh from `git rev-parse HEAD` on the laptop at sync time.
+   The commit is therefore the laptop HEAD at sync, not a record of the code that ran.
+ - The two runs used different hosts (containers 9a973c3caa97 and e40b13f88bf5) and different kernels
+   (6.8.0-149 and 6.8.0-138). They were different pod sessions. Same GPU model is not verifiable from the files.
+ - bf16 commit 97ea9e7 is the HW1 commit ("Add CMPE 258 HW1 LaTeX report ...") and is an ancestor of e51afea
+   (checked with git merge-base --is-ancestor). The commit that adds --device/--precision and runpod_hw2.sh is
+   e51afea. So the bf16 results carry a commit that does not contain the scripts used to launch them. The bf16
+   sync was therefore probably done from a working tree not at e51afea (inference, not recorded). The fp32 results carry e51afea, which is the
+   script commit, but the working tree could still have differed (no dirty flag recorded).
+ - "compile=yes" in the device string is the capability flag DeviceInfo.compile_ok for CUDA (nanolm/device.py).
+   train.py:131 only compiles if cfg.train.compile is also true, and every sweep pins train.compile: false.
+   Compile was therefore most likely not used. This is an inference from code, not from a run log.
+ - total_train_hours is 0.85 h (fp32) and 0.86 h (bf16) for 39 runs each, against the plan estimate of 5 to 6 h on
+   CPU. Sum of per-run train_time_sec only (excludes data and tokenizer cache build, eval overhead outside train time).
+
+------------------------------------------------------------------------------------------------------
+2. SCRIPT CHANGES SINCE PLAN COMMIT a19888c (git diff a19888c HEAD -- hw2/scripts)
+------------------------------------------------------------------------------------------------------
+Files changed: analyze_hw2.py, check_runs.py, hw2_common.py, run_hw2.py, runpod_hw2.sh (new, 223 lines).
+Totals from --stat: 5 files, 309 insertions, 38 deletions. The log between a19888c and HEAD for hw2 shows commits
+974452a/97ea9e7 (HW1, no hw2 file changes: git diff a19888c 97ea9e7 -- hw2 nanolm_course is empty), e51afea
+(script changes), 9f5b85e (results). hw2/PLAN.txt, hw2/sweeps/*.yaml and hw2/README.md have no changes since
+a19888c (git diff --stat for sweeps and PLAN.txt is empty). nanolm_course is also unchanged.
+
+analyze_hw2.py
+ - Adds sys.path insert and `import os`.
+ - environment block now also records precision (from run config), host, and a git fallback: if the run's
+   meta.json has no git commit and env HW2_GIT_COMMIT is set, use it with source "HW2_GIT_COMMIT".
+ - Statistics code (pooled sd, paired, resolved rule, tables) is unchanged.
+check_runs.py
+ - New CLI flags --device (default cpu; cpu|cuda|mps) and --precision (default fp32; fp32|bf16|fp16).
+ - The hard-coded checks "precision must be fp32", "device must start with cpu", "config device must be cpu" are
+   replaced by checks against the passed --device/--precision. Imports PRECISION_STR and runtime_overrides.
+ - Expected config per run is resolved with the device/precision override applied, so the config-vs-sweep check
+   still passes when the override differs from the YAML.
+ - Net effect: the check no longer enforces the plan's cpu/fp32 pin. It enforces whatever device and precision the
+   caller passes, so a cuda/bf16 set of runs passes if checked with --device cuda --precision bf16.
+hw2_common.py
+ - Adds PRECISION_STR map and runtime_overrides(device, precision) which builds CLI overrides "device=X",
+   "precision=Y" applied through nanolm.sweep.plan(..., extra) on top of the sweep YAML. The YAMLs are not edited.
+ - Threads `extra` through plan_jobs and resolved_config.
+ - SMOKE_COMMON warmup_steps changed 1 to 2 and the smoke override rescales train.warmup_steps. Smoke only.
+run_hw2.py
+ - New flags --device (default cpu), --precision (default fp32), --gpus, and --workers default None
+   (1 on cuda/mps, 2 on cpu). Run queue launches jobs on gpu_slots; one worker with --gpus 0 runs one job at a time.
+ - Passes the overrides to plan_jobs and warm_caches, and passes --device/--precision to check_runs.py.
+ - If stdout.log is missing the failure tail no longer raises. ETA note changes for non-cpu devices.
+ - With no flags the defaults reproduce the plan (cpu, fp32, 2 workers).
+runpod_hw2.sh (new)
+ - Bash driver over SSH/rsync for a Runpod pod. Commands: sync, setup, smoke, replication, run, status, fetch, all.
+   Defaults DEVICE=cuda, PRECISION=bf16, WORKERS=1.
+ - sync: rsync hw2/ and nanolm_course/ to the pod (excludes .venv, results/, figures/ for hw2; outputs/ and data/ for
+   nanolm_course) and writes `git rev-parse HEAD` of the laptop repo to REMOTE_DIR/.git_commit. This is the value
+   later reported as the "git commit". It does not check for a dirty tree.
+ - setup: prints torch/cuda availability and pip-installs deps (pyyaml, sentencepiece, tiktoken, pandas, matplotlib,
+   scipy, huggingface_hub, datasets, pytest, tabulate) with --break-system-packages. No version pins.
+ - smoke / replication / run: calls hw2/scripts/run_hw2.py with --device/--precision and --workers or --gpus, with
+   HW2_GIT_COMMIT exported. `run` starts it with nohup in the background and writes a pid file and runpod_hw2.log.
+ - fetch: rsyncs hw2/results/ and hw2/figures/ (and runpod_hw2.log into results/) back into FETCH_DEST (default
+   hw2/). It does not fetch results/runs, so per-run files stay on the pod unless copied separately. The fetch
+   destination default would put results in hw2/results, but the committed results are in runs_cuda_*, so the
+   student moved or renamed them manually. runpod_hw2.log is not present in either committed results/ directory.
+ - ssh options include StrictHostKeyChecking=accept-new (a convenience setting, not a check of correctness).
+
+How the changed scripts treat the plan's pin to cpu and fp32
+ - The sweep YAMLs still contain device: cpu and precision: fp32 in `common` for all four sweeps, and train.compile:
+   false. They were not edited. The override is applied after the YAML at launch (CLI extra args), so the YAML text
+   says cpu/fp32 while the A40 runs resolved to cuda with fp32 or bf16. check_runs.py checks each run's config.yaml
+   against the sweep resolved WITH the override, so it cannot detect the device change by design.
+ - PLAN.txt and README.md still state CPU fp32 and say check_runs fails on any non-CPU device. Both are now
+   inaccurate relative to the scripts. README's "Everything runs locally on CPU" and "about 5 to 6 hours on an M2
+   Pro" no longer describe the committed results.
+ - The plan's fp32 pin therefore holds only nominally in runs_cuda_fp32: the label is fp32 autocast off, but
+   nanolm/device.py sets torch.backends.cuda.matmul.allow_tf32 = True and cudnn.allow_tf32 = True for every CUDA run.
+   So "fp32" CUDA matmuls run in TF32 (10-bit mantissa) on an A40. Also nanolm/optim.py:25 casts Muon's
+   Newton-Schulz input to bfloat16 whenever the gradient is on CUDA, regardless of the precision setting, so the
+   Muon rows (D, E) use a bf16 orthogonalization in both fp32 and bf16 runs. On CPU (the plan) that step is fp32.
+   Neither deviation is recorded in summary.json or in any file in runs_cuda_*.
+ - Other plan items that changed with the move to GPU: workers 2 x 4 threads on CPU became 1 worker on cuda;
+   the throughput/time estimates in PLAN.txt do not apply.
+
+------------------------------------------------------------------------------------------------------
+3. TASK 2 RECOMPUTATION (from t2_recipe.csv per_seed, rounded to 4 dp) AND COMPARISON WITH COMMITTED FILES
+------------------------------------------------------------------------------------------------------
+Seeds 1337 and 42, n = 2 per configuration. sd is the sample sd (ddof=1), as in analyze_hw2.py (mean_sd).
+Pooled sd = sqrt(mean of the six per-config variances), as in analyze_hw2.py (pooled_sd), all six configs.
+
+FINAL VALIDATION BPB, per config
+ fp32 (runs_cuda_fp32/results/t2_recipe.csv):
+  config           s1337   s42     mean(recomp)  sd(recomp)  csv mean    csv sd
+  A_textbook       2.2908  2.2918  2.291300      0.000707    2.291272    0.000695
+  B_rmsnorm_rope   2.0170  2.0116  2.014300      0.003818    2.014276    0.003797
+  C_wsd            1.9619  1.9598  1.960850      0.001485    1.960865    0.001474
+  G1_wsd_lr3e-3    1.8957  1.9093  1.902500      0.009617    1.902472    0.009634
+  D_muon           1.7689  1.7696  1.769250      0.000495    1.769239    0.000479
+  E_swiglu         1.7742  1.7771  1.775650      0.002051    1.775627    0.002021
+  pooled sd: recomputed 0.0043630, committed (summary.json t2_pooled_sd) 0.0043627
+ bf16 (runs_cuda_bf16/results/t2_recipe.csv):
+  config           s1337   s42     mean(recomp)  sd(recomp)  csv mean    csv sd
+  A_textbook       2.2908  2.2918  2.291300      0.000707    2.291339    0.000703
+  B_rmsnorm_rope   2.0171  2.0115  2.014300      0.003960    2.014282    0.003949
+  C_wsd            1.9619  1.9598  1.960850      0.001485    1.960865    0.001442
+  G1_wsd_lr3e-3    1.8928  1.9051  1.898950      0.008697    1.898945    0.008700
+  D_muon           1.7682  1.7695  1.768850      0.000919    1.768874    0.000942
+  E_swiglu         1.7736  1.7784  1.776000      0.003394    1.776020    0.003423
+  pooled sd: recomputed 0.0042110, committed 0.0042125
+
+PAIRED DIFFERENCES (later minus earlier, same seed). Recomputed from rounded per_seed (mean, sd); committed values
+from summary.json t2_paired (full precision) which equal t2_paired.csv mean_delta_bpb to 1e-12.
+ fp32
+  A to B   d1337 -0.2738  d42 -0.2802   mean -0.277000 (committed -0.276996)  sd 0.004525 (committed 0.004492)
+  B to C   d1337 -0.0551  d42 -0.0518   mean -0.053450 (committed -0.053410)  sd 0.002333 (committed 0.002323)
+  C to G1  d1337 -0.0662  d42 -0.0505   mean -0.058350 (committed -0.058393)  sd 0.011102 (committed 0.011107)
+  G1 to D  d1337 -0.1268  d42 -0.1397   mean -0.133250 (committed -0.133233)  sd 0.009122 (committed 0.009154)
+  D to E   d1337 +0.0053  d42 +0.0075   mean +0.006400 (committed +0.006388)  sd 0.001556 (committed 0.001542)
+  extra: C to D mean -0.191600 (committed -0.191626); A to D mean -0.522050 (committed -0.522033)
+ bf16
+  A to B   d1337 -0.2737  d42 -0.2803   mean -0.277000 (committed -0.277058)  sd 0.004667 (committed 0.004652)
+  B to C   d1337 -0.0552  d42 -0.0517   mean -0.053450 (committed -0.053417)  sd 0.002475 (committed 0.002507)
+  C to G1  d1337 -0.0691  d42 -0.0547   mean -0.061900 (committed -0.061920)  sd 0.010182 (committed 0.010142)
+  G1 to D  d1337 -0.1246  d42 -0.1356   mean -0.130100 (committed -0.130071)  sd 0.007778 (committed 0.007758)
+  D to E   d1337 +0.0054  d42 +0.0089   mean +0.007150 (committed +0.007146)  sd 0.002475 (committed 0.002481)
+  extra: C to D mean -0.192000 (committed -0.191991); A to D mean -0.522450 (committed -0.522465)
+
+Resolved rule (same sign in both seeds and |mean| > 2 x pooled sd; threshold 0.008725 fp32, 0.008425 bf16):
+  A to B, B to C, C to G1, G1 to D, C to D, A to D: resolved in both precisions. D to E: not resolved in both
+  (|mean|/threshold = 0.73 fp32, 0.85 bf16). The recomputed flags agree with t2_paired.csv and summary.json.
+
+MISMATCH LIST (committed file vs recomputation)
+ 1. Every committed mean and sd differs from the value recomputed from the 4-dp per_seed column by at most
+    3.9e-05 (mean) and 4.3e-05 (sd, per-config), and by 1.5e-06 for pooled sd. The paired means differ by at most
+    6.0e-05 (bf16 A to B: -0.277000 vs -0.277058). Cause: the CSV per_seed column is rounded to 4 decimals while the
+    committed means and sds are computed from unrounded values. These are rounding differences, not errors. No
+    resolved/not-resolved flag changes.
+ 2. summary.json t2_paired per_seed deltas are at full precision while t2_paired.csv per_seed is rounded to 4 dp
+    (example fp32 A to B: -0.280173 vs -0.2802). Same cause.
+ 3. runs_cuda_*/results/t3_scaling.csv s256x4 equals the T2 E_swiglu mean exactly in both directories
+    (1.7756271562643253 fp32; 1.7760197004765776 bf16), as the plan specifies (taken from E_swiglu).
+ 4. summary.json t3_iso per_seed deltas match deltas recomputed from t3_scaling.csv per_seed to within rounding
+    (e.g. fp32 model arm s42 -0.04824 vs -0.0483).
+ 5. No mismatch was found in sign, ordering or resolved flags. No substantive mismatch was found between the
+    committed CSVs and the data they were built from, to the extent that the rounded per_seed column allows.
+    The recomputation does NOT verify that the per_seed values themselves match the raw metrics.json (not available).
+
+OBSERVATIONS ON THE STATISTICS (facts from the committed numbers)
+ - G1 (C_wsd with lr 3e-3) has the largest between-seed spread: sd 0.00963 (fp32), 0.00870 (bf16). Its variance is 81%
+   (fp32) and 71% (bf16) of the sum of the six variances, so it sets the pooled sd. Pooled sd excluding G1:
+   0.002068 (fp32) and 0.002481 (bf16), so 2 x pooled = 0.004136 (fp32) and 0.004962 (bf16). With that threshold the
+   D to E difference (+0.006388 fp32, +0.007146 bf16, same sign both seeds) would be classed "resolved" (above 2 x
+   pooled) in both precisions. The committed label "not resolved" depends on including G1 in the pool. The plan
+   fixes the pool as all of Task 2, so the committed label follows the plan, but the verdict is threshold-sensitive.
+ - n = 2 gives one degree of freedom per configuration. The pooled sd uses 6 df in total. The plan acknowledges this.
+ - A, C and (to 4 dp) both seeds of A_textbook and C_wsd are identical between fp32 and bf16 (A: 2.2908/2.2918 in both;
+   C: 1.9619/1.9598 in both). B differs by 0.0001, D by 0.0001 and 0.0007, E by 0.0013 and 0.0006, and G1 by 0.0029
+   and 0.0042. Identical results to 4 dp for two seeds in A and C under different autocast settings is unexpected
+   for bf16 vs fp32 arithmetic, and cannot be checked without per-run config.yaml and stdout.log. Possible causes
+   are not established from the files. Listed as an item to verify, not as a finding.
+ - train_min per run (t2_recipe.csv) is inconsistent for configs that differ only in schedule: bf16 B_rmsnorm_rope
+   0.70 min and C_wsd 1.22 min (same model, same tokens); fp32 B 1.12 and C 1.12. bf16 A_textbook 0.42 min vs fp32 A 0.82.
+   A schedule change should not change step time by 74% on the same model. Possible contention or an early-run warmup
+   effect on the pod; cause not established from the files.
+
+------------------------------------------------------------------------------------------------------
+4. REPLICATION RUN (hw2_t0_replication, E_seqref, seed 1337, sampler sequential), reference 1.879, tolerance 0.02
+------------------------------------------------------------------------------------------------------
+ runs_cuda_fp32/results/summary.json replication: val_bpb 1.8792824099471424, abs_delta 0.000282409947142348.
+   |1.87928 - 1.879| = 0.00028 < 0.02. Within tolerance.
+ runs_cuda_bf16/results/summary.json replication: val_bpb 1.8820891310117975, abs_delta 0.00308913101179753.
+   |1.88209 - 1.879| = 0.00309 < 0.02. Within tolerance.
+Notes: single seed, single run per precision (n = 1), so no variance estimate. The two values differ by 0.0028 bpb
+between precisions. The plan states the reference 1.879 comes from the tutorial's laptop/L4q configuration; the plan
+also lists 1.884 as the tutorial's Mac run (hw2_t0_replication.yaml header). Neither runs_cuda_* directory holds a
+file for this run other than the summary.json entry (there is no t0 CSV). This run used the cuda path, so it checks
+the pipeline on cuda, not on the CPU path the plan pinned.
+
+------------------------------------------------------------------------------------------------------
+5. TASK 1 (Tiny Shakespeare, 2 seeds, 2000 steps x 8192 tokens), from results/t1_tokenizers.csv
+------------------------------------------------------------------------------------------------------
+best_step lists per-seed step as "s_a/s_b" in the CSV order written by analyze_hw2.py (seed order of the loaded runs);
+the file does not label which seed is which. "passes" = tokens_seen / train tokens (analyze_hw2.py: task1).
+Final bpb is the mean over 2 seeds of the final eval (2.1M validation tokens, per the plan); best bpb is the
+mean over seeds of the minimum periodic eval (eval_every 125 steps), which is an optimistic estimate (same
+validation text as final). sd = between-seed sd.
+
+fp32 (runs_cuda_fp32/results/t1_tokenizers.csv)
+ run           vocab  bytes/tok  passes   final_bpb (sd)       best_bpb  best_step   final-best  steps
+ char          65     1.000      16.32    2.1177 (0.0028)      2.1153    1750/1875   0.0024      2000
+ word_2048     2048   1.622      29.22    2.0761 (0.0057)      2.0395    1250/1375   0.0366      2000
+ word_8192     8192   1.978      36.64    2.3011 (0.0041)      2.0981    625/625     0.2030      2000
+ sp_bpe_512    512    1.758      29.30    2.1474 (0.0110)      2.1089    1250/1250   0.0386      2000
+ sp_bpe_2048   2048   2.410      43.42    2.3724 (0.0130)      2.1101    500/500     0.2624      2000
+ fixA_stop500  2048   2.410      10.86    2.1351 (0.0123)      2.1351    500/500     0.0000      500
+ fixB_drop03   2048   2.410      43.42    2.0955 (0.0053)      2.0904    1875/1875   0.0051      2000
+bf16 (runs_cuda_bf16/results/t1_tokenizers.csv)
+ char          65     1.000      16.32    2.1008 (0.0028)      2.0973    1750/1875   0.0035      2000
+ word_2048     2048   1.622      29.22    2.0767 (0.0003)      2.0454    1125/1375   0.0312      2000
+ word_8192     8192   1.978      36.64    2.3167 (0.0001)      2.0964    625/750     0.2203      2000
+ sp_bpe_512    512    1.758      29.30    2.1499 (0.0107)      2.1070    1250/875    0.0429      2000
+ sp_bpe_2048   2048   2.410      43.42    2.3720 (0.0076)      2.1038    500/500     0.2682      2000
+ fixA_stop500  2048   2.410      10.86    2.1260 (0.0004)      2.1260    500/500     0.0000      500
+ fixB_drop03   2048   2.410      43.42    2.0934 (0.0085)      2.0845    1750/1500   0.0089      2000
+Task 1 fixes (t1_fixes.csv, delta = fix minus baseline, mean of 2 seeds):
+ fp32: fixA vs baseline final -0.2373; fixA vs baseline step-500 eval +0.0251; fixB vs baseline final -0.2769.
+ bf16: fixA vs baseline final -0.2460; fixA vs baseline step-500 eval +0.0222; fixB vs baseline final -0.2786.
+Facts from these numbers: in both precisions the lowest final bpb among the five base tokenizers is word_2048 (2.0761
+fp32, 2.0767 bf16), and char is within 0.04 of it. sp_bpe_2048 has the largest final-minus-best gap (0.262 fp32,
+0.268 bf16), peaking at step 500. word_8192 has the next largest gap (0.203 fp32, 0.220 bf16), peaking at step 625
+(fp32 625/625, bf16 625/750). The plan names only sp_bpe_2048 as the overfitting tokenizer; word_8192 overfits too. fixA's best step equals its last step (500), so
+its "best" equals "final" by construction.
+For the sd shown for word_2048 (0.0003) and word_8192 (0.0001) in bf16: n = 2, so these sds are from two numbers
+and are not stable estimates. Seed-to-seed sd differs by a factor of about 40 between word_2048 fp32 and bf16
+(0.0057 vs 0.0003) for the same configs and seeds; with n = 2 that is not informative.
+The per-token loss (val_loss_nats_per_token) and val_ppl columns are present in the CSV for the plan's
+"why not per-token loss" question.
+
+------------------------------------------------------------------------------------------------------
+6. PLAN ITEMS NOT ANSWERED, NOT RUN, OR NOT CHECKABLE FROM THE COMMITTED FILES
+------------------------------------------------------------------------------------------------------
+Not run as planned:
+ a. Device and precision pin: PLAN.txt GLOBAL says "device: cpu, precision: fp32 (pinned in every sweep)". No
+    CPU run exists in the repo. All 78 committed run results (39 + 39) are CUDA (A40), one fp32 (TF32-enabled matmul)
+    and one bf16 autocast. The sweep YAMLs still say cpu/fp32 (overridden on the command line).
+ b. "M2 Pro 16 GB, nanolm.bench 25k tok/s, 2 workers x 4 threads, 5 to 6 h" execution: not done; one GPU worker, 0.85 and
+    0.86 h of summed train time.
+ c. QUEUE ORDER in the plan (replication, 384x6, Task 2, rest of Task 3, Task 1, 2 workers): the A40 driver uses its own
+    queue_order with one worker; no queue log is committed, so the order actually used is not verifiable.
+ d. Plan contingency (drop Task 1 seed 42 for word_8192 and sp_bpe_512 etc.): not needed; all configs have n_seeds = 2.
+Run, but not fully checkable:
+ e. "check_runs.py compares each run's config.yaml with the config the sweep resolves to": run_hw2.py calls it at the
+    end of a run, but its output is not in the repo, per-run config.yaml are not committed, and the check was rewritten
+    (section 2) so that it resolves with the override. Whether it passed cannot be verified from the committed files.
+ f. "train.max_time_sec: 0", "train.save_checkpoint: false", "eval.sample_tokens: 0", "data.sampler: random in FineWeb
+    sweeps": pinned in YAMLs, but run configs are not available to confirm they were applied on the pod.
+ g. Plan says "nanolm code is not edited": git diff a19888c HEAD shows no change under nanolm_course. The pod ran an
+    rsync copy of nanolm_course; the code that actually ran is not recorded (no dirty flag, bf16 commit is stale).
+Not reported in the committed results:
+ h. The replication check has no table or CSV; only the summary.json replication entry.
+ i. Plan says FLOPs stored for both formulas: present (t3_scaling.csv flops_bench, flops_full). OK.
+ j. Plan says seed changes init and data order in Tasks 2 and 3 via sampler random: cannot be verified from outputs.
+ k. Plan states reporting of "bytes per token, loss per token, passes, best bpb (+step)" for Task 1: present in the CSV
+    (section 5). The step is given per seed but the seed labels are not in the CSV.
+ l. Plan caveat "fixA stop point is read off the same validation text": the CSV marks best as optimistic, and fixA's
+    comparison to the step-500 unannealed eval is in t1_fixes.csv. A held-out split was not added.
+ m. Iso-FLOP pair at width 192 is present in t3_scaling.csv and summary.json t3_iso: model arm (192x8, 1000 steps)
+    delta -0.0475 (fp32), -0.0454 (bf16) vs 192x4 1000 steps; token arm (192x4, 2000 steps) delta -0.0847 (fp32),
+    -0.0846 (bf16); model minus token +0.0371 (fp32), +0.0392 (bf16), both resolved by the plan rule. These show the
+    2x tokens arm lower than the 2x depth arm in both precisions. FLOPs ratio recorded in t3_iso is 0.9643 (not exactly
+    1), so the pair is not exactly iso-FLOP under the "bench" formula (flops_full ratio 522.16e12 vs 541.51e12 as
+    stored in t3_scaling.csv, i.e. the 2x-token arm uses 3.7% more FLOPs under the full formula).
+Documentation now inconsistent with the results: README.md (CPU, M2 Pro, 5 to 6 hours, "check_runs fails on any non-CPU
+device") and PLAN.txt GLOBAL line.
+Untracked, not audited: hw2/report/HW2_Report.tex and HW2_Report.pdf exist (git status shows hw2/report/ untracked);
+they were not read for this audit and were not modified.

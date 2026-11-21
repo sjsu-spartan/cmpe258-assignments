@@ -1,0 +1,14 @@
+\begin{tabular}{llrrrrr}
+\toprule
+Run & Width$\times$layers & $N_\mathrm{nonemb}$ (M) & Tokens/param & PFLOP (full) & fp32 bpb ($\pm$sd) & bf16 bpb \\
+\midrule
+\cfg{s064x2} & 64$\times$2 & 0.10 & 166.6 & 0.029 & 2.1991 $\pm$ 0.0026 & 2.2000 \\
+\cfg{s128x3} & 128$\times$3 & 0.59 & 27.8 & 0.110 & 1.9357 $\pm$ 0.0016 & 1.9370 \\
+\cfg{s192x4} & 192$\times$4 & 1.77 & 9.3 & 0.271 & 1.8221 $\pm$ 0.0025 & 1.8220 \\
+\cfg{s256x4} & 256$\times$4 & 3.15 & 5.2 & 0.438 & 1.7756 $\pm$ 0.0020 & 1.7760 \\
+\cfg{s384x6} & 384$\times$6 & 10.62 & 1.5 & 1.315 & 1.7198 $\pm$ 0.0011 & 1.7197 \\
+\midrule
+\cfg{iso\_192x8\_1000} & 192$\times$8, 1000 steps & 3.54 & 4.6 & 0.522 & 1.7745 $\pm$ 0.0035 & 1.7766 \\
+\cfg{iso\_192x4\_2000} & 192$\times$4, 2000 steps & 1.77 & 18.5 & 0.542 & 1.7374 $\pm$ 0.0045 & 1.7374 \\
+\bottomrule
+\end{tabular}

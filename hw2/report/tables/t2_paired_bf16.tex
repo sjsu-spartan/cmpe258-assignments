@@ -1,0 +1,13 @@
+\begin{tabular}{lrrl}
+\toprule
+Change & bf16 mean $\Delta$ & seed 1337 / 42 & Status \\
+\midrule
+RMSNorm+RoPE+no bias (A$\to$B) & $-0.2771$ & $-0.2738$ / $-0.2803$ & resolved \\
+WSD schedule (B$\to$C) & $-0.0534$ & $-0.0552$ / $-0.0516$ & resolved \\
+lr $10^{-3}\to3\times10^{-3}$ (C$\to$G1) & $-0.0619$ & $-0.0691$ / $-0.0547$ & resolved \\
+Muon, matched Adam lr (G1$\to$D) & $-0.1301$ & $-0.1246$ / $-0.1356$ & resolved \\
+lr and Muon together (C$\to$D) & $-0.1920$ & $-0.1937$ / $-0.1903$ & resolved \\
+SwiGLU (D$\to$E) & $+0.0071$ & $+0.0054$ / $+0.0089$ & \textbf{not resolved} \\
+total (A$\to$D) & $-0.5225$ & $-0.5226$ / $-0.5223$ & resolved \\
+\bottomrule
+\end{tabular}

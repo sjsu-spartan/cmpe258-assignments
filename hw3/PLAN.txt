@@ -1,4 +1,4 @@
-HW3 EXECUTION PLAN (final, after four review rounds; per-example records added afterwards and smoke-tested, not yet reviewed). Target: RunPod single GPU, run manually by the student.
+HW3 EXECUTION PLAN (final, after four review rounds; per-example records added afterwards, smoke-tested and reviewed once). Target: RunPod single GPU, run manually by the student.
 STATUS: task 5 is implemented and verified. Tasks 1 to 4 are implemented (specs/hw3.yaml, scripts/run_hw3.py and wrappers)
 and smoke-tested on CPU with tiny random models only (61 jobs, 0 check failures, per-example addition reviewed once). Nothing has run on a GPU. Nothing here is a result.
 See RUNBOOK.md for the manual run steps. Review rounds: design, code correctness, statistics and claims, final adversarial pass.

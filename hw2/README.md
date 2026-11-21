@@ -1,10 +1,30 @@
 # HW2: tokenizers and pre-training on web text (CMPE 258)
 
-Everything runs locally on CPU from one command. The experiment code is the course `nanolm` package, vendored
+The scripts run the whole experiment from one command. **The plan was written for CPU on a laptop; the results in this folder
+come from a single NVIDIA A40 GPU on RunPod (reported by the student; the result files do not record the GPU).** See
+"What was actually run" below. The experiment code is the course `nanolm` package, vendored
 unchanged under `../nanolm_course/` (upstream `lkk688/DeepDataMiningLearning`, commit `8418fc1`, directory `llm/`).
 Plan and design decisions: `PLAN.txt`. Sweep definitions: `sweeps/`. Automation: `scripts/`.
 
-## Run it
+## What was actually run
+
+| | plan (`PLAN.txt`) | what ran |
+|---|---|---|
+| device | CPU, M2 Pro 16 GB | one NVIDIA A40 on RunPod, reported by the student, launched with `scripts/runpod_hw2.sh` |
+| precision | fp32 | two complete sets: `runs_cuda_fp32/` (primary, matches the plan's pin) and `runs_cuda_bf16/` (a precision robustness check) |
+| runs | 1 + 14 + 12 + 12 | the same 39 per set |
+| library code | unchanged | unchanged since the plan commit (`git diff a19888c HEAD -- ../nanolm_course` is empty) |
+
+Facts about the GPU runs that the result files do not record (from the audit in `report/AUDIT.txt`): the library enables TF32 matmuls on
+CUDA, so the "fp32" set uses TF32; Muon's Newton-Schulz step runs in bf16 on CUDA in both sets; all four sweep files pin
+`train.compile: false`, and the files do not record whether compile ran (the `compile=yes` in the device string only says the backend
+supports it); the two sets ran on different pods; the commit in each `summary.json` is the laptop commit at sync time, not a record of the
+code that ran. The two sets share the plan, seeds, data and code, so they are not independent confirmations of each other. A_textbook and
+C_wsd have identical per-seed bpb to four decimals in the two sets while B, G1, D and E differ slightly; the cause is unknown.
+The per-run files (`metrics.json`, `config.yaml`, logs) were not committed, so the evidence is the CSV, TeX and `summary.json` files in
+`runs_cuda_*/results/`.
+
+## Run it (CPU path, as planned)
 
 ```bash
 cd courses/CMPE258-DeepLearning/assignments/nanolm_course
@@ -17,6 +37,8 @@ python hw2/scripts/run_hw2.py                # the real runs, about 5 to 6 hours
 ```
 
 Monitor from a second terminal: `python hw2/scripts/monitor.py --watch`.
+For the GPU path the scripts take `--device` and `--precision`, and `scripts/runpod_hw2.sh` drives a pod over SSH; the exact commands used
+on the pod are not recorded.
 The driver is resumable: after an interruption or a crash, run the same command again. Finished runs are skipped.
 A killed driver can leave its training processes running. A relaunch refuses to start until they exit.
 
@@ -28,16 +50,19 @@ Stages: preflight (deps, FineWeb download, `nanolm` tests) -> build tokenizer ca
 
 | path | content |
 |---|---|
-| `results/*.csv`, `results/*.tex` | tables for Tasks 1 to 3, paired differences, scaling slopes, `summary.json` |
-| `results/runs/` | per-run `metrics.json`, `config.yaml`, `meta.json`, logs (no checkpoints) |
-| `figures/*.png`, `figures/*.pdf` | tokenizer curves, recipe curves and bars, scaling plots |
+| `runs_cuda_fp32/results/`, `runs_cuda_bf16/results/` | tables for Tasks 1 to 3, paired differences, scaling slopes, `summary.json` (the GPU results) |
+| `runs_cuda_fp32/figures/`, `runs_cuda_bf16/figures/` | tokenizer curves, recipe curves and bars, scaling plots |
+| `report/HW2_Report.tex`, `report/HW2_Report.pdf` | the report draft (see the status below) |
+| `report/make_tables.py`, `report/tables/`, `report/figures/` | table fragments generated from the committed CSV and JSON files, and copies of the figures |
+| `report/AUDIT.txt` | read-only audit of the GPU results and the changes made to the scripts on the pod |
+| `results/`, `figures/` | empty: the CPU runs the plan describes were not made |
 
 Run directories and data live under `nanolm_course/outputs/` and `nanolm_course/data/` and are not committed.
 
 ## What the checks guarantee
 
 `check_runs.py` fails the run (exit 1) if any planned run is missing, a run did not take exactly `max_steps` steps,
-a wall-clock cap was set, a device other than CPU or a precision other than fp32 was used, a run's `config.yaml`
+a wall-clock cap was set, a device or precision other than the one it is given was used (the pod version of the script takes them as arguments; the CPU and fp32 pin is no longer enforced), a run's `config.yaml`
 differs from what its sweep file resolves to, or the compared rows differ in keys other than the intended ones.
 It also fails if the replication run is not within 0.02 bpb of 1.879.
 
@@ -49,4 +74,10 @@ It also fails if the replication run is not within 0.02 bpb of 1.879.
 | which recipe change mattered most, which did not reproduce | `results/t2_paired.csv`, `figures/t2_recipe.*` |
 | 2x model or 2x tokens | `results/summary.json` key `t3_iso`, `results/t3_scaling.csv`, `figures/t3_scaling.*` |
 
-Reports are written in LaTeX after the numbers exist. This folder contains no report text.
+## Report status
+
+`report/HW2_Report.tex` is a draft. Setup, Results and the appendix are written from the committed files. The Analysis and Conclusion are an
+evidence-bound draft, marked in the text, which the student has to rewrite in their own words and check against the tables. Open items:
+the main text is about 10 pages against the course limit of 5 and has to be cut (move tables to the appendix and shorten Setup); three
+research-question rows have no pre-registered threshold and the report says so; the identical A and C results across precisions are unexplained.
+The numbers in the draft were recomputed from the committed CSV files and match up to rounding.

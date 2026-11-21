@@ -1,4 +1,10 @@
 HW2 EXECUTION PLAN (final, after two reviews). Device: CPU fp32 (pinned in every sweep), M2 Pro 16 GB.
+
+NOTE ADDED AFTER THE RUNS (the plan text below is unchanged and is the pre-registered design). The runs did not follow the device and
+precision lines of this plan. They ran on one NVIDIA A40 GPU on RunPod (reported by the student), in two sets: fp32 (primary) and bf16
+(robustness check), 39 runs each, with the sweeps otherwise as written here. The decision rule, the pooled-sd definition, the replication
+tolerance and the run counts are as pre-registered. Not pre-registered and therefore not rules: any success criterion for Task 1
+(tokenizer comparison and the two fixes) and any definition of "flattening" for Task 3. See README.md and report/AUDIT.txt.
 Measured with nanolm.bench: L4q 256x4 = 25k tok/s alone; 2 workers x 4 threads = 16.2k tok/s each (1.27x total).
 
 GLOBAL
