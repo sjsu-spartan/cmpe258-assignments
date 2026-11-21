@@ -46,7 +46,7 @@ tail -3 hw3_run.log                                                      # look 
 - It is resumable: after a crash, run the same command again. Finished jobs are skipped; a job whose prerequisite was re-run since
   it finished is treated as stale and re-run. If the driver was killed with `kill -9`, its running job can survive; the next
   launch refuses to start until that job exits.
-- `--only bpb bench crosscheck sft tax dpo probe arch` runs some stages. The final check covers only those stages.
+- `--only arch bpb bench crosscheck sft tax dpo perex probe` runs some stages. The final check covers only those stages.
 - At the end the driver runs `check_runs.py`. If it prints any `FAIL`, the analysis is NOT run and `hw3/results` keeps its last
   verified tables. Fix the failure (or re-run the failed jobs) and run the same command again.
 - GPU memory: the batch sizes in `specs/hw3.yaml` were chosen for 40 GB or more (an estimate, not a measurement). On a smaller
@@ -58,8 +58,8 @@ tail -3 hw3_run.log                                                      # look 
 |---|---|
 | `hw3/results/t1_*.csv`, `t1_table.tex` | task 1: bpb (with a paired per-document bootstrap), accuracy, SE, chance, z, shot-count controls, GSM8K strict |
 | `hw3/results/t2_crosscheck.csv`, `t2_table.tex` | task 2: our scorer against lm_eval, items differing, answers flipped under token normalization |
-| `hw3/results/t3_*.csv`, `t3_*_table.tex` | task 3: SFT NLL by rank and seed, alignment tax (paired, with CI and McNemar), probe counts with Wilson intervals |
-| `hw3/results/t4_*.csv`, `t4_table.tex` | task 4: DPO accuracy, margin, margin/beta, probe counts |
+| `hw3/results/t3_*.csv`, `t3_*_table.tex` | task 3: SFT NLL by rank and seed, per-example paired NLL change and rank-to-rank pairs, alignment tax (paired, with CI and McNemar), probe counts with Wilson intervals |
+| `hw3/results/t4_*.csv`, `t4_table.tex` | task 4: DPO accuracy, margin, margin/beta, per-pair accuracy and paired beta comparisons, probe counts |
 | `hw3/results/raw/` | the small evidence files copied out of the (gitignored) output tree: metrics, logs, probe answers, per-document bpb |
 | `hw3/results/raw/probe/side_by_side_*.txt` | the before and after answers to the same prompts, in prompt order |
 | `hw3/figures/*.png`, `*.pdf` | one or more figures per task |
@@ -85,6 +85,6 @@ Commit `hw3/results`, `hw3/figures` and the log (`git add -f hw3_run.log`, becau
 
 ## 6. Compute estimate (not measured; GPU unknown)
 
-Roughly 6 to 8 hours on an A100-class GPU in fp32 for all 65 jobs, more on a smaller card. The probes (14 jobs, 24 prompts of up
+Roughly 6 to 8.5 hours on an A100-class GPU in fp32 for all 77 jobs (the 12 per-example jobs add about 5 minutes each, an estimate), more on a smaller card. The probes (14 jobs, 24 prompts of up
 to 384 new tokens at batch size 1) alone may take about an hour. If it is over budget, cut in this order: the 5-shot and 4-shot
 controls, the GSM8K tax passes except rank 16, the DPO seed 42 runs, then `probe.n_prompts`.

@@ -270,6 +270,15 @@ def probe_row(name: str, p: dict) -> dict:
     return row
 
 
+def read_perex(root: Path, key: str):
+    """A per-example file counts only if its job finished (DONE) and its totals reproduced the run's metrics.json."""
+    d = root / "perex" / key
+    j = read_json(d / "per_example.json")
+    if not j or not (d / "DONE").exists() or not j["summary"].get("selfcheck_ok"):
+        return None
+    return j
+
+
 def seed_floor(vals: list[float]) -> float:
     return float(max(vals) - min(vals)) if len(vals) > 1 else float("nan")
 
@@ -314,6 +323,57 @@ def task3(spec, root, res: Path, figs: Path, info: dict):
         ax.legend(fontsize=7)
         save_fig(fig, figs / "t3_sft_nll")
         plt.close(fig)
+    # per-example records: change in per-example mean NLL with a clustered SE, and rank-to-rank paired comparisons
+    pe_rows, pe_pairs, per_ex, tok_vecs = [], [], {}, {}
+    for r in s["ranks"]:
+        for sd in s["seeds"]:
+            j = read_perex(root, f"sft_r{r}_s{sd}")
+            if not j:
+                continue
+            rows_ = j["rows"]
+            per_ex[(r, sd)] = np.array([-(x["lp_tuned"] - x["lp_base"]) / x["tokens"] for x in rows_])   # change in per-example mean NLL
+            tok_vecs[(r, sd)] = [x["tokens"] for x in rows_]
+            sm = j["summary"]
+            pe_rows.append({"rank": r, "seed": sd, "n": sm["n"], "token_weighted_nll_base": sm["token_weighted_nll_base"],
+                            "token_weighted_nll_tuned": sm["token_weighted_nll_tuned"],
+                            "mean_per_example_change": sm["mean_per_example_nll_change"], "se": sm["se_per_example_nll_change"],
+                            "ci95_low": sm["mean_per_example_nll_change"] - 1.96 * sm["se_per_example_nll_change"],
+                            "ci95_high": sm["mean_per_example_nll_change"] + 1.96 * sm["se_per_example_nll_change"],
+                            "fraction_examples_improved": sm["fraction_of_examples_improved"]})
+    pd.DataFrame(pe_rows).to_csv(res / "t3_sft_per_example.csv", index=False)
+    keys = sorted(per_ex)
+    if len({tuple(v) for v in tok_vecs.values()}) > 1:       # example i must be the same held-out example in every run
+        raise AssertionError("SFT per-example records do not describe the same held-out examples (token counts differ between runs)")
+    seed_gap = {}                                              # same rank, different seeds: the spread that example-sampling SE does not cover
+    for r in s["ranks"]:
+        ks_ = [k for k in keys if k[0] == r]
+        if len(ks_) == 2:
+            seed_gap[r] = float(abs(per_ex[ks_[1]].mean() - per_ex[ks_[0]].mean()))
+    for sd in s["seeds"]:                                      # rank comparisons only within one seed: rank and seed are not confounded
+        for i, ra in enumerate(s["ranks"]):
+            for rb in s["ranks"][i + 1:]:
+                if (ra, sd) not in per_ex or (rb, sd) not in per_ex:
+                    continue
+                d = per_ex[(rb, sd)] - per_ex[(ra, sd)]          # NLL(rank rb) - NLL(rank ra) on the same examples: negative means rb is better
+                se = float(d.std(ddof=1) / math.sqrt(len(d)))
+                other = [x for x in s["seeds"] if x != sd and (ra, x) in per_ex and (rb, x) in per_ex]
+                d2 = float((per_ex[(rb, other[0])] - per_ex[(ra, other[0])]).mean()) if other else None
+                gap = max([seed_gap.get(ra, 0.0), seed_gap.get(rb, 0.0)]) if seed_gap else None
+                pe_pairs.append({"seed": sd, "rank_a": ra, "rank_b": rb, "n": len(d), "mean_nll_b_minus_a_neg_means_b_better": float(d.mean()),
+                                 "paired_se": se, "beyond_2se": bool(abs(d.mean()) > 2 * se),
+                                 "other_seed_diff": d2, "same_sign_in_other_seed": (None if d2 is None else bool(np.sign(d2) == np.sign(d.mean()))),
+                                 "same_rank_seed_gap": gap, "exceeds_seed_gap": (None if gap is None else bool(abs(d.mean()) > gap))})
+    pd.DataFrame(pe_pairs).to_csv(res / "t3_sft_rank_pairs.csv", index=False)
+    if pe_rows:
+        pdf = pd.DataFrame(pe_rows)
+        write_tex(res / "t3_sft_per_example_table.tex", ["rank", "seed", "n", "mean change in per-example NLL", "95% CI", "examples improved"],
+                  [[int(getattr(r_, "rank")), int(r_.seed), int(r_.n), f"{r_.mean_per_example_change:+.4f}",
+                    f"[{r_.ci95_low:+.4f}, {r_.ci95_high:+.4f}]", f"{100 * r_.fraction_examples_improved:.0f}\\%"] for r_ in pdf.itertuples()],
+                  "rrrrrr", "Change in held-out NLL from SFT (tuned minus base; negative is better), as the unweighted mean over examples of each "
+                  "example's mean per-token NLL, with a standard error clustered by example. This differs from the token-weighted headline NLL in "
+                  "the SFT table because short answers count as much as long ones here. The SE covers only the choice of held-out examples; seed-to-seed "
+                  "variation is visible in the two seed rows. A rank comparison (t3\\_sft\\_rank\\_pairs.csv, same examples, same seed) supports an "
+                  "ordering only if both seeds agree in sign, the gap exceeds its paired SE, and it exceeds the same-rank seed gap.", "tab:t3_sft_pe")
     # alignment tax: adapter minus base, paired
     tax = []
     for sd, ranks in s["tax"].items():
@@ -443,6 +503,50 @@ def task4(spec, root, res: Path, figs: Path, info: dict):
     fig.tight_layout()
     save_fig(fig, figs / "t4_dpo_curves")
     plt.close(fig)
+    # per-pair records: accuracy per pair (comparable across beta except for the tie band), and paired beta comparisons
+    pp, pair_vecs, tok_ids = [], {}, {}
+    for b in d["betas"]:
+        for sd in d["seeds"]:
+            j = read_perex(root, f"dpo_b{b}_s{sd}")
+            if not j:
+                continue
+            rows_ = j["rows"]
+            lr = np.array([(x["policy_w"] - x["ref_w"]) - (x["policy_l"] - x["ref_l"]) for x in rows_])   # log-ratio difference in nats, beta independent
+            pair_vecs[(b, sd)] = lr
+            tok_ids[(b, sd)] = [(x["tokens_w"], x["tokens_l"]) for x in rows_]
+            sm = j["summary"]
+            acc = np.where(np.abs(b * lr) < 1e-3, 0.5, (lr > 0).astype(float))
+            pp.append({"beta": b, "seed": sd, "n": len(lr), "accuracy_per_pair": float(acc.mean()),
+                       "accuracy_se_binomial": float(math.sqrt(acc.mean() * (1 - acc.mean()) / len(lr))),
+                       "mean_log_ratio_difference_nats": float(lr.mean()), "se_log_ratio_difference": float(lr.std(ddof=1) / math.sqrt(len(lr))),
+                       "policy_prefers_chosen": sm["policy_prefers_chosen"]})
+    pd.DataFrame(pp).to_csv(res / "t4_dpo_per_pair.csv", index=False)
+    if len({tuple(v) for v in tok_ids.values()}) > 1:
+        raise AssertionError("DPO per-pair records do not describe the same held-out pairs (token counts differ between runs)")
+    accs = {k: np.where(np.abs(k[0] * v) < 1e-3, 0.5, (v > 0).astype(float)) for k, v in pair_vecs.items()}
+    seed_gap = {}                                              # same beta, different seeds
+    for b in d["betas"]:
+        ks_ = [k for k in accs if k[0] == b]
+        if len(ks_) == 2:
+            seed_gap[b] = float(abs(accs[ks_[1]].mean() - accs[ks_[0]].mean()))
+    bp = []
+    for sd in d["seeds"]:                                      # betas compared within one seed: same pairs, same initialisation
+        for i, ba in enumerate(d["betas"]):
+            for bb in d["betas"][i + 1:]:
+                if (ba, sd) not in accs or (bb, sd) not in accs:
+                    continue
+                dd = accs[(bb, sd)] - accs[(ba, sd)]
+                se = float(dd.std(ddof=1) / math.sqrt(len(dd)))
+                lrd = pair_vecs[(bb, sd)] - pair_vecs[(ba, sd)]
+                other = [x for x in d["seeds"] if x != sd and (ba, x) in accs and (bb, x) in accs]
+                d2 = float((accs[(bb, other[0])] - accs[(ba, other[0])]).mean()) if other else None
+                gap = max(seed_gap.get(ba, 0.0), seed_gap.get(bb, 0.0)) if seed_gap else None
+                bp.append({"seed": sd, "beta_a": ba, "beta_b": bb, "n": len(dd), "accuracy_b_minus_a": float(dd.mean()), "paired_se": se,
+                           "beyond_2se": bool(abs(dd.mean()) > 2 * se),
+                           "other_seed_diff": d2, "same_sign_in_other_seed": (None if d2 is None else bool(np.sign(d2) == np.sign(dd.mean()))),
+                           "same_beta_seed_gap": gap, "exceeds_seed_gap": (None if gap is None else bool(abs(dd.mean()) > gap)),
+                           "mean_log_ratio_diff_b_minus_a": float(lrd.mean()), "log_ratio_diff_paired_se": float(lrd.std(ddof=1) / math.sqrt(len(lrd)))})
+    pd.DataFrame(bp).to_csv(res / "t4_dpo_beta_pairs.csv", index=False)
     prow = []
     base = read_json(root / "probe" / "base_dpo" / "probe_summary.json")
     if base:
@@ -477,6 +581,10 @@ def save_raw_and_samples(spec, root: Path, res: Path):
         if (d / "bpb_docs.json").exists():
             (raw / "bpb_docs").mkdir(parents=True, exist_ok=True)
             shutil.copy2(d / "bpb_docs.json", raw / "bpb_docs" / f"{d.name}.json")
+    for d in sorted((root / "perex").glob("*")) if (root / "perex").exists() else []:
+        if (d / "per_example.json").exists() and (d / "DONE").exists() and read_json(d / "per_example.json")["summary"].get("selfcheck_ok"):
+            (raw / "perex").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(d / "per_example.json", raw / "perex" / f"{d.name}.json")
     for f in ("env.json",):
         if (root / f).exists():
             shutil.copy2(root / f, raw / f)

@@ -1,7 +1,7 @@
 # HW3: working with modern LLMs (CMPE 258)
 
 **Status.** All five tasks are implemented. Task 5 (architecture) has real outputs, checked against meta-device builds.
-Tasks 1 to 4 have been run only on CPU with tiny random models (`--smoke`, 53 jobs, 0 check failures), so the plumbing is
+Tasks 1 to 4 have been run only on CPU with tiny random models (`--smoke`, 61 jobs, 0 check failures), so the plumbing is
 tested and **no real result exists yet**. The real run is manual, on a GPU: see `RUNBOOK.md`. The design, decisions and
 the review history are in `PLAN.txt`.
 
@@ -16,6 +16,7 @@ the review history are in `PLAN.txt`.
 | `scripts/check_runs.py` | verifies finished jobs against the spec (dtype, device, adapter paths, items, seeds, limits); exit 1 on any failure |
 | `scripts/analyze_hw3.py` | tables (CSV and LaTeX), figures, paired statistics, and a copy of the small raw evidence files |
 | `scripts/score_arc.py` | task 2: our multiple-choice scorer, character and token normalization from one pass |
+| `scripts/per_example.py` | per-example SFT NLL and per-pair DPO log-probabilities from a saved adapter, checked against the run's totals |
 | `scripts/probe_samples.py` | before and after answers to 24 fixed prompts, with stop-token-aware counts |
 | `scripts/bpb_docs.py` | FineWeb bits per byte per document, cross-checked against the library's total |
 | `scripts/monitor.py` | read-only progress view |
@@ -25,7 +26,7 @@ the review history are in `PLAN.txt`.
 Tasks 1 to 4 write their tables to `results/` and `figures/` when the driver finishes with all checks passing.
 The library under `nanolm_course/nanolm` is never edited.
 
-## What the real plan runs (65 jobs)
+## What the real plan runs (77 jobs)
 
 | stage | jobs | content |
 |---|---:|---|
@@ -36,6 +37,7 @@ The library under `nanolm_course/nanolm` is never edited.
 | sft | 6 | Qwen2.5-0.5B, LoRA rank 4, 16, 64 with alpha = 2 r, 2 seeds |
 | tax | 12 | the adapters on the task 1 benchmarks, paired against the base (rank 16 with both seeds, ranks 4 and 64 with one) |
 | dpo | 6 | Qwen2.5-0.5B-Instruct, beta 0.05, 0.1, 0.5, 2 seeds |
+| perex | 12 | per-example SFT NLL and per-pair DPO records from the saved adapters, for paired standard errors |
 | probe | 14 | greedy answers to 24 prompts for the base, SFT and DPO models |
 
 Models: Qwen2.5-0.5B, Qwen3-0.6B-Base, GPT-2 medium (all below 0.8B). Qwen3-0.6B-Base is evaluated but not fine-tuned,

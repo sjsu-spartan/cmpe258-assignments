@@ -1,6 +1,6 @@
-HW3 EXECUTION PLAN (final, after four review rounds). Target: RunPod single GPU, run manually by the student.
+HW3 EXECUTION PLAN (final, after four review rounds; per-example records added afterwards and smoke-tested, not yet reviewed). Target: RunPod single GPU, run manually by the student.
 STATUS: task 5 is implemented and verified. Tasks 1 to 4 are implemented (specs/hw3.yaml, scripts/run_hw3.py and wrappers)
-and smoke-tested on CPU with tiny random models only (53 jobs, 0 check failures). Nothing has run on a GPU. Nothing here is a result.
+and smoke-tested on CPU with tiny random models only (61 jobs, 0 check failures, per-example addition reviewed once). Nothing has run on a GPU. Nothing here is a result.
 See RUNBOOK.md for the manual run steps. Review rounds: design, code correctness, statistics and claims, final adversarial pass.
 
 DECISIONS TAKEN WITH THE STUDENT
@@ -103,8 +103,8 @@ CONTROLS AND CHECKS (built; see check_runs.py)
  - Contamination caveat: Qwen base models likely saw MMLU and ARC test text.
 
 COMPUTE (estimate only, GPU not yet known; assumes A100 class, fp32, 65 jobs)
- about 6 to 8 h: task 1 plus the shot controls about 1.5 to 2 h; task 2 under 0.2 h; 6 SFT runs about 1 to 1.5 h; 12 tax jobs
- about 1.5 h; 6 DPO runs about 1 h; 14 probes about 1 h; setup about 0.5 h. Measure on the pod before committing.
+ about 6.5 to 9 h for 77 jobs: task 1 plus the shot controls about 1.5 to 2 h; task 2 under 0.2 h; 6 SFT runs about 1 to 1.5 h; 12 tax jobs
+ about 1.5 h; 6 DPO runs about 1 h; 12 per-example jobs about 0.5 h; 14 probes about 1 h; setup about 0.5 h. Measure on the pod before committing.
 
 OPEN ITEMS
  1. The pod's GPU type, and whether it can reach huggingface.co and the datasets (the driver's preflight checks both).
@@ -112,5 +112,10 @@ OPEN ITEMS
  3. TF32: nanolm.finetune and bpb_docs.py enable TF32 matmul on CUDA, lm_eval, score_arc and probe_samples run strict fp32
     (weights are fp32 everywhere). Recorded in env.json; the report must state it.
  4. Memory and time are estimates: lm_eval batch sizes were set for a 40 GB card (MMLU batch 4, commonsense 16, few-shot 2 to 8).
- 5. Not done: per-example NLL and per-pair DPO records (the library returns totals), so the SFT NLL and the DPO accuracy have no
-    paired standard error across ranks or betas. The report must not claim a rank or beta ordering from 2 seeds.
+ 5. Per-example records (built, smoke-tested on tiny models, reviewed once): hw3/scripts/per_example.py reloads each finished SFT and DPO adapter and writes one record per held-out
+    example (SFT: response log-probability under the base and the tuned model; DPO: policy and reference log-probabilities of the chosen and
+    the rejected answer). Its totals must reproduce the run's metrics.json (checked, exit 2 otherwise). It gives (a) a paired SE for the
+    change in SFT NLL on the held-out examples (clustered by example, not by token), (b) rank-to-rank differences on the same examples,
+    (c) per-pair DPO accuracy and paired beta comparisons within a seed on the same pairs. What it does NOT give: seed-to-seed variance
+    (still 2 seeds, 1 degree of freedom) and variation from the choice of the held-out examples beyond the SE above. A rank or beta
+    ordering may be claimed only if the gap exceeds the paired SE AND the spread between the two seeds.

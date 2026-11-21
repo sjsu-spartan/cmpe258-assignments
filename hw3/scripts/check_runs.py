@@ -175,6 +175,19 @@ def main(argv=None) -> int:
                 fails.append(f"{j.id}: scored {sa['n']} items, spec says {spec['crosscheck']['limit']}")
             if sa["dtype"] != dtype or sa["device"] != device:
                 fails.append(f"{j.id}: device/dtype {sa['device']}/{sa['dtype']} != {device}/{dtype}")
+        elif j.stage == "perex":
+            pe = read_json(j.out / "per_example.json")
+            if pe is None:
+                fails.append(f"{j.id}: no per_example.json")
+            else:
+                sm = pe["summary"]
+                if not sm["selfcheck_ok"]:
+                    fails.append(f"{j.id}: per-example totals do not reproduce the run's metrics.json: {sm['selfcheck']}")
+                want_n = spec["sft"]["n_val"] if j.key.startswith("sft") else spec["dpo"]["n_val"]
+                if sm["n"] != want_n and not args.smoke:
+                    warns.append(f"{j.id}: {sm['n']} per-example records instead of the requested {want_n}")
+                if sm["dtype"] != dtype:
+                    fails.append(f"{j.id}: dtype {sm['dtype']} != {dtype}")
         elif j.stage == "probe":
             s = read_json(j.out / "probe_summary.json")
             if s is None:

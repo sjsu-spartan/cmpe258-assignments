@@ -13,6 +13,7 @@ Stages and jobs (a job is skipped when its DONE marker exists; a failed job is r
   sft        task 3, nanolm.finetune per (rank, seed); lora_alpha = 2 x rank
   tax        task 3, lm_eval of base+adapter on the task-1 benchmarks (paired against the base run), per spec tax map
   dpo        task 4, nanolm.finetune per (beta, seed)
+  perex      per-example SFT NLL and per-pair DPO log-probs from the saved adapters (paired standard errors)
   probe      qualitative counts: greedy answers to 24 fixed prompts for the base, SFT and DPO models
 
 The device and weight dtype come from --device and --dtype. They are written to env.json on the first run and a
@@ -37,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from hw3_common import (COURSE, HW3, dtype_name, find_results, load_spec, out_root, read_json, setup_nanolm,  # noqa: E402
                         write_json, ft_dtype)
 
-STAGES = ["arch", "bpb", "bench", "crosscheck", "sft", "tax", "dpo", "probe"]
+STAGES = ["arch", "bpb", "bench", "crosscheck", "sft", "tax", "dpo", "perex", "probe"]
 PY = sys.executable
 
 
@@ -155,7 +156,7 @@ def plan(spec: dict, root: Path, device: str, dtype: str, smoke: bool, only: lis
     # ---- task 3: SFT rank sweep
     sft_jobs: dict[tuple[int, int], Job] = {}
     s = spec["sft"]
-    if want("sft") or want("tax") or want("probe"):
+    if want("sft") or want("tax") or want("probe") or want("perex"):
         for r in s["ranks"]:
             for sd in s["seeds"]:
                 out = root / "sft" / f"r{r}_s{sd}"
@@ -187,7 +188,7 @@ def plan(spec: dict, root: Path, device: str, dtype: str, smoke: bool, only: lis
     # ---- task 4: DPO beta sweep
     dpo_jobs: dict[tuple[float, int], Job] = {}
     d = spec["dpo"]
-    if want("dpo") or want("probe"):
+    if want("dpo") or want("probe") or want("perex"):
         for b in d["betas"]:
             for sd in d["seeds"]:
                 out = root / "dpo" / f"b{b}_s{sd}"
@@ -202,6 +203,18 @@ def plan(spec: dict, root: Path, device: str, dtype: str, smoke: bool, only: lis
                 dpo_jobs[(b, sd)] = Job("dpo", f"b{b}_s{sd}", ft_cmd(d["config"], ov), out)
         if want("dpo"):
             jobs += list(dpo_jobs.values())
+
+    # ---- per-example records from the saved adapters. A job exits 2 if its totals do not reproduce the run's metrics.json; the driver
+    # then lists it as failed, check_runs fails and the analysis is skipped for every task. `--only perex` re-runs just this stage. (SFT NLL per example, DPO log-probs per pair)
+    if want("perex"):
+        for (r, sd), sj in sft_jobs.items():
+            out = root / "perex" / f"sft_r{r}_s{sd}"
+            jobs.append(Job("perex", f"sft_r{r}_s{sd}", [PY, str(HW3 / "scripts/per_example.py"), "--run", str(sj.out / "run"),
+                                                          "--out", str(out), "--device", device], out, needs=[sj.out]))
+        for (b, sd), dj in dpo_jobs.items():
+            out = root / "perex" / f"dpo_b{b}_s{sd}"
+            jobs.append(Job("perex", f"dpo_b{b}_s{sd}", [PY, str(HW3 / "scripts/per_example.py"), "--run", str(dj.out / "run"),
+                                                          "--out", str(out), "--device", device], out, needs=[dj.out]))
 
     # ---- qualitative probes
     if want("probe"):
