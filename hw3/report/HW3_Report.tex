@@ -1,0 +1,454 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.58in,top=0.54in,bottom=0.58in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage{array}
+\usepackage{microtype}
+\sloppy
+
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\captionsetup{font=footnotesize,labelfont=bf,skip=3pt}
+\setlength{\parskip}{1.8pt}
+\setlength{\parindent}{8pt}
+\setlength{\textfloatsep}{5pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{5pt plus 2pt minus 2pt}
+\emergencystretch=3em
+
+\newcommand{\cfg}[1]{\textup{\texttt{#1}}}
+
+\title{\vspace{-1.4em}\textbf{CMPE 258 Homework 3: Working with Modern LLMs (Part 3)}}
+\author{Pramod Kumar Yadav \\ Department of Computer Engineering, San Jose State University \\ \texttt{CMPE 258 Sec 02 (Deep Learning, Fall 2026)}}
+\date{November 22, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.8em}
+
+%==============================================================
+\section{Question and Hypothesis}
+
+This report evaluates, adapts, and analyzes pretrained open-weight language models across five required tasks in the \cfg{nanolm} framework: (1) evaluating three $\le 0.8$B models on FineWeb bits-per-byte (bpb) and standard benchmarks with model-card controls; (2) verifying the multiple-choice scoring rule against \cfg{lm\_eval} and quantifying character vs.\ token normalization flips; (3) running a 2-seed LoRA rank sweep ($r \in \{4, 16, 64\}$) for supervised fine-tuning (SFT) with paired alignment-tax measurement; (4) sweeping DPO $\beta \in \{0.05, 0.1, 0.5\}$ across 2 seeds; and (5) auditing parameter counts and long-context KV-cache scaling of hybrid vs.\ dense attention architectures. The assignment asks three core questions: which benchmarks sit near or below chance for small models (and what that implies), what SFT and DPO actually changed vs.\ left unchanged, and why hybrid-attention models exist quantitatively.
+
+Pre-registered expectations were recorded in \cfg{hw3/PLAN.txt} prior to GPU execution: (a) \cfg{GPT-2 medium} (355M) should fall near chance on harder multi-choice benchmarks (MMLU, ARC-Challenge), whereas modern 0.5B to 0.6B Qwen models should clear chance substantially; (b) keeping LoRA $\alpha = 2r$ avoids confounding rank with $\alpha/r$, yet under AdamW larger $r$ still increases effective update scale and capacity on 2,000 examples, risking overfitting; (c) in DPO, Adam normalizes gradient scale and $n=240$ held-out pairs give a binomial SE near $3.0$ percentage points (pp), so reward accuracy may not separate $\beta$ values even as log-ratio drift ($\text{margin}/\beta$) varies; and (d) hybrid linear/full attention should cut 262k-token cache memory by a large factor over dense full attention. Table~\ref{tab:rq} summarizes each research question, metric, baseline, and pre-registered decision rule.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}P{3.4cm}P{3.6cm}P{3.0cm}P{6.8cm}@{}}
+\toprule
+\textbf{Task / Research question} & \textbf{Primary metric} & \textbf{Baseline} & \textbf{Pre-registered decision / evaluation rule (\cfg{hw3/PLAN.txt})} \\
+\midrule
+\textbf{T1.} Small-model eval \& chance floor
+ & FineWeb bpb (200 docs); acc $\pm$ SE ($\sqrt{p(1-p)/n}$), $z=(p-\text{chance})/\text{SE}$
+ & Chance $\text{mean}(1/K)$; published model cards
+ & Flag near/below chance when 95\% CI includes or falls below chance; separate shot-count gaps with paired few-shot controls. \\
+\textbf{T2.} Scoring rule \& length norm
+ & Per-item agreement vs.\ \cfg{lm\_eval}; char-vs-token flip count ($n=300$)
+ & \cfg{lm\_eval} (\cfg{bs=1}, fp32); char norm
+ & Zero per-item disagreement on \cfg{acc} and \cfg{acc\_norm} (\cfg{selfcheck\_match=True}); report flip count and flipped items. \\
+\textbf{T3.} SFT LoRA rank ($4, 16, 64$) \& tax
+ & Held-out answer NLL (2 seeds + per-ex SE); paired $\Delta$ acc on T1 benchmarks
+ & Base \cfg{Qwen2.5-0.5B} ($1.6197$ NLL; base T1 items)
+ & SFT NLL change exceeds $2\times$ seed range; rank ordering requires exceeding both paired SE and seed gap; tax flagged at $|\Delta| > 2\,\text{SE}$ (exact McNemar $p$). \\
+\textbf{T4.} DPO $\beta \in \{0.05, 0.1, 0.5\}$
+ & Held-out reward acc ($n=240$), $\text{margin}/\beta$ (nats), \cfg{prefers\_chosen}, 24 probes
+ & \cfg{Qwen2.5-0.5B-Instruct} (0.50 acc by construction; 0.650 prefers)
+ & Compare margins strictly as $\text{margin}/\beta$; $\beta$ ordering requires exceeding both paired SE and seed gap across both seeds. \\
+\textbf{T5.} Hybrid vs.\ dense cache scaling
+ & Exact component params; KV + recurrent + conv state at 32k and 262k
+ & Dense \cfg{Qwen3-1.7B}, \cfg{Llama-3.2-1B}, full-attn \cfg{Qwen3.5-2B} cf.
+ & Closed-form counts verified against meta-device instantiation with zero mismatch. \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Research questions, metrics, baselines, and pre-registered rules from \cfg{hw3/PLAN.txt}.}
+\label{tab:rq}
+\end{table*}
+
+%==============================================================
+\section{Setup}
+
+\paragraph{Environment and verification.}
+All 77 jobs ran on a single NVIDIA A40 (48 GB, Runpod) with \cfg{--device cuda --dtype fp32} under PyTorch \cfg{2.8.0+cu128}, Python \cfg{3.12.3}, \cfg{transformers 5.24.0}, \cfg{peft 0.22.0}, and \cfg{lm\_eval 0.4.13}, without modifying any library code under \cfg{nanolm\_course/nanolm/}. Weight dtype is \cfg{fp32} everywhere; \cfg{nanolm.finetune} and \cfg{bpb\_docs.py} enable CUDA TF32 matmuls (\cfg{nanolm/device.py:56}), whereas \cfg{lm\_eval}, \cfg{score\_arc.py}, and \cfg{probe\_samples.py} run strict fp32. After completing all 76 GPU jobs (7h 49m) and applying two wrapper-script fixes (Appendix~\ref{app:repro}), \cfg{check\_runs.py} verified \textbf{77/77 finished jobs with 0 failures and 0 warnings}.
+
+\paragraph{Tasks 1 and 2.}
+Task 1 evaluates \cfg{Qwen/Qwen2.5-0.5B} (494.0M params), \cfg{Qwen/Qwen3-0.6B-Base} (596.0M), and \cfg{openai-community/gpt2-medium} (354.8M). FineWeb bpb (\cfg{part2/P1\_eval\_bpb.yaml}) scores 200 documents in non-overlapping 1024-token windows, cross-checked per document by \cfg{bpb\_docs.py} for paired bootstrap 95\% CIs. Benchmarks match \cfg{part3/B2\_laptop.yaml} via \cfg{lm\_eval} (\cfg{seed=1234}, \cfg{--log\_samples}): 0-shot ARC-Easy, ARC-Challenge, and HellaSwag (\cfg{limit=1000}, \cfg{acc\_norm}), 0-shot MMLU (\cfg{limit=300} per subject, $n=10{,}908$, \cfg{acc}), and 5-shot GSM8K (\cfg{limit=500}, flexible-extract plus strict-match; skipped for GPT-2 medium whose 1024-token context cannot fit 5-shot prompts plus completions). Four paired shot-count controls run on both Qwen models: ARC-C 25-shot ($n=1000$), HellaSwag 10-shot ($n=1000$), GSM8K 4-shot ($n=500$), and MMLU 5-shot (\cfg{limit=100}/subject, $n=5700$). Task 2 runs \cfg{score\_arc.py} and \cfg{lm\_eval} (\cfg{batch\_size=1}, fp32) on the first 300 ARC-Easy test items for \cfg{Qwen2.5-0.5B} and \cfg{GPT-2 medium}, deriving character-normalized and token-normalized predictions from identical choice log-probabilities.
+
+\paragraph{Tasks 3, 4, and 5.}
+Task 3 fine-tunes \cfg{Qwen2.5-0.5B} (chosen over \cfg{Qwen3-0.6B-Base} whose chat template injects an asymmetric empty \cfg{<think></think>} block) on \cfg{yahma/alpaca-cleaned} ($n_{\text{train}}=2000$, disjoint $n_{\text{val}}=500$, \cfg{max\_len=384}, 250 steps, batch $4\times 4$, cosine $\text{lr}=2\times 10^{-4}$, LoRA on attention and MLP projections with $r\in\{4,16,64\}$, $\alpha=2r$, dropout $0.05$, seeds 1337 and 42). Alignment tax evaluates adapters with \cfg{lm\_eval} (\cfg{peft=<adapter>}) on the exact Task 1 items for seed 1337 across all three ranks plus seed 42 at $r=16$ (paired SE and exact McNemar $p$). Task 4 runs DPO on \cfg{Qwen2.5-0.5B-Instruct} using \cfg{trl-lib/ultrafeedback\_binarized} ($n_{\text{train}}=800$, held-out test split $n_{\text{val}}=240$ usable pairs with score gap $\ge 2.0$ and \cfg{max\_len=512}, 100 steps, batch $2\times 4$, $\text{lr}=5\times 10^{-5}$, LoRA $r=16, \alpha=32$, $\beta\in\{0.05,0.1,0.5\}$, 2 seeds). \cfg{per\_example.py} reloads all 12 adapters to compute clustered per-example SEs and verifies exact reproduction of \cfg{metrics.json}. \cfg{probe\_samples.py} runs plain greedy decoding (\cfg{repetition\_penalty=1.0}, max 384 new tokens, stop tokens \cfg{<|im\_end|>} and \cfg{<|endoftext|>}) on 24 fixed prompts across all 14 base and tuned models. Task 5 (\cfg{arch\_report.py --verify}) computes component parameters and per-sequence cache memory (bf16 KV, fp32 recurrent state, bf16 conv state) at 32k and 262k context from official \cfg{config.json} files for \cfg{Qwen3.5-2B} (hybrid: 6 full + 18 linear Gated DeltaNet layers), \cfg{Qwen3-1.7B} (28 full layers), \cfg{Llama-3.2-1B} (16 full layers, unsloth mirror verified to Meta's 1,235,814,400 count), and an all-full-attention \cfg{Qwen3.5-2B} counterfactual.
+
+%==============================================================
+\section{Results}
+
+\paragraph{Task 1: Small-model bpb, benchmarks, and model-card controls.}
+Table~\ref{tab:t1} and Figure~\ref{fig:t1} report FineWeb bpb and benchmark accuracy $\pm$ SE. On FineWeb, \cfg{Qwen2.5-0.5B} ($0.9511$ bpb) and \cfg{Qwen3-0.6B-Base} ($0.9528$ bpb) are statistically tied (paired document bootstrap $\Delta=+0.0017$, 95\% CI $[-0.0027, +0.0066]$), while both beat \cfg{GPT-2 medium} ($0.9887$ bpb) by $0.036$ to $0.038$ bpb (CI excludes zero; Appendix Table~\ref{tab:app_bpb}). On benchmarks, \cfg{Qwen3-0.6B-Base} leads \cfg{Qwen2.5-0.5B} on GSM8K ($51.8\%$ vs.\ $34.8\%$), ARC-C ($37.5\%$ vs.\ $32.2\%$), MMLU ($52.6\%$ vs.\ $49.5\%$), and HellaSwag ($50.2\%$ vs.\ $49.4\%$), while \cfg{Qwen2.5-0.5B} leads ARC-E ($59.4\%$ vs.\ $56.4\%$). \cfg{GPT-2 medium} scores \textbf{below chance} on both ARC-C ($24.3 \pm 1.4\%$, $z=-0.52$) and MMLU ($22.7 \pm 0.4\%$, $z=-5.57$).
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Params (M)} & \textbf{FineWeb bpb} & \textbf{ARC-E (0s)} & \textbf{ARC-C (0s)} & \textbf{HellaSwag (0s)} & \textbf{MMLU (0s)} & \textbf{GSM8K (5s)} \\
+\midrule
+\cfg{Qwen2.5-0.5B} & 494.0 & $0.9511$ & $59.4 \pm 1.6$ & $32.2 \pm 1.5$ & $49.4 \pm 1.6$ & $49.5 \pm 0.5$ & $34.8 \pm 2.1$ \\
+\cfg{Qwen3-0.6B-Base} & 596.0 & $0.9528$ & $56.4 \pm 1.6$ & $37.5 \pm 1.5$ & $50.2 \pm 1.6$ & $52.6 \pm 0.5$ & $51.8 \pm 2.2$ \\
+\cfg{GPT-2 medium} & 354.8 & $0.9887$ & $43.8 \pm 1.6$ & $\mathbf{24.3 \pm 1.4}$ & $44.0 \pm 1.6$ & $\mathbf{22.7 \pm 0.4}$ & n/a \\
+\midrule
+\textit{Chance ($\text{mean}\,1/K$)} & & & $25.0$ & $25.0$ & $25.0$ & $25.0$ & $0.0$ \\
+\textit{Items ($n$)} & & 200 docs & 1,000 & 1,000 & 1,000 & 10,908 & 500 \\
+\midrule
+\cfg{Qwen2.5-0.5B} \textit{(card / shot ctrl)} & & & n/a & $35.6$ / $34.0 \pm 1.5$ (25s) & $52.1$ / $50.2 \pm 1.6$ (10s) & $47.5$ / $49.4 \pm 0.7$ (5s) & $41.6$ / $34.4 \pm 2.1$ (4s) \\
+\cfg{Qwen3-0.6B-Base} \textit{(card / shot ctrl)} & & & n/a & n/a / $44.0 \pm 1.6$ (25s) & n/a / $51.1 \pm 1.6$ (10s) & $52.81$ / $53.7 \pm 0.7$ (5s) & $59.59$ / $49.8 \pm 2.2$ (4s) \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Task 1 results: FineWeb bpb and benchmark accuracy (\%) $\pm$ binomial SE. Bold marks scores below chance. Bottom rows compare published model-card scores (Qwen2.5 Technical Report / blog, arXiv:2412.15115; Qwen3 Technical Report Table 8, arXiv:2505.09388) against our paired few-shot controls (full paired deltas in Appendix Table~\ref{tab:app_shots}).}
+\label{tab:t1}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{../figures/t1_benchmarks.pdf}
+\caption{Task 1 benchmark accuracy with $\pm 1$ SE error bars and dashed chance baselines across the three $\le 0.8$B models.}
+\label{fig:t1}
+\end{figure*}
+
+\paragraph{Task 2: Scoring rule verification.}
+Table~\ref{tab:t2} confirms \textbf{0/300 item disagreements} between \cfg{lm\_eval} and \cfg{score\_arc.py} on both unnormalized \cfg{acc} and character-normalized \cfg{acc\_norm} (\cfg{selfcheck\_match=True}). Switching normalization from characters to tokens flips \textbf{90/300 (30.0\%)} answers on \cfg{Qwen2.5-0.5B} (30 gained, 35 lost; net $-1.7$ pp) and \textbf{123/300 (41.0\%)} on \cfg{GPT-2 medium} (42 gained, 40 lost; net $+0.7$ pp).
+
+\begin{table}[t]
+\centering
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{acc} & \textbf{norm(chr)} & \textbf{diff} & \textbf{norm(tok)} & \textbf{flips} & \textbf{$\Delta$acc} \\
+\midrule
+\cfg{Qwen2.5-0.5B} & $59.67$ & $57.00$ & $0/300$ & $55.33$ & $90$ & $-1.67$ \\
+\cfg{GPT-2 medium} & $46.33$ & $43.33$ & $0/300$ & $44.00$ & $123$ & $+0.67$ \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Task 2 ARC-Easy crosscheck ($n=300$, fp32, \cfg{bs=1}). \cfg{ours} and \cfg{lm\_eval} match on 300/300 items; switching char to token norm flips 30\% to 41\% of predictions.}
+\label{tab:t2}
+\end{table}
+
+\paragraph{Task 3: SFT LoRA rank sweep and alignment tax.}
+Table~\ref{tab:t3} and Figure~\ref{fig:t3} show that all three ranks reduce held-out Alpaca answer NLL far beyond $2\times$ seed range, with lower ranks generalizing better: $r=4$ reaches $1.4333$ ($\Delta=-0.1864$, 99.8\% of 500 examples improved), $r=16$ reaches $1.4408$ ($\Delta=-0.1789$, 99.6\%), and $r=64$ degrades to $1.4952$ ($\Delta=-0.1245$, 93.6\%). On per-example NLL, $r=4$ vs.\ $r=16$ is unresolved ($+0.0027$, SE $0.0029$), whereas $r=64$ is worse than both $r=4$ ($+0.0482$, SE $0.0066$, $>7\,\text{SE}$) and $r=16$ ($+0.0455$, SE $0.0044$, $>10\,\text{SE}$) across both seeds (Appendix Table~\ref{tab:app_sft_pairs}). On alignment tax (Figure~\ref{fig:t3} right; full 15-row breakdown in Appendix Table~\ref{tab:app_tax}), $r=64$ incurs statistically resolved drops on MMLU ($-1.28$ pp, McNemar $p=0.00016$) and GSM8K ($-5.20$ pp, $p=0.018$), while $r=16$ shows no tax beyond $2\,\text{SE}$ on either seed, and $r=4$ shows a small MMLU dip ($-0.58$ pp, $p=0.011$) alongside an ARC-E gain ($+1.70$ pp, $p=0.021$). Unexpectedly, SFT collapsed probe EOS stopping from $58.3\%$ (base) to $0.0\%$ to $4.2\%$.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+\textbf{Rank} & \textbf{Params} & \textbf{NLL after} & \textbf{$\Delta$NLL} & \textbf{Range} & \textbf{Probe tok} & \textbf{EOS\%} \\
+\midrule
+Base & 0 & $1.6197$ & n/a & n/a & $229.8$ & $58.3$ \\
+4 & 2.20M & $1.4333$ & $-0.1864$ & $0.0003$ & $380.2$ & $2.1$ \\
+16 & 8.80M & $1.4408$ & $-0.1789$ & $0.0007$ & $384.0$ & $0.0$ \\
+64 & 35.19M & $1.4952$ & $-0.1245$ & $0.0018$ & $382.0$ & $2.1$ \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Task 3 SFT summary (mean of 2 seeds; base NLL $=1.6197$). All NLL drops exceed $2\times$ seed range; probe EOS rate collapses across all ranks.}
+\label{tab:t3}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.47\textwidth]{../figures/t3_sft_nll.pdf}\hfill
+\includegraphics[width=0.51\textwidth]{../figures/t3_alignment_tax.pdf}
+\caption{Task 3 SFT results on \cfg{Qwen2.5-0.5B}. Left: held-out answer NLL vs.\ step ($r=64$ overfits after step 100). Right: paired alignment tax ($\Delta$ accuracy with 95\% CIs) on Task 1 benchmarks.}
+\label{fig:t3}
+\end{figure*}
+
+\paragraph{Task 4: DPO $\beta$ sweep.}
+Table~\ref{tab:t4} and Figure~\ref{fig:t4t5} (left) summarize DPO on \cfg{Qwen2.5-0.5B-Instruct} ($n=240$ test pairs, 2 seeds). Reward accuracy rises from $50\%$ (by construction) to $68.1\%$ ($\beta=0.05$), $68.9\%$ ($\beta=0.1$), and $70.5\%$ ($\beta=0.5$), all within roughly one $3.0$ pp binomial SE of each other. Raw margin grows with $\beta$ ($0.438 \to 1.420$), while the comparable log-ratio drift $\text{margin}/\beta$ shrinks monotonically from $8.76$ to $6.31$ to $2.84$ nats (every pairwise $\beta$ gap exceeds $4.3\,\text{SE}$; Appendix Table~\ref{tab:app_dpo_pairs}). On the 24 probes, mean length rises from $157.9$ tokens (\cfg{instruct\_base}) to $215.1$ ($\beta=0.05$), $202.3$ ($\beta=0.1$), and $189.8$ ($\beta=0.5$), with EOS rates staying high ($75\%$ to $96\%$).
+
+\begin{table}[t]
+\centering
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$\beta$ & \textbf{Acc} & \textbf{SE} & \textbf{Margin} & \textbf{M/$\beta$} & \textbf{Pref\%} & \textbf{Probe tok} \\
+\midrule
+Base & $0.500^*$ & n/a & $0.000$ & $0.00$ & $65.0$ & $157.9$ \\
+0.05 & $0.681$ & $0.030$ & $0.438$ & $8.76$ & $68.3$ & $215.1$ \\
+0.10 & $0.689$ & $0.030$ & $0.631$ & $6.31$ & $67.3$ & $202.3$ \\
+0.50 & $0.705$ & $0.029$ & $1.420$ & $2.84$ & $65.2$ & $189.8$ \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Task 4 DPO summary (2-seed means, $n=240$). $^*$Before-tuning reward acc is $0.50$ by construction; \cfg{Pref\%} is \cfg{val\_policy\_prefers\_chosen}.}
+\label{tab:t4}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.51\textwidth]{../figures/t4_dpo_curves.pdf}\hfill
+\includegraphics[width=0.47\textwidth]{../figures/arch_cache_vs_context.pdf}
+\caption{Left (Task 4): DPO held-out reward accuracy and $\beta$-scaled margin across $\beta\in\{0.05, 0.1, 0.5\}$. Right (Task 5): per-sequence inference cache (GB) vs.\ context length for hybrid \cfg{Qwen3.5-2B} vs.\ dense baselines.}
+\label{fig:t4t5}
+\end{figure*}
+
+\paragraph{Task 5: Hybrid vs.\ dense architecture and cache.}
+Table~\ref{tab:t5} and Figure~\ref{fig:t4t5} (right) confirm exact parameter counts from \cfg{config.json} against meta-device instantiation (0 mismatch; component breakdown in Appendix Table~\ref{tab:app_arch_params}). At 262k context, hybrid \cfg{Qwen3.5-2B} requires just \textbf{3.24 GB} total state per sequence ($3.22$ GB KV + $0.019$ GB recurrent + $0.0007$ GB conv), versus \textbf{12.88 GB} for its all-full-attention counterfactual ($4.0\times$ larger) and \textbf{30.06 GB} for dense \cfg{Qwen3-1.7B} ($9.3\times$ larger).
+
+\begin{table}[t]
+\centering
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Layers} & \textbf{Params} & \textbf{Emb\%} & \textbf{32k GB} & \textbf{262k GB} \\
+\midrule
+\cfg{Qwen3.5-2B} (hybrid) & 6F+18L & 1.88B & 27\% & $0.42$ & $\mathbf{3.24}$ \\
+\cfg{Qwen3.5-2B} (all-full cf.) & 24F & 1.77B & 29\% & $1.61$ & $12.88$ \\
+\cfg{Qwen3-1.7B} (dense) & 28F & 1.72B & 18\% & $3.76$ & $30.06$ \\
+\cfg{Llama-3.2-1B} (dense) & 16F & 1.24B & 21\% & $1.07$ & $8.59$ \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Task 5 architecture summary (F = full attn, L = linear attn) and per-sequence cache in GB ($10^9$ B) at 32k and 262k context.}
+\label{tab:t5}
+\end{table}
+
+%==============================================================
+\section{Analysis}
+
+\subsection{Near-chance benchmarks and model-card gaps (Task 1)}
+\cfg{GPT-2 medium} sits below the $25.0\%$ chance floor on both ARC-Challenge ($24.3 \pm 1.4\%$, $z=-0.52$, 95\% CI $[21.6, 27.0]$) and MMLU ($22.7 \pm 0.4\%$, $z=-5.57$, CI $[21.9, 23.5]$; below chance because distractor phrasing and length biases systematically beat random guessing). \cfg{Qwen2.5-0.5B} is also relatively close to chance on 0-shot ARC-C ($32.2 \pm 1.5\%$, only $+7.2$ pp above chance). \textbf{Implication for comparing small models:} benchmarks at or below chance sit in a saturated noise floor where architecture or pretraining improvements produce zero (or inverted) accuracy movement. Comparing small models on MMLU or ARC-C without checking $z$ vs.\ chance confuses floor effects with capability parity; continuous likelihood metrics (FineWeb bpb) or easier benchmarks (ARC-E, HellaSwag) retain signal long before hard multiple-choice accuracy emerges.
+
+Four concrete factors explain the gaps between our Table~\ref{tab:t1} scores and published model cards (verified against arXiv:2412.15115 and arXiv:2505.09388 Table 8):
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+  \item \textbf{Few-shot count (measured directly by our paired controls, Appendix Table~\ref{tab:app_shots}):} Adding 25 shots on ARC-C lifts \cfg{Qwen3-0.6B-Base} by $+6.5$ pp ($37.5\% \to 44.0\%$, McNemar $p=1.8\times 10^{-6}$) and \cfg{Qwen2.5-0.5B} by $+1.8$ pp ($32.2\% \to 34.0\%$, within $1.1\,\text{SE}$ of the $35.6\%$ card score). Adding 5 shots on MMLU lifts \cfg{Qwen3-0.6B-Base} by $+1.37$ pp ($52.3\% \to 53.7\%$, $p=0.017$), closely matching Table 8's $52.81\%$, while \cfg{Qwen2.5-0.5B} reaches $49.4\%$ (above the $47.5\%$ card score partly because capping at 300/subject re-weights small MMLU subjects). HellaSwag 10-shot adds $+0.8$ to $+0.9$ pp ($50.2\%$ on Qwen2.5 vs.\ $52.1\%$ card, within $1.2\,\text{SE}$).
+  \item \textbf{Generative prompt / extractor vs.\ log-likelihood scoring:} Even matched at 4 shots, our GSM8K scores ($34.4\%$ Qwen2.5 vs.\ $41.6\%$ card; $49.8\%$ Qwen3 vs.\ $59.59\%$ Table 8) lag by $7.2$ to $9.8$ pp. Qwen's official CoT evaluation harness uses custom few-shot CoT prompts and regex answer extractors that differ from \cfg{lm\_eval}'s default GSM8K prompt; within \cfg{lm\_eval}, switching \cfg{flexible-extract} to \cfg{strict-match} drops accuracy by only $0.6$ to $0.8$ pp ($34.8\% \to 34.2\%$; $51.8\% \to 51.0\%$).
+  \item \textbf{Chat template and thinking mode:} Both Qwen runs in Task 1 are \emph{base} models scored without a chat template or thinking tokens; instruct cards evaluated with chat templates or Qwen3's \cfg{<think>} mode are not directly comparable to base log-likelihood or raw few-shot prompting.
+\end{enumerate}
+
+\subsection{Why token vs.\ character normalization flips 30\% to 41\% of answers (Task 2)}
+Zero disagreements across 300 ARC-Easy items on both models confirm that \cfg{nanolm} and \cfg{lm\_eval} compute identical scores. Yet dividing choice log-likelihood by token count instead of character count flips 90/300 answers on \cfg{Qwen2.5-0.5B} and 123/300 on \cfg{GPT-2 medium}, even though aggregate accuracy moves by only $-1.7$ and $+0.7$ pp (gains and losses nearly cancel: 30 vs.\ 35 and 42 vs.\ 40). The mechanism is uneven subword compression across choices (Appendix Table~\ref{tab:app_flips}): in item 21 (\cfg{Qwen2.5-0.5B}), \cfg{"water"} (5 chars) and \cfg{"sunlight"} (8 chars) are both 1 token with near-equal log-likelihood ($-8.104$ vs.\ $-8.132$), so character norm picks \cfg{"sunlight"} ($-1.016$/char, correct) while token norm picks \cfg{"water"} ($-8.104$/tok, wrong). Conversely, in item 22, a 45-char choice splits into 15 tokens (due to digits and $^\circ$C) vs.\ 10 tokens for a 43-char choice, letting token norm heavily favor the fragmented choice. Character normalization is tokenizer-invariant; token normalization injects tokenizer-specific fragmentation bias into multiple-choice rankings.
+
+\subsection{What SFT and DPO changed, and what they did not (Tasks 3 and 4)}
+\paragraph{SFT: evidence of gains, rank overfitting, and EOS collapse.}
+\textbf{What SFT changed:} (1) Held-out Alpaca answer NLL dropped strongly across all ranks ($-0.1864$ at $r=4$, improving 99.8\% of 500 examples; mean unweighted per-example $\Delta=-0.572$ nats, 95\% CI $[-0.649, -0.498]$). (2) Qualitative style shifted toward English Alpaca formatting: on \textit{``Write a haiku about autumn.''}, base \cfg{Qwen2.5-0.5B} emitted Chinese verse followed by endless \cfg{InlineData} loops, whereas \cfg{sft\_r4} wrote a coherent English haiku (Appendix~\ref{app:samples}). (3) High rank ($r=64$) \emph{overfit} and degraded base capabilities: \cfg{eval\_log.jsonl} shows $r=4$ improving monotonically through step 250 ($1.4500 \to 1.4331$), whereas $r=64$ bottoms out at step 100 ($1.4608$) and climbs to $1.4961$, ending $+0.0482$ nats worse than $r=4$ ($>7\,\text{SE}$) and causing resolved alignment tax on MMLU ($-1.28$ pp, $p=0.00016$) and GSM8K ($-5.20$ pp, $p=0.018$). \textbf{Bug vs.\ genuine negative result (rank ordering):} this is a genuine negative result, not a bug. Both seeds replicate tightly ($r=64$ seed range $0.0018$), \cfg{per\_example.py} reproduces \cfg{metrics.json} exactly, and the mechanism matches \cfg{PLAN.txt}'s pre-registered warning: holding $\alpha/r=2$ under Adam still scales effective LoRA updates with $r$, and 35.2M trainable parameters easily memorize 2,000 examples over two epochs.
+
+(4) \textbf{EOS collapse (bug vs.\ setup failure mode):} SFT dropped probe stopping from $58.3\%$ (base, 14/24) to $0.0\%$ to $4.2\%$ (0 to 1/24), truncating 96\% to 100\% of answers at 384 tokens with stray turn-end tokens (e.g., \cfg{LIBINTinction} or a stray Korean token) followed by repetition. Verification rules out a \cfg{probe\_samples.py} decoding bug: \cfg{probe\_summary.json} confirms both stop IDs (\cfg{151643} \cfg{<|endoftext|>} and \cfg{151645} \cfg{<|im\_end|>}) were active for all models, and \cfg{base\_sft} stopped on 14/24 prompts under the identical loop. A plausible mechanism consistent with the saved config is that LoRA froze \cfg{embed\_tokens}/\cfg{lm\_head} while training on the chat template's trailing \cfg{<|im\_end|>} (1 token out of $\sim 150$ response tokens), disrupting base \cfg{Qwen2.5-0.5B}'s native \cfg{<|endoftext|>} stopping faster than frozen-head LoRA could promote \cfg{<|im\_end|>}.
+
+\textbf{What SFT did not change:} $r=4$ vs.\ $r=16$ NLL was unresolved ($+0.0027$, SE $0.0029$), and at $r=16$ none of the five alignment-tax benchmarks exceeded $2\,\text{SE}$ on either seed (though MMLU and GSM8K trended negative in both seeds).
+
+\paragraph{DPO: evidence of drift control and verbosity shift.}
+\textbf{What DPO changed:} (1) Held-out reward accuracy rose to $68.1\%$ to $70.5\%$ ($>6\,\text{SE}$ above $50\%$). (2) Log-ratio drift ($\text{margin}/\beta$) fell sharply and monotonically with $\beta$: $8.76$ ($\beta=0.05$) $\to 6.31$ ($\beta=0.1$) $\to 2.84$ nats ($\beta=0.5$), with every pairwise $\beta$ gap exceeding $4.3\,\text{SE}$ in both seeds (Appendix Table~\ref{tab:app_dpo_pairs}), proving $\beta$ directly controls KL excursion from the reference policy. (3) Probe responses became noticeably more verbose without breaking EOS stopping: mean length rose from $157.9$ tokens (\cfg{instruct\_base}) to $215.1$ ($+36\%$, $\beta=0.05$), $202.3$ ($+28\%$, $\beta=0.1$), and $189.8$ ($+20\%$, $\beta=0.5$), mirroring UltraFeedback's preference for longer explanations while stronger $\beta$ damped length growth.
+
+\textbf{What DPO did not change:} (1) Pairwise reward-accuracy differences across $\beta$ ($+0.2$ to $+3.8$ pp) were all \textbf{not resolved} ($<2\,\text{SE}$ on all 6 seed-pair tests), confirming \cfg{PLAN.txt}'s pre-registered expectation for 100 Adam steps on 240 held-out pairs. (2) Policy-only preference \cfg{val\_policy\_prefers\_chosen} barely moved at $\beta=0.5$ ($65.0\% \to 65.2\%$; $+3.3$ pp at $\beta=0.05$). (3) Short factual and creative answers were largely unchanged: on the autumn haiku prompt, all six DPO checkpoints generated the exact same 25-token poem word-for-word as \cfg{base\_dpo} (Appendix~\ref{app:samples}).
+
+\subsection{Why hybrid-attention models exist: quantitative answer (Task 5)}
+In full causal self-attention, inference must cache keys and values for every past token across every layer: $\text{KV bytes} = 2 \cdot L_{\text{full}} \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot T \cdot 2$ (bf16), growing linearly with context $T$. For dense \cfg{Qwen3-1.7B} ($L_{\text{full}}=28, n_{\text{kv}}=8, d_{\text{head}}=128$), KV cache grows from $3.76$ GB at 32k to \textbf{30.06 GB} at 262k per single sequence, exceeding a 24 GB GPU before loading a single weight! Even \cfg{Qwen3.5-2B} with GQA ($n_{\text{kv}}=2, d_{\text{head}}=256$) would require \textbf{12.88 GB} at 262k if all 24 layers used full attention (Table~\ref{tab:t5}).
+
+Hybrid \cfg{Qwen3.5-2B} keeps full attention on only 6 of 24 layers ($25\%$) and replaces the remaining 18 layers with linear Gated DeltaNet attention whose recurrent matrix state ($18.87$ MB in fp32) plus depthwise conv state ($0.66$ MB in bf16) totals a \textbf{constant 19.5 MB regardless of context length}. The result is a \textbf{4.0$\times$} cache cut over its own all-full-attention counterfactual ($3.24$ vs.\ $12.88$ GB at 262k) and a \textbf{9.3$\times$} cut over dense \cfg{Qwen3-1.7B} ($3.24$ vs.\ $30.06$ GB), despite \cfg{Qwen3.5-2B} having $9.4\%$ more total parameters ($1.88$B vs.\ $1.72$B, $27\%$ in its 248k-vocab embeddings). Hybrid attention exists to decouple long-context memory bandwidth and capacity from linear $O(T)$ growth across every layer while retaining sparse full-attention layers for exact retrieval.
+
+%==============================================================
+\section{Conclusion and Limitations}
+
+At $\le 0.8$B parameters, \cfg{GPT-2 medium} falls below chance on ARC-C and MMLU, showing why chance-calibrated SEs and continuous bpb are essential for small-model evaluation; shot-count controls and prompt/extractor differences account for the gaps to published Qwen model cards. Character-vs-token normalization flips 30\% to 41\% of ARC-Easy choices despite exact \cfg{lm\_eval} scorer parity. In SFT, low-rank LoRA ($r=4$) generalized best ($-0.1864$ NLL) with minimal tax, whereas $r=64$ overfit and hurt MMLU ($-1.28$ pp) and GSM8K ($-5.20$ pp), and frozen-head LoRA collapsed probe EOS stopping across all ranks. In DPO, $\beta$ strongly controlled log-ratio drift ($\text{margin}/\beta$: $8.76 \to 2.84$ nats) and damped response length growth ($+36\% \to +20\%$), while reward accuracy ($68.1\%$ to $70.5\%$) was statistically unresolved across $\beta$. Finally, replacing 75\% of layers with linear attention cuts 262k per-sequence cache memory $4.0\times$ vs.\ an all-full counterfactual and $9.3\times$ vs.\ dense \cfg{Qwen3-1.7B}.
+
+\paragraph{Limitations.}
+(1) Benchmark subsets use the first $N$ items (not random samples), and Qwen base models likely saw public MMLU/ARC text during pretraining (contamination caveat). (2) Fixed 1024-token FineWeb bpb windows span slightly different byte contexts across tokenizers ($4.565$ vs.\ $4.562$ bytes/tok). (3) Two seeds ($1$ df) limit seed-variance estimates, and the 15 alignment-tax tests have no multiplicity correction ($\sim 0.7$ false positives expected at $2\,\text{SE}$). (4) Alignment-tax prompts use raw question/answer formatting rather than the chat template SFT trained on. (5) Probe lengths are right-censored at 384 tokens, and \cfg{nanolm.finetune} enabled CUDA TF32 matmuls while evaluation scripts ran strict fp32.
+
+%==============================================================
+\clearpage
+\appendix
+\onecolumn
+
+\section{Supplementary Quantitative Tables}
+\label{app:tables}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{Model A} & \textbf{Model B} & \textbf{Docs} & \textbf{$\Delta$bpb (B$-$A)} & \textbf{95\% Bootstrap CI} & \textbf{Excludes 0?} \\
+\midrule
+\cfg{Qwen2.5-0.5B} & \cfg{Qwen3-0.6B-Base} & 200 & $+0.0017$ & $[-0.0027, +0.0066]$ & No \\
+\cfg{Qwen2.5-0.5B} & \cfg{GPT-2 medium} & 200 & $+0.0376$ & $[+0.0258, +0.0501]$ & Yes \\
+\cfg{Qwen3-0.6B-Base} & \cfg{GPT-2 medium} & 200 & $+0.0359$ & $[+0.0241, +0.0492]$ & Yes \\
+\bottomrule
+\end{tabular}
+\caption{Task 1a paired document-level bootstrap differences in FineWeb bpb (from \cfg{t1\_bpb\_pairs.csv}).}
+\label{tab:app_bpb}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Control} & \textbf{Shots} & \textbf{$n$ shared} & \textbf{Base acc (\%)} & \textbf{Control acc (\%)} & \textbf{$\Delta$ (pp) $\pm$ paired SE} & \textbf{McNemar $p$} \\
+\midrule
+\cfg{Qwen2.5-0.5B} & ARC-C & 25 vs.\ 0 & 1,000 & $32.2$ & $34.0$ & $+1.80 \pm 1.29$ & $0.187$ \\
+\cfg{Qwen3-0.6B-Base} & ARC-C & 25 vs.\ 0 & 1,000 & $37.5$ & $44.0$ & $+6.50 \pm 1.34$ & $1.8\times 10^{-6}$ \\
+\cfg{Qwen2.5-0.5B} & HellaSwag & 10 vs.\ 0 & 1,000 & $49.4$ & $50.2$ & $+0.80 \pm 0.82$ & $0.396$ \\
+\cfg{Qwen3-0.6B-Base} & HellaSwag & 10 vs.\ 0 & 1,000 & $50.2$ & $51.1$ & $+0.90 \pm 0.89$ & $0.368$ \\
+\cfg{Qwen2.5-0.5B} & GSM8K & 4 vs.\ 5 & 500 & $34.8$ & $34.4$ & $-0.40 \pm 1.98$ & $0.920$ \\
+\cfg{Qwen3-0.6B-Base} & GSM8K & 4 vs.\ 5 & 500 & $51.8$ & $49.8$ & $-2.00 \pm 1.90$ & $0.343$ \\
+\cfg{Qwen2.5-0.5B} & MMLU & 5 vs.\ 0 & 5,700 & $49.2$ & $49.4$ & $+0.16 \pm 0.49$ & $0.773$ \\
+\cfg{Qwen3-0.6B-Base} & MMLU & 5 vs.\ 0 & 5,700 & $52.3$ & $53.7$ & $+1.37 \pm 0.57$ & $0.017$ \\
+\bottomrule
+\end{tabular}
+\caption{Task 1b paired shot-count controls on shared items (from \cfg{t1\_shot\_control.csv}). GSM8K strict-match at 5-shot is $34.2 \pm 2.1\%$ (\cfg{Qwen2.5-0.5B}) and $51.0 \pm 2.2\%$ (\cfg{Qwen3-0.6B-Base}).}
+\label{tab:app_shots}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llccP{7.6cm}@{}}
+\toprule
+\textbf{Model / idx} & \textbf{Chars (A to D)} & \textbf{Tokens (A to D)} & \textbf{Chr $\to$ Tok (Gold)} & \textbf{Why the prediction flipped} \\
+\midrule
+Qwen2.5 / 21 & $[5, 4, 3, 8]$ & $[1, 1, 1, 1]$ & D $\to$ A (D) & \cfg{"sunlight"} (8 chr, 1 tok, $\ell=-8.13$) beats \cfg{"water"} (5 chr, 1 tok, $\ell=-8.10$) per char, loses per token. \\
+Qwen2.5 / 22 & $[43, 45, 43, 44]$ & $[10, 15, 11, 12]$ & D $\to$ B (D) & Digits/$^\circ$C split B into 15 tokens vs.\ 12 for D, shrinking B's per-token penalty despite worse loglik ($-39.6$ vs.\ $-33.9$). \\
+Qwen2.5 / 5 & $[6, 10, 11, 18]$ & $[2, 3, 3, 3]$ & D $\to$ C (C) & \cfg{"astronomical unit."} is 18 chars but 3 tokens; char norm over-rewards its length over \cfg{"light-year."} ($\ell=-7.97$). \\
+GPT-2 / 12 & $[11, 7, 9, 7]$ & $[1, 1, 2, 1]$ & A $\to$ C (B) & \cfg{"magnetism"} splits into 2 tokens vs.\ 1 for \cfg{"electricity"}, cutting its per-token loss in half. \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Task 2 concrete ARC-Easy items flipped by switching from character to token normalization (from \cfg{hw3\_summary.json}).}
+\label{tab:app_flips}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+\textbf{Seed} & \textbf{Rank A} & \textbf{Rank B} & \textbf{$n$} & \textbf{Mean $\Delta$NLL (B$-$A)} & \textbf{Paired SE} & \textbf{Beyond $2\,\text{SE}$?} & \textbf{Seed gap} & \textbf{Exceeds gap?} \\
+\midrule
+1337 & 4 & 16 & 500 & $+0.0027$ & $0.0029$ & No & $0.0023$ & Yes \\
+42 & 4 & 16 & 500 & $+0.0028$ & $0.0021$ & No & $0.0023$ & Yes \\
+1337 & 4 & 64 & 500 & $+0.0482$ & $0.0066$ & \textbf{Yes} & $0.0023$ & \textbf{Yes} \\
+42 & 4 & 64 & 500 & $+0.0500$ & $0.0049$ & \textbf{Yes} & $0.0023$ & \textbf{Yes} \\
+1337 & 16 & 64 & 500 & $+0.0455$ & $0.0044$ & \textbf{Yes} & $0.0022$ & \textbf{Yes} \\
+42 & 16 & 64 & 500 & $+0.0472$ & $0.0038$ & \textbf{Yes} & $0.0022$ & \textbf{Yes} \\
+\bottomrule
+\end{tabular}
+\caption{Task 3 paired per-example SFT NLL comparisons between LoRA ranks (negative favors B; from \cfg{t3\_sft\_rank\_pairs.csv}).}
+\label{tab:app_sft_pairs}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}rllrrrrrr@{}}
+\toprule
+\textbf{Rank} & \textbf{Task} & \textbf{$n$} & \textbf{$\Delta$ s1337 (pp)} & \textbf{95\% CI (s1337)} & \textbf{McNemar $p$} & \textbf{Base/SFT only} & \textbf{$>2\,\text{SE}$?} & \textbf{s42 $\Delta$ (pp)} \\
+\midrule
+4 & ARC-E & 1,000 & $+1.70$ & $[+0.33, +3.07]$ & $0.021$ & 16 / 33 & \textbf{yes} & n/a \\
+4 & ARC-C & 1,000 & $+0.30$ & $[-1.10, +1.70]$ & $0.780$ & 24 / 27 & no & n/a \\
+4 & HellaSwag & 1,000 & $+0.80$ & $[-0.38, +1.98]$ & $0.243$ & 14 / 22 & no & n/a \\
+4 & MMLU & 10,908 & $-0.58$ & $[-1.01, -0.14]$ & $0.011$ & 326 / 263 & \textbf{yes} & n/a \\
+4 & GSM8K & 500 & $-1.80$ & $[-5.41, +1.81]$ & $0.386$ & 47 / 38 & no & n/a \\
+\midrule
+16 & ARC-E & 1,000 & $+1.10$ & $[-0.35, +2.55]$ & $0.177$ & 22 / 33 & no & $+1.40$ ($p=0.081$) \\
+16 & ARC-C & 1,000 & $+0.40$ & $[-1.07, +1.87]$ & $0.689$ & 26 / 30 & no & $+0.70$ ($p=0.483$) \\
+16 & HellaSwag & 1,000 & $+0.30$ & $[-0.89, +1.49]$ & $0.743$ & 17 / 20 & no & $+0.60$ ($p=0.441$) \\
+16 & MMLU & 10,908 & $-0.29$ & $[-0.79, +0.21]$ & $0.264$ & 401 / 369 & no & $-0.46$ ($p=0.092$) \\
+16 & GSM8K & 500 & $-3.20$ & $[-6.91, +0.51]$ & $0.113$ & 53 / 37 & no & $-2.00$ ($p=0.358$) \\
+\midrule
+64 & ARC-E & 1,000 & $+1.00$ & $[-0.71, +2.71]$ & $0.302$ & 33 / 43 & no & n/a \\
+64 & ARC-C & 1,000 & $+0.50$ & $[-1.39, +2.39]$ & $0.679$ & 44 / 49 & no & n/a \\
+64 & HellaSwag & 1,000 & $-0.30$ & $[-1.83, +1.23]$ & $0.798$ & 32 / 29 & no & n/a \\
+64 & MMLU & 10,908 & $-1.28$ & $[-1.94, -0.62]$ & $0.00016$ & 747 / 607 & \textbf{yes} & n/a \\
+64 & GSM8K & 500 & $-5.20$ & $[-9.33, -1.07]$ & $0.018$ & 69 / 43 & \textbf{yes} & n/a \\
+\bottomrule
+\end{tabular}
+\caption{Task 3 complete paired alignment tax (SFT minus base; from \cfg{t3\_alignment\_tax.csv}). At $r=16$, seed 42 agrees in sign on all 5 tasks and shows 0/5 changes beyond $2\,\text{SE}$.}
+\label{tab:app_tax}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+\textbf{Seed} & $\beta_a$ & $\beta_b$ & \textbf{$\Delta$Acc (b$-$a)} & \textbf{Paired SE} & \textbf{Acc $>2\,\text{SE}$?} & \textbf{$\Delta(\text{M}/\beta)$ (nats)} & \textbf{SE (nats)} \\
+\midrule
+1337 & 0.05 & 0.10 & $+0.0021$ & $0.0146$ & No & $-2.59$ & $0.57$ \\
+42 & 0.05 & 0.10 & $+0.0125$ & $0.0162$ & No & $-2.31$ & $0.54$ \\
+1337 & 0.05 & 0.50 & $+0.0104$ & $0.0230$ & No & $-6.04$ & $1.04$ \\
+42 & 0.05 & 0.50 & $+0.0375$ & $0.0266$ & No & $-5.80$ & $1.02$ \\
+1337 & 0.10 & 0.50 & $+0.0083$ & $0.0202$ & No & $-3.45$ & $0.51$ \\
+42 & 0.10 & 0.50 & $+0.0250$ & $0.0220$ & No & $-3.49$ & $0.52$ \\
+\bottomrule
+\end{tabular}
+\caption{Task 4 paired per-pair DPO $\beta$ comparisons ($n=240$; from \cfg{t4\_dpo\_beta\_pairs.csv}). Reward accuracy never exceeds $2\,\text{SE}$, while log-ratio drift ($\text{margin}/\beta$) separates every pair by $4.3$ to $5.8\,\text{SE}$.}
+\label{tab:app_dpo_pairs}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Embed (M)} & \textbf{Full attn (M)} & \textbf{Linear attn (M)} & \textbf{MLP (M)} & \textbf{Norms (M)} & \textbf{Total (M)} & \textbf{Embed share} \\
+\midrule
+\cfg{Qwen3.5-2B} (hybrid) & 508.6 & 88.1 & 379.1 & 906.0 & 0.1 & 1,881.8 & 27.0\% \\
+\cfg{Qwen3-1.7B} (dense) & 311.2 & 352.3 & 0.0 & 1,057.0 & 0.1 & 1,720.6 & 18.1\% \\
+\cfg{Llama-3.2-1B} (dense) & 262.7 & 167.8 & 0.0 & 805.3 & 0.1 & 1,235.8 & 21.3\% \\
+\cfg{Qwen3.5-2B} (all-full cf.) & 508.6 & 352.3 & 0.0 & 906.0 & 0.1 & 1,767.0 & 28.8\% \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Task 5 component parameter counts (millions, tied embeddings), computed from \cfg{config.json} and verified against meta-device instantiation (from \cfg{arch\_params.csv}).}
+\label{tab:app_arch_params}
+\end{table}
+
+%==============================================================
+\section{Verbatim Probe Excerpts and Reproducibility Manifest}
+\label{app:samples}
+\label{app:repro}
+
+\paragraph{Selected before/after probe excerpts (greedy decoding, \cfg{max\_new\_tokens=384}).}
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \textbf{SFT Prompt:} \textit{``Write a haiku about autumn.''}
+    \emph{Base (\cfg{Qwen2.5-0.5B}, 384 tok, stopped=False):} Chinese verse followed by repeated \cfg{InlineData} tokens.
+    \emph{SFT $r=4$ (384 tok, stopped=False):} \texttt{"Autumn leaves fall, / Golden hues on the ground, / A symphony of colors. / Autumn breeze, soft and sweet..."} (adopts English haiku format, but fails to emit EOS and continues).
+    \emph{SFT $r=64$ (384 tok, stopped=False):} writes one 3-line English haiku, emits stray non-English token at turn end, then repeats the haiku verbatim.
+  \item \textbf{SFT Prompt:} \textit{``Give three tips for staying healthy.''}
+    \emph{Base (207 tok, stopped=True):} clean numbered 3-tip list with bold headings, stops cleanly.
+    \emph{SFT $r=4$ (384 tok, stopped=False):} clean 3-tip list, emits stray token \cfg{LIBINTinction} after tip 3, then repeats tips 1 to 3 verbatim until truncation.
+  \item \textbf{DPO Prompt:} \textit{``Write a haiku about autumn.''}
+    \emph{Base (\cfg{Qwen2.5-0.5B-Instruct}) and all DPO $\beta \in \{0.05, 0.1, 0.5\}$ (25 tok, stopped=True):} identical verbatim output \texttt{"Leaves whisper to the ground, / Crisp air carries the scent of fall, / Autumn's breath descends."}
+  \item \textbf{DPO Prompt:} \textit{``What is the capital of France, and why is it famous?''}
+    \emph{Base (96 tok, stopped=True):} concise 4-sentence summary.
+    \emph{DPO $\beta=0.1$ (117 tok, stopped=True):} expands with population, cuisine, fashion, art, and diplomacy (illustrating the $+20\%$ to $+36\%$ length increase across the 24 probes).
+\end{itemize}
+
+\paragraph{Reproducibility and execution manifest.}
+All 77 runs executed on a single Runpod NVIDIA A40 (\cfg{cuda}, \cfg{fp32}, PyTorch \cfg{2.8.0+cu128}, Python \cfg{3.12.3}, \cfg{transformers 5.24.0}, \cfg{peft 0.22.0}, \cfg{lm\_eval 0.4.13}, \cfg{nanolm} unit tests 31 passed). Library code under \cfg{nanolm\_course/nanolm/} was never edited. Two wrapper-script compatibility bugs under PyTorch 2.8.0 / \cfg{transformers 5.24.0} were fixed in \cfg{hw3/scripts/}: (1) \cfg{arch\_report.py} imports \cfg{torch.\_dynamo} before entering \cfg{with torch.device("meta"):} to avoid a circular lazy-import error on \cfg{Qwen3\_5ForCausalLM}; (2) \cfg{hw3\_common.py} and \cfg{analyze\_hw3.py} iterate \cfg{samples\_*.jsonl} files via \cfg{with f.open(encoding="utf-8") as fh:} rather than \cfg{.read\_text().splitlines()} so Unicode line separators inside MMLU strings do not split JSON lines. Final verification output: \cfg{checked 77/77 finished jobs on device=cuda dtype=fp32 gpu=NVIDIA A40: 0 failures, 0 warnings}. All CSVs, LaTeX tables, figures, and raw probe/training logs are committed under \cfg{hw3/results/} and \cfg{hw3/figures/}.
+
+\paragraph{Rerun commands.}
+From \cfg{courses/CMPE258-DeepLearning/assignments} (automated on Runpod via \cfg{hw3/scripts/runpod\_hw3.sh}):
+{\small
+\begin{verbatim}
+python hw3/scripts/run_hw3.py --smoke
+python hw3/scripts/run_hw3.py --device cuda --dtype fp32 --dry-run
+python hw3/scripts/run_hw3.py --device cuda --dtype fp32
+\end{verbatim}
+}
+\vspace{-4pt}
+The driver runs \cfg{check\_runs.py} and \cfg{analyze\_hw3.py} automatically on completion; this report compiles offline via \cfg{tectonic HW3\_Report.tex} from \cfg{hw3/report/}.
+
+\end{document}
