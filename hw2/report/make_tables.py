@@ -449,7 +449,7 @@ def t3_scaling_table(primary: str, other: str | None) -> str:
 
 def t3_slopes_table(k: str) -> str:
     L = [r"\begin{tabular}{lrrrrrr}", r"\toprule",
-         r"Segment & $\Delta$bpb & Slope/decade params & Slope/decade FLOPs & Change in param slope & 2$\times$ band & Exceeds? \\", r"\midrule"]
+         r"Segment & $\Delta$bpb & Slope/decade params & Slope/decade FLOPs & Change in param slope & 2$\times$ band & Change above band? \\", r"\midrule"]
     for i, sg in enumerate(D[k]["segs"]):
         a, b = SIZE_ORDER[i], SIZE_ORDER[i + 1]
         seg = f"{nm_tex(a)} to {nm_tex(b)}"
