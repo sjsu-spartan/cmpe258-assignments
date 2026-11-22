@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{rrrrrrr}
+\toprule
+LoRA rank (alpha = 2 r) & trainable params & NLL before & NLL after & change & seed range & change > 2 x range \\
+\midrule
+4 & 2{,}199{,}552 & 1.6197 & 1.4333 & -0.1864 & 0.0003 & yes \\
+16 & 8{,}798{,}208 & 1.6197 & 1.4408 & -0.1789 & 0.0007 & yes \\
+64 & 35{,}192{,}832 & 1.6197 & 1.4952 & -0.1245 & 0.0018 & yes \\
+\bottomrule
+\end{tabular}}
+\caption{Held-out answer NLL (token-weighted over the held-out examples) before and after SFT, mean of 2 seeds per setting. The last column is the pre-registered check that the change exceeds twice the range of the two seeds; the range of two draws is itself noisy, so this is a screening rule, not a significance test, and it ignores the sampling of the held-out examples. The setting varies rank and the matching alpha = 2 r together under one learning rate, and with 2 seeds the table supports ``SFT lowered held-out NLL'', not an ordering of ranks.}
+\label{tab:t3_sft}
+\end{table}

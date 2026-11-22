@@ -1,0 +1,16 @@
+{
+ "model": "Qwen/Qwen2.5-0.5B-Instruct",
+ "adapter": "/workspace/hw3_run/nanolm_course/outputs/hw3_runs/dpo/b0.1_s42/run/adapter",
+ "n_prompts": 24,
+ "device": "cuda",
+ "dtype": "fp32",
+ "mean_new_tokens": 202.83333333333334,
+ "eos_rate": 0.9583333333333334,
+ "truncated_fraction": 0.04166666666666663,
+ "stop_token_ids": [
+  151643,
+  151645
+ ],
+ "repeated_line_rate": 0.041666666666666664,
+ "max_new_tokens": 384
+}

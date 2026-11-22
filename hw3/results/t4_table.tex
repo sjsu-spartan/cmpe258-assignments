@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{rrrrrrr}
+\toprule
+beta & reward acc & binomial SE & seed range & margin & margin / beta & policy prefers chosen (before to after) \\
+\midrule
+0.05 & 0.681 & 0.030 & 0.004 & 0.438 & 8.759 & 0.650 to 0.683 \\
+0.1 & 0.689 & 0.030 & 0.006 & 0.631 & 6.311 & 0.650 to 0.673 \\
+0.5 & 0.705 & 0.029 & 0.023 & 1.420 & 2.840 & 0.650 to 0.652 \\
+\bottomrule
+\end{tabular}}
+\caption{DPO on held-out UltraFeedback test pairs after training (mean of seeds). Reward accuracy before training is 0.5 by construction. Ties (|margin| < 1e-3 in beta-scaled units) count half, so the tie width in log-ratio units is 0.001/beta and differs across beta. The raw margin column is beta times a log-ratio difference and is NOT comparable across beta; use margin/beta. All betas are scored on the same pairs, so they are not independent; with 2 seeds only differences well above the binomial SE are interpretable.}
+\label{tab:t4}
+\end{table}

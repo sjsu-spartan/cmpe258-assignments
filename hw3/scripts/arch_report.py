@@ -135,6 +135,7 @@ def all_full_variant(t: dict) -> dict:
 def verify(name: str, repo: str, t: dict, counts: dict) -> list[str]:
     """Build the model on the meta device and compare counts. Returns a list of mismatches."""
     import torch
+    import torch._dynamo  # noqa: F401  # pre-import before meta-device context avoids PyTorch 2.8 circular import
     from transformers import AutoConfig, AutoModelForCausalLM
     cfg = AutoConfig.from_pretrained(repo)
     cfg = getattr(cfg, "text_config", cfg)

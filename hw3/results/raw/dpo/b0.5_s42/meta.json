@@ -1,0 +1,15 @@
+{
+ "name": "dpo_b0.5_s42",
+ "seed": 42,
+ "date": "2026-11-22T03:25:56",
+ "git": {
+  "commit": null,
+  "branch": null,
+  "dirty": null
+ },
+ "host": "0ddc307cb241",
+ "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+ "torch": "2.8.0+cu128",
+ "device": "cuda (precision=bfloat16, compile=yes)",
+ "command": "/workspace/hw3_run/nanolm_course/nanolm/finetune.py -c nanolm/configs/part2/P3_dpo.yaml model.name=Qwen/Qwen2.5-0.5B-Instruct model.lora_r=16 model.lora_alpha=32 model.dtype=fp32 device=cuda seed=42 name=dpo_b0.5_s42 run_dir=/workspace/hw3_run/nanolm_course/outputs/hw3_runs/dpo/b0.5_s42/run train.steps=100 train.max_time_sec=0 train.dpo_beta=0.5 train.batch_size=2 train.grad_accum=4 train.eval_every=25 data.n_train=800 data.n_val=240 data.max_len=512"
+}

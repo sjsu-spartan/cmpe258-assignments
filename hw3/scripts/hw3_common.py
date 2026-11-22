@@ -77,7 +77,8 @@ def read_samples(job_dir: Path, task: str) -> list[dict]:
     files = sorted(job_dir.rglob(f"samples_{task}_*.jsonl"))
     if not files:
         return []
-    return [json.loads(line) for line in files[-1].read_text().splitlines() if line.strip()]
+    with files[-1].open(encoding="utf-8") as fh:
+        return [json.loads(line) for line in fh if line.strip()]
 
 
 def item_vector(samples: list[dict], metric: str, filter_name: str | None = None) -> dict[int, float]:
@@ -125,11 +126,12 @@ def mmlu_item_vector(job_dir: Path, metric: str = "acc") -> dict[str, float]:
     for f in sorted(job_dir.rglob("samples_mmlu_*.jsonl")):
         m = re.match(r"samples_(mmlu_[a-z0-9_]+?)_\d{4}-", f.name)
         sub = m.group(1) if m else f.name
-        for line in f.read_text().splitlines():
-            if line.strip():
-                r = json.loads(line)
-                if metric in r:
-                    out[f"{sub}:{r['doc_id']}"] = float(r[metric])
+        with f.open(encoding="utf-8") as fh:
+            for line in fh:
+                if line.strip():
+                    r = json.loads(line)
+                    if metric in r:
+                        out[f"{sub}:{r['doc_id']}"] = float(r[metric])
     return out
 
 

@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{rrrrrr}
+\toprule
+rank & seed & n & mean change in per-example NLL & 95\% CI & examples improved \\
+\midrule
+4 & 1337 & 500 & -0.5712 & [-0.6447, -0.4977] & 100\% \\
+4 & 42 & 500 & -0.5736 & [-0.6486, -0.4985] & 100\% \\
+16 & 1337 & 500 & -0.5685 & [-0.6439, -0.4932] & 100\% \\
+16 & 42 & 500 & -0.5707 & [-0.6474, -0.4941] & 100\% \\
+64 & 1337 & 500 & -0.5230 & [-0.6017, -0.4443] & 94\% \\
+64 & 42 & 500 & -0.5236 & [-0.6022, -0.4450] & 94\% \\
+\bottomrule
+\end{tabular}}
+\caption{Change in held-out NLL from SFT (tuned minus base; negative is better), as the unweighted mean over examples of each example's mean per-token NLL, with a standard error clustered by example. This differs from the token-weighted headline NLL in the SFT table because short answers count as much as long ones here. The SE covers only the choice of held-out examples; seed-to-seed variation is visible in the two seed rows. A rank comparison (t3\_sft\_rank\_pairs.csv, same examples, same seed) supports an ordering only if both seeds agree in sign, the gap exceeds its paired SE, and it exceeds the same-rank seed gap.}
+\label{tab:t3_sft_pe}
+\end{table}

@@ -1,0 +1,28 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{rllrrrrr}
+\toprule
+rank & task & change (points) & 95\% CI & McNemar p & base-only/SFT-only right & beyond 2 SE & replicated (seed 2) \\
+\midrule
+4 & ARC-E & +1.70 & [+0.33, +3.07] & 0.021 & 16/33 & yes &  \\
+4 & ARC-C & +0.30 & [-1.10, +1.70] & 0.780 & 24/27 & no &  \\
+4 & HellaSwag & +0.80 & [-0.38, +1.98] & 0.243 & 14/22 & no &  \\
+4 & MMLU & -0.58 & [-1.01, -0.14] & 0.011 & 326/263 & yes &  \\
+4 & GSM8K & -1.80 & [-5.41, +1.81] & 0.386 & 47/38 & no &  \\
+16 & ARC-E & +1.10 & [-0.35, +2.55] & 0.177 & 22/33 & no & no \\
+16 & ARC-C & +0.40 & [-1.07, +1.87] & 0.689 & 26/30 & no & no \\
+16 & HellaSwag & +0.30 & [-0.89, +1.49] & 0.743 & 17/20 & no & no \\
+16 & MMLU & -0.29 & [-0.79, +0.21] & 0.264 & 401/369 & no & no \\
+16 & GSM8K & -3.20 & [-6.91, +0.51] & 0.113 & 53/37 & no & no \\
+64 & ARC-E & +1.00 & [-0.71, +2.71] & 0.302 & 33/43 & no &  \\
+64 & ARC-C & +0.50 & [-1.39, +2.39] & 0.679 & 44/49 & no &  \\
+64 & HellaSwag & -0.30 & [-1.83, +1.23] & 0.798 & 32/29 & no &  \\
+64 & MMLU & -1.28 & [-1.94, -0.62] & 0.000 & 747/607 & yes &  \\
+64 & GSM8K & -5.20 & [-9.33, -1.07] & 0.018 & 69/43 & yes &  \\
+\bottomrule
+\end{tabular}}
+\caption{Accuracy change from SFT on the same items (SFT minus base, seed 1337). ``Beyond 2 SE'' means the change exceeds twice its paired standard error; ``no'' means not distinguishable from zero, not that there is no effect, and a change smaller than the CI width cannot be excluded. With 15 comparisons in this table and no true effect, about 0.7 would exceed 2 SE by chance. The replicate column is filled only where a second seed was run (rank 16).}
+\label{tab:t3_tax}
+\end{table}

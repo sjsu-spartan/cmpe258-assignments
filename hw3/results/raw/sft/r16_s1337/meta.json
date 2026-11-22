@@ -1,0 +1,15 @@
+{
+ "name": "sft_r16_s1337",
+ "seed": 1337,
+ "date": "2026-11-22T00:33:25",
+ "git": {
+  "commit": null,
+  "branch": null,
+  "dirty": null
+ },
+ "host": "0ddc307cb241",
+ "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+ "torch": "2.8.0+cu128",
+ "device": "cuda (precision=bfloat16, compile=yes)",
+ "command": "/workspace/hw3_run/nanolm_course/nanolm/finetune.py -c nanolm/configs/part2/P2_sft_alpaca.yaml model.name=Qwen/Qwen2.5-0.5B model.lora_r=16 model.lora_alpha=32 model.dtype=fp32 device=cuda seed=1337 name=sft_r16_s1337 run_dir=/workspace/hw3_run/nanolm_course/outputs/hw3_runs/sft/r16_s1337/run train.steps=250 train.max_time_sec=0 train.batch_size=4 train.grad_accum=4 train.eval_every=50 data.n_train=2000 data.n_val=500 data.max_len=384"
+}

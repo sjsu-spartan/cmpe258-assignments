@@ -1,0 +1,19 @@
+{
+ "name": "sft_r16_s42",
+ "seed": 42,
+ "method": "sft",
+ "model": "Qwen/Qwen2.5-0.5B",
+ "params": 502830976,
+ "trainable_params": 8798208,
+ "device": "cuda (precision=bfloat16, compile=yes)",
+ "dtype": "float32",
+ "before_val_response_nll": 1.6196981697185782,
+ "before_val_response_ppl": 5.051565371040514,
+ "after_val_response_nll": 1.441181006001021,
+ "after_val_response_ppl": 4.225683428704873,
+ "steps": 250,
+ "train_time_sec": 245.6,
+ "peak_mem_mb": 2771.5,
+ "n_train_examples": 2000,
+ "n_val_examples": 500
+}

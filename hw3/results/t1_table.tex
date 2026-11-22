@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+model & FineWeb bpb & ARC-E & ARC-C & HellaSwag & MMLU & GSM8K \\
+\midrule
+qwen25\_05b & 0.951 & 59.4 $\pm$ 1.6 & 32.2 $\pm$ 1.5 & 49.4 $\pm$ 1.6 & 49.5 $\pm$ 0.5 & 34.8 $\pm$ 2.1 \\
+qwen3\_06b\_base & 0.953 & 56.4 $\pm$ 1.6 & 37.5 $\pm$ 1.5 & 50.2 $\pm$ 1.6 & 52.6 $\pm$ 0.5 & 51.8 $\pm$ 2.2 \\
+gpt2\_medium & 0.989 & 43.8 $\pm$ 1.6 & 24.3 $\pm$ 1.4 & 44.0 $\pm$ 1.6 & 22.7 $\pm$ 0.4 &  \\
+chance &  & 25.0 & 25.0 & 25.0 & 25.0 & 0.0 \\
+n (items) &  & 1000 & 1000 & 1000 & 10908 & 500 \\
+\bottomrule
+\end{tabular}}
+\caption{Accuracy in percent $\pm$ standard error $\sqrt{p(1-p)/n}$, chance levels (mean of $1/K$ over the scored items) and the number of scored items n (the n shown is the first model's row; t1\_benchmarks.csv has each). Metrics: ARC and HellaSwag acc\_norm, MMLU acc, GSM8K exact match with the flexible-extract filter; shots 0, 0, 0, 0 and 5. Items: the first 1000 of each ARC and HellaSwag split (not a random sample), the first 300 per MMLU subject, the first 500 of GSM8K. The bpb column is FineWeb bits per byte on 200 documents scored in non-overlapping 1024-token windows, with no standard error in this column (t1\_bpb\_pairs.csv has a paired bootstrap interval over documents); the context in bytes differs between tokenizers.}
+\label{tab:t1}
+\end{table}

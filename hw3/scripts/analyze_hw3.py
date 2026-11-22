@@ -63,10 +63,11 @@ def chance_of(job_dir: Path, task: str) -> float:
     ks = []
     files = sorted(job_dir.rglob(f"samples_{task}_*.jsonl")) if task != "mmlu" else sorted(job_dir.rglob("samples_mmlu_*.jsonl"))
     for f in files:
-        for line in f.read_text().splitlines():
-            if line.strip():
-                r = json.loads(line)
-                ks.append(len(r["arguments"]) if isinstance(r.get("arguments"), (list, dict)) else 4)
+        with f.open(encoding="utf-8") as fh:
+            for line in fh:
+                if line.strip():
+                    r = json.loads(line)
+                    ks.append(len(r["arguments"]) if isinstance(r.get("arguments"), (list, dict)) else 4)
     return float(np.mean([1.0 / k for k in ks])) if ks else float("nan")
 
 

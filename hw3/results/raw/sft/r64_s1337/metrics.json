@@ -1,0 +1,19 @@
+{
+ "name": "sft_r64_s1337",
+ "seed": 1337,
+ "method": "sft",
+ "model": "Qwen/Qwen2.5-0.5B",
+ "params": 529225600,
+ "trainable_params": 35192832,
+ "device": "cuda (precision=bfloat16, compile=yes)",
+ "dtype": "float32",
+ "before_val_response_nll": 1.619698159458181,
+ "before_val_response_ppl": 5.051565319209447,
+ "after_val_response_nll": 1.4961325007575645,
+ "after_val_response_ppl": 4.464389615630806,
+ "steps": 250,
+ "train_time_sec": 248.4,
+ "peak_mem_mb": 3222.6,
+ "n_train_examples": 2000,
+ "n_val_examples": 500
+}

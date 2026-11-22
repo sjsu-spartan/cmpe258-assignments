@@ -1,0 +1,502 @@
+{
+ "environment": {
+  "device": "cuda",
+  "dtype": "fp32",
+  "smoke": false,
+  "gpu": "NVIDIA A40",
+  "tf32_note": "nanolm.finetune and bpb_docs.py enable TF32 matmul on CUDA (nanolm/device.py:56); lm_eval, score_arc and probe_samples run strict fp32. Weight dtype is fp32 in all jobs.",
+  "torch": "2.8.0+cu128",
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "started": "Sat Nov 21 20:43:33 2026",
+  "transformers": "5.24.0",
+  "peft": "0.22.0",
+  "lm_eval": "0.4.13"
+ },
+ "flip_examples": {
+  "qwen25_05b": [
+   {
+    "idx": 1,
+    "label": 1,
+    "pred_chr": 0,
+    "pred_tok": 3,
+    "chars": [
+     14,
+     14,
+     13,
+     10
+    ],
+    "tokens": [
+     2,
+     2,
+     2,
+     3
+    ],
+    "loglik": [
+     -10.369,
+     -13.747,
+     -12.352,
+     -14.884
+    ],
+    "choices": [
+     "safety goggles",
+     "breathing mask",
+     "rubber gloves",
+     "lead apron"
+    ]
+   },
+   {
+    "idx": 2,
+    "label": 3,
+    "pred_chr": 2,
+    "pred_tok": 3,
+    "chars": [
+     11,
+     10,
+     12,
+     11
+    ],
+    "tokens": [
+     2,
+     2,
+     2,
+     3
+    ],
+    "loglik": [
+     -14.656,
+     -16.64,
+     -12.693,
+     -16.888
+    ],
+    "choices": [
+     "brain cells",
+     "bone cells",
+     "muscle cells",
+     "ovary cells"
+    ]
+   },
+   {
+    "idx": 4,
+    "label": 1,
+    "pred_chr": 2,
+    "pred_tok": 1,
+    "chars": [
+     50,
+     57,
+     56,
+     63
+    ],
+    "tokens": [
+     7,
+     9,
+     8,
+     10
+    ],
+    "loglik": [
+     -36.133,
+     -34.915,
+     -32.417,
+     -45.551
+    ],
+    "choices": [
+     "a lightweight core surrounded by neutral particles",
+     "a massive core surrounded by negatively-charged particles",
+     "a network of interacting positive and negative particles",
+     "overlapping layers of neutral, positive, and negative particles"
+    ]
+   },
+   {
+    "idx": 5,
+    "label": 2,
+    "pred_chr": 3,
+    "pred_tok": 2,
+    "chars": [
+     6,
+     10,
+     11,
+     18
+    ],
+    "tokens": [
+     2,
+     3,
+     3,
+     3
+    ],
+    "loglik": [
+     -10.504,
+     -12.375,
+     -7.97,
+     -10.683
+    ],
+    "choices": [
+     "meter.",
+     "kilometer.",
+     "light-year.",
+     "astronomical unit."
+    ]
+   },
+   {
+    "idx": 8,
+    "label": 2,
+    "pred_chr": 1,
+    "pred_tok": 2,
+    "chars": [
+     5,
+     9,
+     5,
+     6
+    ],
+    "tokens": [
+     2,
+     2,
+     2,
+     2
+    ],
+    "loglik": [
+     -15.671,
+     -11.812,
+     -7.765,
+     -9.116
+    ],
+    "choices": [
+     "soil.",
+     "minerals.",
+     "food.",
+     "water."
+    ]
+   },
+   {
+    "idx": 18,
+    "label": 1,
+    "pred_chr": 3,
+    "pred_tok": 0,
+    "chars": [
+     6,
+     5,
+     14,
+     14
+    ],
+    "tokens": [
+     2,
+     1,
+     2,
+     3
+    ],
+    "loglik": [
+     -4.802,
+     -6.622,
+     -11.237,
+     -8.7
+    ],
+    "choices": [
+     "pulley",
+     "lever",
+     "inclined plane",
+     "wheel and axle"
+    ]
+   },
+   {
+    "idx": 21,
+    "label": 3,
+    "pred_chr": 3,
+    "pred_tok": 0,
+    "chars": [
+     5,
+     4,
+     3,
+     8
+    ],
+    "tokens": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "loglik": [
+     -8.104,
+     -10.217,
+     -10.147,
+     -8.132
+    ],
+    "choices": [
+     "water",
+     "soil",
+     "air",
+     "sunlight"
+    ]
+   },
+   {
+    "idx": 22,
+    "label": 3,
+    "pred_chr": 3,
+    "pred_tok": 1,
+    "chars": [
+     43,
+     45,
+     43,
+     44
+    ],
+    "tokens": [
+     10,
+     15,
+     11,
+     12
+    ],
+    "loglik": [
+     -33.243,
+     -39.628,
+     -40.14,
+     -33.9
+    ],
+    "choices": [
+     "The average temperature yesterday was 15\u00b0C.",
+     "The temperature range today was 10\u00b0C to 20\u00b0C.",
+     "The high temperature tomorrow will be 14\u00b0C.",
+     "The average high temperature in May is 20\u00b0C."
+    ]
+   }
+  ],
+  "gpt2_medium": [
+   {
+    "idx": 1,
+    "label": 1,
+    "pred_chr": 0,
+    "pred_tok": 2,
+    "chars": [
+     14,
+     14,
+     13,
+     10
+    ],
+    "tokens": [
+     2,
+     2,
+     2,
+     3
+    ],
+    "loglik": [
+     -13.836,
+     -14.816,
+     -13.076,
+     -31.672
+    ],
+    "choices": [
+     "safety goggles",
+     "breathing mask",
+     "rubber gloves",
+     "lead apron"
+    ]
+   },
+   {
+    "idx": 2,
+    "label": 3,
+    "pred_chr": 2,
+    "pred_tok": 3,
+    "chars": [
+     11,
+     10,
+     12,
+     11
+    ],
+    "tokens": [
+     2,
+     2,
+     2,
+     3
+    ],
+    "loglik": [
+     -18.272,
+     -18.361,
+     -18.226,
+     -16.972
+    ],
+    "choices": [
+     "brain cells",
+     "bone cells",
+     "muscle cells",
+     "ovary cells"
+    ]
+   },
+   {
+    "idx": 5,
+    "label": 2,
+    "pred_chr": 3,
+    "pred_tok": 2,
+    "chars": [
+     6,
+     10,
+     11,
+     18
+    ],
+    "tokens": [
+     2,
+     3,
+     4,
+     3
+    ],
+    "loglik": [
+     -12.211,
+     -12.327,
+     -13.51,
+     -12.441
+    ],
+    "choices": [
+     "meter.",
+     "kilometer.",
+     "light-year.",
+     "astronomical unit."
+    ]
+   },
+   {
+    "idx": 8,
+    "label": 2,
+    "pred_chr": 1,
+    "pred_tok": 3,
+    "chars": [
+     5,
+     9,
+     5,
+     6
+    ],
+    "tokens": [
+     2,
+     2,
+     2,
+     2
+    ],
+    "loglik": [
+     -14.755,
+     -15.763,
+     -14.359,
+     -11.037
+    ],
+    "choices": [
+     "soil.",
+     "minerals.",
+     "food.",
+     "water."
+    ]
+   },
+   {
+    "idx": 10,
+    "label": 1,
+    "pred_chr": 2,
+    "pred_tok": 1,
+    "chars": [
+     19,
+     20,
+     21,
+     28
+    ],
+    "tokens": [
+     4,
+     5,
+     4,
+     5
+    ],
+    "loglik": [
+     -20.927,
+     -21.245,
+     -17.357,
+     -30.392
+    ],
+    "choices": [
+     "Rainfall increases.",
+     "Sunlight is reduced.",
+     "Wind speed increases.",
+     "Animal migration is stopped."
+    ]
+   },
+   {
+    "idx": 12,
+    "label": 1,
+    "pred_chr": 0,
+    "pred_tok": 2,
+    "chars": [
+     11,
+     7,
+     9,
+     7
+    ],
+    "tokens": [
+     1,
+     1,
+     2,
+     1
+    ],
+    "loglik": [
+     -15.245,
+     -9.884,
+     -14.832,
+     -14.444
+    ],
+    "choices": [
+     "electricity",
+     "gravity",
+     "magnetism",
+     "tension"
+    ]
+   },
+   {
+    "idx": 14,
+    "label": 1,
+    "pred_chr": 1,
+    "pred_tok": 2,
+    "chars": [
+     3,
+     8,
+     5,
+     4
+    ],
+    "tokens": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "loglik": [
+     -11.804,
+     -11.612,
+     -10.754,
+     -15.39
+    ],
+    "choices": [
+     "air",
+     "elements",
+     "water",
+     "soil"
+    ]
+   },
+   {
+    "idx": 16,
+    "label": 1,
+    "pred_chr": 1,
+    "pred_tok": 3,
+    "chars": [
+     39,
+     47,
+     44,
+     50
+    ],
+    "tokens": [
+     7,
+     9,
+     9,
+     11
+    ],
+    "loglik": [
+     -35.897,
+     -36.187,
+     -42.587,
+     -43.293
+    ],
+    "choices": [
+     "birds that eat fish from shallow waters",
+     "fish that live in coral reefs in shallow waters",
+     "mammals that swim in cold, deep ocean waters",
+     "crustaceans at the bottom of deep sea ocean waters"
+    ]
+   }
+  ]
+ }
+}

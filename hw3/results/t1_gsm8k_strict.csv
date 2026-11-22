@@ -1,0 +1,3 @@
+model,task,filter,n,acc,se
+qwen25_05b,gsm8k,strict-match,500,0.342,0.021214900423994452
+qwen3_06b_base,gsm8k,strict-match,500,0.51,0.022356207191739835
