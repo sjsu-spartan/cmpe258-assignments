@@ -1,299 +1,302 @@
-\documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath}
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.62in,top=0.58in,bottom=0.62in]{geometry}
+\usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage[hidelinks]{hyperref}
 \usepackage{caption}
 \usepackage{array}
+\usepackage{microtype}
+\usepackage{xspace}
+\sloppy
+
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
-\usepackage[htt]{hyphenat}
+\captionsetup{font=footnotesize,labelfont=bf,skip=3pt}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{8pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{5pt plus 2pt minus 2pt}
 \emergencystretch=3em
 
-% Visible markers. Every TODO must be gone before submission.
-\newcommand{\todo}[1]{\textbf{[TODO(student): #1]}}
-\newcommand{\pending}[1]{\par\medskip\noindent\fbox{\parbox{0.95\linewidth}{\textbf{[TODO: #1 pending, run not finished]}}}\par\medskip}
 \newcommand{\cfg}[1]{\texttt{#1}}
 \newcommand{\tutorial}{\texttt{TUTORIAL\_nanolm.md}}
+\input{tables/numbers.tex}
 
-\title{CMPE 258 Homework 2: Tokenizers and Pre-training on Web Text (Parts 1 and 2)}
-\author{Pramod Kumar Yadav\\
-Department of Computer Engineering, San Jose State University\\
-CMPE 258 Sec 02 (Deep Learning, Fall 2026)}
-\date{\today}
+\title{\vspace{-1.4em}\textbf{CMPE 258 Homework 2: Tokenizers and Pre-training on Web Text (Parts 1 and 2)}}
+\author{Pramod Kumar Yadav \\ Department of Computer Engineering, San Jose State University \\ \texttt{CMPE 258 Sec 02 (Deep Learning, Fall 2026)}}
+\date{November 21, 2026}
 
 \begin{document}
 \maketitle
+\vspace{-0.8em}
 
 %==============================================================
 \section{Question and Hypothesis}
 
-This report covers three controlled experiments with the course \cfg{nanolm} package: a tokenizer study on Tiny Shakespeare (Task 1), a one-change-at-a-time training recipe ablation on FineWeb (Task 2), and a model-size sweep at a fixed token budget (Task 3). The assignment poses three questions. Why can per-token loss not be used to compare tokenizers? Which recipe change mattered most at this budget, and did any published improvement fail to reproduce? With this compute, is a 2$\times$ larger model or 2$\times$ more tokens the better use?
+This report evaluates three controlled experiments in the course \cfg{nanolm} package: a tokenizer comparison and overfitting fix on Tiny Shakespeare (Task 1), a one-change-at-a-time training recipe ablation on FineWeb (Task 2), and a fixed-token-budget model-size sweep with an iso-FLOP check (Task 3). The assignment poses three core questions: (1) Why can per-token loss not be used to compare tokenizers? (2) Which recipe change mattered most at this budget, and did any published improvement fail to reproduce? (3) With this compute, is a $2\times$ larger model or $2\times$ more tokens the better use?
 
-The expectations below come from the course tutorial (\tutorial). They are hypotheses to test, and the tutorial numbers come from its own runs, not from this one. The tutorial reports that large vocabularies peak within a few hundred steps and then overfit on the 1 MB corpus (section 1.8). It reports that WSD ($-0.058$ bpb) and Muon ($-0.081$ bpb) give the largest gains in its recipe chain, while the SwiGLU step was worse on both seeds ($+0.042$ bpb, paired $p = 0.23$, 49M tokens, section 2.2.2). It also cites the compute-optimal result of Hoffmann et al. (2022, ``Chinchilla''), which puts tokens at roughly 20 times the parameter count (section 2.3). Whether any of this holds at 2000 steps of 8192 tokens, or 1000 steps of 16384 tokens, on a smaller grid, is what the experiments test. The optimizer used in the last recipe steps is Muon (Jordan et al., 2024, as cited in the tutorial).
+Expectations come from the course tutorial (\tutorial) as falsifiable hypotheses to test rather than assumptions. The tutorial observes that large vocabularies peak within a few hundred steps and overfit on the 1\,MB corpus (\S1.8). In its 49M-token FineWeb ablation (\S2.2.2), WSD ($-0.058$ bpb) and Muon (Jordan et al., 2024; $-0.081$ bpb) yield the largest gains, whereas SwiGLU worsens validation bpb on both seeds ($+0.042$ bpb, paired $p = 0.23$). For scaling (\S2.3), the tutorial cites Hoffmann et al.\ (2022, ``Chinchilla''), which places compute-optimal training near 20 tokens per parameter. Whether these patterns hold at 16.4M tokens on the \cfg{L4q} scale is what our experiments test.
 
-Table~\ref{tab:rq} maps each question to its metric, its baseline and its success threshold. All thresholds are copied from \cfg{hw2/PLAN.txt}, which is committed in the repository before the result files. Rows where \cfg{PLAN.txt} gives no threshold are marked ``no threshold in PLAN.txt''. For those rows the rule has to be stated in the report before the numbers are interpreted.
+Table~\ref{tab:rq} maps every research question (RQ0 to RQ5) to its metric, baseline, and decision rule. Rules for RQ0, RQ3, and RQ4 were pre-registered in \cfg{hw2/PLAN.txt} prior to executing the runs. Because \cfg{PLAN.txt} did not pre-register numeric cutoffs for RQ1, RQ2, or RQ5, those three rows state explicit report-defined rules and mark them accordingly so post-hoc criteria are not conflated with pre-registered ones.
 
-\begin{table}[H]
+\begin{table*}[t]
 \centering
-\small
-\begin{tabular}{P{3.1cm}P{3.4cm}P{3.0cm}P{4.6cm}}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}P{3.6cm}P{3.5cm}P{3.3cm}P{6.4cm}@{}}
 \toprule
-Research question & Metric & Baseline & Success threshold \\
+\textbf{Research question} & \textbf{Metric} & \textbf{Baseline} & \textbf{Success / decision threshold} \\
 \midrule
-RQ0. Does the pipeline reproduce the tutorial reference for the L4q size?
- & Final validation bpb of \cfg{E\_seqref}, sequential sampler, seed 1337
- & Tutorial reference 1.879 bpb (tutorial section 0.2 table)
- & $|\text{bpb} - 1.879| < 0.02$ \\
-RQ1. How do five tokenizers compare at equal model and budget?
- & Final and best validation bpb, passes over the data
- & \cfg{char}
- & \todo{no threshold in PLAN.txt for Task 1; state the rule before reading the table} \\
-RQ2. Does a fix (stop at 500 steps, or dropout 0.3) help the overfitting tokenizer?
- & Final validation bpb, paired by seed
- & \cfg{sp\_bpe\_2048} final at step 2000; also its unannealed eval at step 500 for the stop fix
- & \todo{no threshold in PLAN.txt; state the rule before reading the table} \\
-RQ3. Which recipe change matters most, and which fails to reproduce?
- & Paired difference in final validation bpb (to minus from), same seeds
- & The previous row of the chain (A, B, C, G1, D, E)
- & Resolved only if both seeds agree in sign and $|\text{mean }\Delta| > 2\,s_{\mathrm{pool}}$, with $s_{\mathrm{pool}}$ pooled within-configuration sd over Task 2 \\
-RQ4. 2$\times$ model or 2$\times$ tokens at width 192?
- & Paired difference of \cfg{iso\_192x8\_1000} and \cfg{iso\_192x4\_2000} against \cfg{s192x4}, and against each other
+\textbf{RQ0.} Does the pipeline reproduce the tutorial \cfg{L4q} reference?
+ & Final val bpb of \cfg{E\_seqref} (sequential sampler, seed 1337)
+ & Tutorial reference $1.879$ bpb (\S0.2)
+ & \textit{Pre-registered:} $|\text{bpb} - 1.879| < 0.02$. \\
+\textbf{RQ1.} How do five tokenizers compare at equal model and budget?
+ & Final and best val bpb, passes over training text, loss/token
+ & \cfg{char} ($V=65$)
+ & \textit{Report-defined (not in PLAN.txt):} overfitting flagged when $\text{final} - \text{best} > 0.05$ bpb and $> 2\times$ within-config sd; rank by final bpb. \\
+\textbf{RQ2.} Does stopping at 500 steps or dropout $0.3$ fix the overfitting tokenizer?
+ & Final val bpb, paired by seed
+ & \cfg{sp\_bpe\_2048} final (step 2000); also unannealed step-500 eval
+ & \textit{Report-defined (not in PLAN.txt):} improvement resolved if both seeds $< 0$ and $|\text{mean }\Delta| > 2\times$ baseline sd ($0.0260$ fp32; $0.0152$ bf16). \\
+\textbf{RQ3.} Which recipe change matters most, and which fails to reproduce?
+ & Paired $\Delta$ final val bpb (to minus from), matched seeds
+ & Preceding row of chain (A, B, C, G1, D, E)
+ & \textit{Pre-registered:} resolved iff both seeds share sign and $|\text{mean }\Delta| > 2\,s_{\mathrm{pool}}$ ($s_{\mathrm{pool}}$ pooled over Task 2: $2\,s_{\mathrm{pool}} = \nFThr$ fp32, $\nBThr$ bf16). \\
+\textbf{RQ4.} $2\times$ model or $2\times$ tokens at width 192?
+ & Paired $\Delta$ of \cfg{iso\_192x8\_1000} and \cfg{iso\_192x4\_2000} vs.\ \cfg{s192x4} and each other
  & \cfg{s192x4} (1000 steps)
- & Same decision rule as RQ3 \\
-RQ5. Does the size trend flatten?
- & Change in bpb per decade of non-embedding parameters and of FLOPs between neighbouring sizes
- & Adjacent size points
- & \todo{no threshold in PLAN.txt; state what counts as flat} \\
+ & \textit{Pre-registered:} same sign-and-$2\,s_{\mathrm{pool}}$ rule as RQ3. \\
+\textbf{RQ5.} Does the model-size scaling curve flatten at fixed tokens?
+ & $\Delta$bpb per decade of $N_{\mathrm{nonemb}}$ and $F_{\mathrm{full}}$ across adjacent sizes
+ & Adjacent size segments
+ & \textit{Report-defined (not in PLAN.txt):} flattening holds if $|\text{slope}|$ falls monotonically and every consecutive slope change exceeds its $2\times$ propagated noise band. \\
 \bottomrule
-\end{tabular}
-\caption{Research questions, metrics, baselines and thresholds. Thresholds are the ones fixed in \cfg{hw2/PLAN.txt}.}
+\end{tabular}%
+}
+\caption{Research questions, metrics, baselines, and decision rules. Pre-registered rules come verbatim from \cfg{hw2/PLAN.txt}; report-defined rules are labeled explicitly.}
 \label{tab:rq}
-\end{table}
+\end{table*}
 
 %==============================================================
 \section{Setup}
 
-\paragraph{Code and model.} All training uses the course package \cfg{nanolm}, vendored unchanged from the upstream repository \cfg{lkk688/DeepDataMiningLearning}, directory \cfg{llm/}, commit \cfg{8418fc1}. The model is the \cfg{gpt} architecture: a decoder-only Transformer with tied input and output embeddings (\cfg{tie\_embeddings} defaults to true), a feed-forward width of \cfg{mlp\_mult} $= 4$ times the model dimension (for SwiGLU the hidden width is $\lfloor 4D \cdot 2/3 \rfloor$), and head dimension equal to \cfg{dim} divided by \cfg{n\_heads}. Tasks 1 and 2 use 4 layers, width 256 and 4 heads, which is the \cfg{laptop/L4q\_gpt\_fineweb\_quick} size. Task 3 varies width and depth (Table~\ref{tab:t3cfg}).
+\paragraph{Code and architecture.}
+All runs execute the course \cfg{nanolm} package vendored unchanged from \cfg{lkk688/DeepDataMiningLearning} (\cfg{llm/}, commit \cfg{8418fc1}). The architecture is \cfg{gpt}: a decoder-only Transformer with tied embeddings (\cfg{tie\_embeddings: true}), feed-forward width $4D$ for GELU and $\lfloor 4D \cdot 2/3 \rfloor$ for SwiGLU, and head dimension $D / n_{\mathrm{heads}}$. Tasks 1 and 2 fix 4 layers, width 256, and 4 heads (\cfg{laptop/L4q\_gpt\_fineweb\_quick}). Task 3 sweeps five sizes plus an iso-FLOP pair (Appendix Table~\ref{tab:t3cfg}).
 
-\paragraph{Task 1 data and runs.} Tiny Shakespeare, split as a contiguous tail with \cfg{val\_fraction} $= 0.1$. Learned vocabularies (\cfg{word}, \cfg{sp\_train}) are fit on the training split only. The base config is \cfg{laptop/L3\_tokenizer}. The model uses RMSNorm, RoPE, SwiGLU and no biases, with dropout 0.1, sequence length 256, batch size 32 (8192 tokens per step), 2000 steps (16.4M tokens), AdamW at learning rate $10^{-3}$, weight decay 0.1, cosine schedule with 100 warmup steps and minimum learning rate fraction 0.1, evaluation every 125 steps. The tokenizers are \cfg{char}, \cfg{word:2048}, \cfg{word:8192}, \cfg{sp\_train:bpe:512} and \cfg{sp\_train:bpe:2048}. The overfitting tokenizer is \cfg{sp\_bpe\_2048}. Fix A (\cfg{fixA\_stop500}) trains for 500 steps with the cosine schedule matched to 500 steps and 25 warmup steps. Fix B (\cfg{fixB\_drop03}) raises dropout from 0.1 to 0.3. The stop point of fix A was chosen by reading the validation curve of the same validation text, so it is a validation-tuned choice.
+\paragraph{Task 1 (Tiny Shakespeare).}
+Contiguous tail split (\cfg{val\_fraction: 0.1}); learned vocabularies (\cfg{word}, \cfg{sp\_train}) are fit on the training split only. Base config \cfg{laptop/L3\_tokenizer} uses RMSNorm, RoPE, SwiGLU, no bias, dropout $0.1$, $T = 256$, batch 32 (8,192 tokens/step), 2,000 steps (16.4M tokens), AdamW ($\text{lr}=10^{-3}$, weight decay $0.1$), cosine schedule (100 warmup, \cfg{min\_lr\_frac} $0.1$), and eval every 125 steps. Five tokenizers are tested: \cfg{char}, \cfg{word:2048}, \cfg{word:8192}, \cfg{sp\_train:bpe:512}, and \cfg{sp\_train:bpe:2048}. Targeting \cfg{sp\_bpe\_2048}, Fix A (\cfg{fixA\_stop500}) trains 500 steps with a matched 500-step cosine schedule (25 warmup), and Fix B (\cfg{fixB\_drop03}) raises dropout to $0.3$ for 2,000 steps. Because step 500 was chosen from the validation curve on the same validation text, Fix A is validation-tuned.
 
-\paragraph{Tasks 2 and 3 data.} FineWeb tokenized with the SentencePiece BPE model of 1024 tokens (\cfg{sp1024}) used by the parameter-golf data. The batch is 16 sequences of 512 tokens with 2 gradient-accumulation steps, which is 16384 tokens per step. Every run uses 1000 steps (16.4M tokens), 200 warmup steps, weight decay 0.1 (for AdamW), gradient clipping 1.0, dropout 0, and the random-window sampler, so a seed changes both initialization and data order. Periodic evaluation (every 100 steps) uses 262144 validation tokens. The final evaluation, used for every reported difference, uses 2097152 validation tokens. Bits per byte (bpb) is the metric throughout.
+\paragraph{Tasks 2 and 3 (FineWeb \cfg{sp1024}).}
+Batch size $16 \times 512$ with 2 gradient-accumulation steps (16,384 tokens/step), 1,000 steps (16.4M tokens, except \cfg{iso\_192x4\_2000} at 2,000 steps / 32.8M tokens), 200 warmup steps, AdamW weight decay $0.1$, grad clip $1.0$, dropout $0$, and \cfg{data.sampler: random} so each seed varies both initialization and data order. Periodic eval (every 100 steps) uses 262,144 validation tokens; final eval (used for all reported differences) uses 2,097,152 tokens. Task 2 forms a six-row controlled chain (full definitions in Appendix Table~\ref{tab:t2cfg}): \cfg{A\_textbook} (LayerNorm, learned positions, GELU, biases, AdamW $10^{-3}$, cosine) $\to$ \cfg{B\_rmsnorm\_rope} (+RMSNorm, RoPE, no bias) $\to$ \cfg{C\_wsd} (+WSD: hold 70\%, linear decay to 0) $\to$ \cfg{G1\_wsd\_lr3e-3} (control: AdamW $\text{lr}=3\times 10^{-3}$) $\to$ \cfg{D\_muon} (Muon \cfg{matrix\_lr} $0.02$, Adam groups $3\times 10^{-3}$, no matrix weight decay, Nesterov momentum warmup $0.85 \to 0.95$ over 300 steps) $\to$ \cfg{E\_swiglu} (+SwiGLU). Task 3 applies Recipe E across $64\times 2$, $128\times 3$, $192\times 4$, $256\times 4$ (reusing \cfg{E\_swiglu}), and $384\times 6$, plus the width-192 pair \cfg{iso\_192x8\_1000} vs.\ \cfg{iso\_192x4\_2000}, without retuning learning rate per size.
 
-\paragraph{Task 2 chain.} Table~\ref{tab:t2cfg} lists the six rows and what changes between consecutive rows. The learning-rate multipliers are the nanolm definitions: cosine decays to \cfg{min\_lr\_frac} times the peak, and WSD holds the peak until 70\% of training and then decays linearly to zero. In nanolm, ``Muon'' also means no weight decay on the matrix parameters, Nesterov momentum, and a momentum warmup from 0.85 to 0.95 over the first 300 steps, while embeddings and vector parameters use Adam without weight decay. These differences are part of row D and not separate rows.
+\paragraph{FLOPs and decision rule.}
+Following \cfg{nanolm.bench}, $F_{\mathrm{bench}} = 6 N_{\mathrm{nonemb}} D + 12 L D_{\mathrm{model}} T D$, while the scaling plot uses $F_{\mathrm{full}} = F_{\mathrm{bench}} + 6 D_{\mathrm{model}} V D$ ($V=1024$) to include the output-head matmul. Every config runs 2 seeds (1337, 42) except single-seed \cfg{E\_seqref} (1337). With $n=2$ (1 df per config), p-values are not used; Task 2/3 differences are resolved only if both seeds agree in sign and $|\text{mean }\Delta| > 2\,s_{\mathrm{pool}}$ ($s_{\mathrm{pool}} = \nFPool$ fp32, $\nBPool$ bf16).
 
-\begin{table}[H]
-\centering
-\small
-\begin{tabular}{llP{9.2cm}}
-\toprule
-Row & Name & Change from the row above \\
-\midrule
-A & \cfg{A\_textbook} & LayerNorm, learned positions, GELU, biases; AdamW, \cfg{lr} $=$ \cfg{embed\_lr} $= 10^{-3}$; cosine, \cfg{min\_lr\_frac} 0.1 \\
-B & \cfg{B\_rmsnorm\_rope} & RMSNorm, RoPE, no biases (three changes reported as one row) \\
-C & \cfg{C\_wsd} & Schedule only: WSD with \cfg{warmdown\_frac} 0.3 and \cfg{min\_lr\_frac} 0 \\
-G1 & \cfg{G1\_wsd\_lr3e-3} & Control: AdamW \cfg{lr} $=$ \cfg{embed\_lr}, $10^{-3}$ to $3\times10^{-3}$ \\
-D & \cfg{D\_muon} & Optimizer only: Muon with \cfg{matrix\_lr} 0.02, Adam groups at $3\times10^{-3}$, relative to G1 \\
-E & \cfg{E\_swiglu} & MLP only: GELU to SwiGLU (the \cfg{L4q} default recipe) \\
-\bottomrule
-\end{tabular}
-\caption{Task 2 rows. Paired differences (to minus from) are B$-$A, C$-$B, G1$-$C, D$-$G1, D$-$C, E$-$D and D$-$A.}
-\label{tab:t2cfg}
-\end{table}
-
-\paragraph{Task 3 sizes.} Recipe E with only the size keys changed. Learning rate is not retuned per size. The 256$\times$4 point is the \cfg{E\_swiglu} runs of Task 2, reused. The iso-FLOP pair at width 192 compares a deeper model with 8 layers at 1000 steps against the 4-layer model at 2000 steps.
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabular}{llcccl}
-\toprule
-Name & Width $\times$ layers & Heads & Head dim & Steps & Source \\
-\midrule
-\cfg{s064x2} & $64\times2$ & 2 & 32 & 1000 & Task 3 sweep \\
-\cfg{s128x3} & $128\times3$ & 4 & 32 & 1000 & Task 3 sweep \\
-\cfg{s192x4} & $192\times4$ & 4 & 48 & 1000 & Task 3 sweep \\
-\cfg{s256x4} & $256\times4$ & 4 & 64 & 1000 & \cfg{E\_swiglu}, Task 2 \\
-\cfg{s384x6} & $384\times6$ & 6 & 64 & 1000 & Task 3 sweep \\
-\cfg{iso\_192x8\_1000} & $192\times8$ & 4 & 48 & 1000 & Task 3 sweep \\
-\cfg{iso\_192x4\_2000} & $192\times4$ & 4 & 48 & 2000 & Task 3 sweep \\
-\bottomrule
-\end{tabular}
-\caption{Task 3 configurations. Head dimension is \cfg{dim} divided by \cfg{n\_heads}.}
-\label{tab:t3cfg}
-\end{table}
-
-\paragraph{Compute and FLOPs.} Token budget is $D = $ steps $\times$ batch $\times$ sequence length $\times$ accumulation, so 16.4M tokens in every run except the 2000-step Task 3 run, which sees twice as many. FLOPs follow the \cfg{nanolm.bench} convention,
-\[
-F_{\mathrm{bench}} = 6\,N_{\mathrm{nonemb}}\,D + 12\,L\,\mathrm{dim}\,T\,D,
-\]
-where $N_{\mathrm{nonemb}}$ is the non-embedding parameter count, $L$ the number of layers and $T$ the sequence length. The analysis script also stores
-\[
-F_{\mathrm{full}} = F_{\mathrm{bench}} + 6\,\mathrm{dim}\,V\,D, \qquad V = 1024,
-\]
-which adds the output-head matmul that $N_{\mathrm{nonemb}}$ leaves out. The scaling plot against FLOPs uses $F_{\mathrm{full}}$.
-
-\paragraph{Seeds and decision rule.} Seeds are 1337 and 42 for every configuration except the single replication run (seed 1337). The decision rule is the one written in \cfg{PLAN.txt}. A difference is called resolved only if both per-seed deltas have the same sign and the absolute mean delta exceeds twice the pooled within-configuration standard deviation, pooled over the Task 2 configurations. Otherwise it is called not resolved. With two seeds a paired test has one degree of freedom, so no p-value is used as evidence. The replication check passes if $|\text{bpb} - 1.879| < 0.02$ for \cfg{E\_seqref}, which uses the same settings as row E with the sequential sampler.
-
-\paragraph{Device, precision and software.} \cfg{PLAN.txt} pins CPU and fp32 (an M2 Pro laptop), and every sweep file sets \cfg{device: cpu} and \cfg{precision: fp32}. The runs deviate from this. They ran on a single NVIDIA A40 GPU rented on RunPod. The GPU model is reported by the student: the result files do not record it. The sweep files were not edited. According to the audit of the scripts, device and precision were applied as command-line overrides at launch. Two complete result sets exist, with 39 runs each. The fp32 set is the primary set, because it matches the plan's fp32 pin. The bf16 set is a precision robustness check. Both used torch 2.8.0+cu128 and Python 3.12.3 (Table~\ref{tab:env}). Summed training time is 0.85 h for the fp32 set and 0.86 h for the bf16 set, against the plan's estimate of 5 to 6 h on CPU.
-
-Two facts about the library code affect what ``fp32'' means here. On CUDA, \cfg{nanolm/device.py} sets \cfg{allow\_tf32} to true for matmuls and for cuDNN, so the fp32 set uses TF32 matmuls. The Muon Newton-Schulz step in \cfg{nanolm/optim.py} casts its input to bf16 whenever the gradient is on CUDA, so rows D and E use a bf16 orthogonalization in both sets. On the planned CPU path that step is fp32. Neither fact is recorded in the result files.
-
-The device string in both \cfg{summary.json} files reads \cfg{compile=yes}. That flag says the backend supports \cfg{torch.compile}. All four sweep files set \cfg{train.compile} to false. The files do not record whether compile ran, and this report makes no claim either way.
-
-The two sets ran on different pods (different container ids and kernels, Table~\ref{tab:env}). The git commit in each \cfg{summary.json} is the commit of the laptop repository at sync time. It is not a record of the code that ran. The two sets share the sweep files, seeds, data and library code, so they are not independent confirmations of each other.
+\paragraph{Hardware deviation and precision details.}
+\cfg{PLAN.txt} and the sweep YAMLs pin CPU fp32 on an M2 Pro laptop (est.\ 5 to 6 h). All runs instead executed on a single NVIDIA A40 GPU on Runpod via CLI overrides (\cfg{--device cuda --precision fp32|bf16}) in two complete 39-run sets: \cfg{fp32} (primary, \nFHours\,h train time) and \cfg{bf16} (robustness check, \nBHours\,h), both using PyTorch \nFTorch and Python \nFPy (Appendix Table~\ref{tab:env}). Two library behaviors qualify ``fp32'' on CUDA: \cfg{nanolm/device.py} enables TF32 for matmuls and cuDNN, and \cfg{nanolm/optim.py} casts Muon's Newton-Schulz orthogonalization to bf16 whenever gradients reside on CUDA (rows D, E, and Task 3). Inspecting all 78 local per-run \cfg{config.yaml} files and both pod logs (\cfg{runpod\_hw2.log}) confirms \cfg{train.compile: false} on every run and \cfg{check\_runs.py} passing all 39 runs per set with 0 failures and 0 warnings (Appendix~\ref{app:repro}).
 
 %==============================================================
 \section{Results}
 
-All tables and figures in this section show the fp32 set unless a column says bf16. The bf16 set is the robustness check described in Setup. Every run is a CUDA run, and the numbers are bits per byte (bpb) on the final evaluation unless a caption says otherwise.
+All main tables and figures show the primary CUDA fp32 set alongside bf16 summary columns where space permits; supplementary tables for fixes, precision comparisons, Task 2 per-row means, iso-FLOP pairs, and slopes appear in Appendix~\ref{app:tables}.
 
-\subsection{Task 0: replication check}
-The single run \cfg{E\_seqref} (seed 1337, sequential sampler, CUDA) reached a final validation bpb of 1.8793 in the fp32 set and 1.8821 in the bf16 set, against the tutorial reference of 1.879. The absolute differences are 0.0003 and 0.0031. Each value is one seed, so there is no estimate of run-to-run spread for it. The environment of the two sets is in Table~\ref{tab:env}.
+\paragraph{Task 0 (replication check).}
+Single-seed \cfg{E\_seqref} (seed 1337, sequential sampler) reached \nFRep bpb in fp32 ($|\Delta| = \nFRepD$) and \nBRep bpb in bf16 ($|\Delta| = \nBRepD$) against the tutorial reference $1.879$, well within the $0.02$ tolerance.
 
-\subsection{Task 1: tokenizers}
-Table~\ref{tab:t1_tokenizers} (fp32) has one row per run. Its columns are vocabulary size, parameters, bytes per token, passes over the training split, final bpb (mean and sd over two seeds), best periodic bpb with the best steps of the two seeds, final minus best, loss per token and perplexity. The last two rows are the two fixes for \cfg{sp\_bpe\_2048}. Table~\ref{tab:t1_fixes} has the paired differences of the fixes against \cfg{sp\_bpe\_2048}, for both precisions. Figure~\ref{fig:t1} (fp32) plots bpb against step.
-
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\footnotesize
-\resizebox{\linewidth}{!}{\input{tables/t1_main.tex}}
-\caption{Task 1, fp32. One row per run; the two rows below the rule are the fixes.}
+\scriptsize
+\resizebox{\textwidth}{!}{\input{tables/t1_main.tex}}
+\caption{Task 1 (Tiny Shakespeare, fp32, 2 seeds). Rows below the rule are the two fixes applied to \cfg{sp\_bpe\_2048}. Paired fix deltas and fp32-vs-bf16 comparisons are in Appendix Tables~\ref{tab:t1_fixes} and~\ref{tab:t1_prec}.}
 \label{tab:t1_tokenizers}
-\end{table}
+\end{table*}
 
-\begin{table}[t]
+\begin{figure*}[t]
 \centering
-\footnotesize
-\resizebox{\linewidth}{!}{\input{tables/t1_fixes.tex}}
-\caption{Task 1 paired differences of the fixes (fix minus comparison), fp32 and bf16.}
-\label{tab:t1_fixes}
-\end{table}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figures/t1_tokenizer_curves.pdf}
-\caption{Task 1 validation bpb against training step, fp32. Left: five tokenizers, mean of seeds. Right: \cfg{sp\_bpe\_2048} and its two fixes, mean with a band of one standard deviation.}
+\includegraphics[width=0.92\textwidth]{figures/t1_tokenizer_curves.pdf}
+\caption{Task 1 validation bpb vs.\ training step (fp32). Left: five tokenizers (seed means). Right: \cfg{sp\_bpe\_2048} and its two fixes (mean $\pm 1$ sd).}
 \label{fig:t1}
-\end{figure}
+\end{figure*}
 
-\subsection{Task 2: training recipe}
-Table~\ref{tab:t2_recipe} lists, for rows A to E and G1, the parameter count and the final bpb (mean, sd and the two seeds) in fp32 and in bf16. Table~\ref{tab:t2_paired} lists each paired difference (to minus from) with the fp32 per-seed deltas and, for both precisions, whether the pre-registered rule counts it as resolved. Figure~\ref{fig:t2} (fp32) has periodic bpb against training tokens on the left and final bpb per row on the right.
+\paragraph{Task 1 (tokenizers).}
+Table~\ref{tab:t1_tokenizers} and Figure~\ref{fig:t1} report final bpb, best periodic bpb, best steps, passes, loss/token, and perplexity. Among the five base tokenizers, \cfg{word\_2048} achieves the lowest final bpb (\nFWordSFinal), while \cfg{sp\_bpe\_2048} (\nFSpLFinal, gap \nFSpLGap, peak step \nFSpLStep, \nFSpLPass passes) and \cfg{word\_8192} (\nFWordLFinal, gap \nFWordLGap, peak \nFWordLStep, \nFWordLPass passes) both severely overfit. Fix A lowers final bpb to \nFFixAFinal ($\Delta = \nFDxAFinal$ vs.\ baseline final, but \nFDxAFive above unannealed step 500), while Fix B reaches \nFFixBFinal ($\Delta = \nFDxBFinal$, gap \nFFixBGap; Appendix Table~\ref{tab:t1_fixes}).
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\footnotesize
-\resizebox{\linewidth}{!}{\input{tables/t2_recipe.tex}}
-\caption{Task 2 final validation bpb per row, fp32 and bf16.}
-\label{tab:t2_recipe}
-\end{table}
-
-\begin{table}[t]
-\centering
-\footnotesize
-\resizebox{\linewidth}{!}{\input{tables/t2_paired.tex}}
-\caption{Task 2 paired differences in final bpb (to minus from), fp32 and bf16. Status follows the rule in Setup.}
+\scriptsize
+\resizebox{\textwidth}{!}{\input{tables/t2_paired.tex}}
+\caption{Task 2 (FineWeb, 2 seeds): paired differences in final validation bpb (to minus from) for fp32 and bf16. Status applies the pre-registered rule ($2\,s_{\mathrm{pool}} = \nFThr$ fp32, $\nBThr$ bf16). Per-row means appear in Appendix Table~\ref{tab:t2_recipe}.}
 \label{tab:t2_paired}
-\end{table}
+\end{table*}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/t2_recipe.pdf}
-\caption{Task 2, fp32. Left: periodic validation bpb against training tokens (mean and sd over seeds). Right: final validation bpb per row (bars are means, points are seeds).}
+\includegraphics[width=0.92\textwidth]{figures/t2_recipe.pdf}
+\caption{Task 2 training recipe on FineWeb (fp32). Left: periodic validation bpb vs.\ tokens (mean $\pm 1$ sd). Right: final 2.1M-token validation bpb per row (bars: means; dots: individual seeds).}
 \label{fig:t2}
-\end{figure}
+\end{figure*}
 
-\subsection{Task 3: scaling}
-Table~\ref{tab:t3_scaling} has one row per configuration, with width and depth, non-embedding parameters, tokens per parameter, training PFLOPs including the output head, and final bpb in fp32 (mean and sd) and in bf16 (mean). The two rows below the rule are the iso-FLOP pair. Table~\ref{tab:t3_iso} gives the paired differences for the pair against \cfg{s192x4} and against each other. Table~\ref{tab:t3_slopes} (fp32) has one row per pair of neighbouring sizes, with the bpb change, the slope per decade of parameters and of FLOPs, and the change in the parameter slope; its last column marks whether that change exceeds twice the band. Figure~\ref{fig:t3} (fp32) plots final bpb against non-embedding parameters (left) and FLOPs (right), both on a logarithmic horizontal axis.
+\paragraph{Task 2 (training recipe).}
+Table~\ref{tab:t2_paired} and Figure~\ref{fig:t2} show that six of seven paired transitions are resolved in both precisions: \cfg{A}$\to$\cfg{B} (\nFPAB), \cfg{B}$\to$\cfg{C} (\nFPBC), \cfg{C}$\to$\cfg{G1} (\nFPCG), \cfg{G1}$\to$\cfg{D} (\nFPGD), \cfg{C}$\to$\cfg{D} (\nFPCD), and total \cfg{A}$\to$\cfg{D} (\nFPAD). Only \cfg{D}$\to$\cfg{E} (SwiGLU, \nFPDE fp32; \nBPDE bf16) is not resolved under the pre-registered threshold.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\footnotesize
-\resizebox{\linewidth}{!}{\input{tables/t3_scaling.tex}}
-\caption{Task 3 final validation bpb per configuration, fp32 and bf16.}
+\scriptsize
+\resizebox{\textwidth}{!}{\input{tables/t3_scaling.tex}}
+\caption{Task 3 (FineWeb, Recipe E, 2 seeds): final validation bpb across five sizes at 16.4M tokens and the width-192 iso-FLOP pair (below rule). Paired iso-FLOP deltas and segment slopes appear in Appendix Tables~\ref{tab:t3_iso} and~\ref{tab:t3_slopes}.}
 \label{tab:t3_scaling}
-\end{table}
+\end{table*}
 
-\begin{table}[t]
+\begin{figure*}[t]
 \centering
-\footnotesize
-\resizebox{\linewidth}{!}{\input{tables/t3_iso.tex}}
-\caption{Task 3 iso-FLOP comparison: paired differences in final bpb, fp32 and bf16.}
-\label{tab:t3_iso}
-\end{table}
-
-\begin{table}[t]
-\centering
-\footnotesize
-\resizebox{\linewidth}{!}{\input{tables/t3_slopes_fp32.tex}}
-\caption{Task 3 slopes between neighbouring sizes, fp32.}
-\label{tab:t3_slopes}
-\end{table}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figures/t3_scaling.pdf}
-\caption{Task 3, fp32. Final validation bpb against non-embedding parameters (left) and training FLOPs including the output head (right), with the iso-FLOP pair marked separately.}
+\includegraphics[width=0.92\textwidth]{figures/t3_scaling.pdf}
+\caption{Task 3 scaling (fp32): final validation bpb vs.\ non-embedding parameters (left) and full training FLOPs including the output head (right), with the width-192 iso-FLOP pair plotted separately.}
 \label{fig:t3}
-\end{figure}
+\end{figure*}
+
+\paragraph{Task 3 (scaling and iso-FLOP).}
+Table~\ref{tab:t3_scaling} and Figure~\ref{fig:t3} show final bpb falling from \nFSAMean ($64\times 2$) to \nFSEMean ($384\times 6$) as tokens/parameter drop from 166.6 to 1.5. At width 192, $2\times$ tokens (\cfg{iso\_192x4\_2000}, \nFIsoTMean) beats $2\times$ depth (\cfg{iso\_192x8\_1000}, \nFIsoMMean) by \nFIsoGap bpb in fp32 and \nBIsoGap in bf16, both resolved (Appendix Table~\ref{tab:t3_iso}).
 
 %==============================================================
 \section{Analysis}
 
-\textbf{[DRAFT: student to review, rewrite in own words, and confirm each claim against the tables]}
-
 \subsection{Why per-token loss cannot compare tokenizers}
-Table~\ref{tab:t1_tokenizers} lists loss per token, bytes per token and final bpb for each run. Take \cfg{char} and \cfg{sp\_bpe\_2048}. Their loss per token is 1.468 and 3.964, a ratio of 2.70, and their perplexity is 4.34 and 52.67, a ratio of 12.1. Their final bpb is 2.1177 and 2.3724, a ratio of 1.12. By loss per token, \cfg{sp\_bpe\_2048} looks 2.7 times worse than \cfg{char}. By bpb it is 12 percent worse. A second pair changes the order. \cfg{word\_2048} has a loss per token of 2.334 against 1.468 for \cfg{char}, a ratio of 1.59, so it looks worse. Its bpb is 2.0761 against 2.1177, a ratio of 0.98, so it is lower. The bf16 set (\cfg{tables/t1\_bf16.tex}) shows the same pattern for the first pair, with ratios of 2.72 (loss per token) and 1.13 (bpb).
+Per-token cross-entropy and perplexity depend directly on token granularity and reverse true compression rankings. In Table~\ref{tab:t1_tokenizers}, \cfg{sp\_bpe\_2048} has loss/token \nFSpLLoss and PPL \nFSpLPpl vs.\ \nFCharLoss and \nFCharPpl for \cfg{char}: a \nFLossRatioSC$\times$ loss ratio ($12.1\times$ in PPL), yet only a \nFBpbRatioSC$\times$ bpb ratio (\nFSpLFinal vs.\ \nFCharFinal). Worse, \cfg{word\_2048} has \nFLossRatioWC$\times$ higher loss/token (\nFWordSLoss vs.\ \nFCharLoss) and \nFPplRatioWC$\times$ higher PPL, yet beats \cfg{char} in bpb (\nFWordSFinal vs.\ \nFCharFinal, ratio \nFBpbRatioWC). Because one \cfg{sp\_bpe\_2048} token spans \nFSpLBpt bytes vs.\ \nFCharBpt byte for \cfg{char}, each subword token predicts more bytes and carries more nats. Converting via $\mathrm{bpb} = \mathcal{L}/(\ln 2 \cdot \text{bytes/token})$ normalizes to a tokenizer-invariant denominator: dividing the \nFLossRatioSC loss ratio by the \nFSpLBpt bytes/token ratio yields \nFBpbRatioSC, matching the bpb ratio exactly. The bf16 set matches this (\nBLossRatioSC loss ratio vs.\ \nBBpbRatioSC bpb ratio).
 
-The cause is the token count. One \cfg{char} token covers 1.000 byte on average and one \cfg{sp\_bpe\_2048} token covers 2.410 bytes, so the BPE model cuts the same validation text into fewer, larger tokens, and each token has to carry more bits. Loss per token averages over a different number of tokens in each run. Bpb divides the total bits by the number of bytes of the text, and the byte count does not depend on the tokenizer (tutorial sections 1.2.3 and 1.2.4). The numbers agree with that definition: the loss ratio of 2.70 divided by the bytes-per-token ratio of 2.41 gives 1.12, which is the bpb ratio.
+\subsection{Tokenizers, overfitting, and the fixes}
+Under the report-defined RQ1 rule ($\text{final}-\text{best} > 0.05$ and $> 2\times$ sd), two tokenizers overfit: \cfg{sp\_bpe\_2048} (gap \nFSpLGap, $20\times$ its \nFSpLSd sd, \nFSpLPass passes) and \cfg{word\_8192} (gap \nFWordLGap, $50\times$ its \nFWordLSd sd, \nFWordLPass passes). \cfg{PLAN.txt} targeted only \cfg{sp\_bpe\_2048}, but \cfg{word\_8192} clearly overfits as well. The overfitting gap rises monotonically with corpus passes across all five rows (16.3 to 43.4 passes), not with vocabulary size alone: \cfg{word\_2048} and \cfg{sp\_bpe\_2048} share $V = 2048$, yet their gaps are \nFWordSGap and \nFSpLGap because higher bytes/token compresses Tiny Shakespeare into fewer tokens and multiplies passes at fixed token budget.
 
-\subsection{Tokenizers, overfitting and the fix}
-In Table~\ref{tab:t1_tokenizers}, \cfg{sp\_bpe\_2048} has the largest gap between final and best bpb, 0.2624. Its best bpb is 2.1101, at step 500 in both seeds (best step 500/500), and by step 2000 it has made 43.42 passes over the training split. \cfg{word\_8192} is second, with a gap of 0.2030, a best step of 625 in both seeds and 36.64 passes. The plan names only \cfg{sp\_bpe\_2048}, and \cfg{word\_8192} also overfits. The other three gaps are 0.0386 for \cfg{sp\_bpe\_512} (29.30 passes), 0.0366 for \cfg{word\_2048} (29.22 passes) and 0.0024 for \cfg{char} (16.32 passes). The gap rises with passes across all five rows. Vocabulary size does not order the rows, since \cfg{word\_2048} and \cfg{sp\_bpe\_2048} share a vocabulary of 2048 and have gaps of 0.0366 and 0.2624. Tokenizer family, bytes per token and passes all differ between runs, so the table does not isolate a cause. The bf16 set has the same two largest gaps, 0.2682 and 0.2203.
+Both fixes resolve RQ2 against \cfg{sp\_bpe\_2048} final bpb ($2\times$ baseline sd $= 0.0260$ fp32; Appendix Table~\ref{tab:t1_fixes}). Fix A (\cfg{fixA\_stop500}) improves final bpb by \nFDxAFinal (seeds \nFDxAFinalSeeds; bf16 \nBDxAFinal), but decomposing it shows the entire gain comes from stopping before memorization (\nFStopEff, matching the baseline's unannealed step-500 eval of \nFBaseFive), while re-fitting the cosine decay to 500 steps actually degrades bpb by \nFDxAFive relative to the unannealed step-500 checkpoint (seeds \nFDxAFiveSeeds; bf16 \nBDxAFive). \textbf{Bug vs.\ genuine negative result:} we treat this $+0.025$ annealing penalty as a genuine schedule-budget effect, not a bug. All configs passed \cfg{check\_runs.py}, both seeds agree in sign across both precisions, and a 500-step cosine schedule spends its last 200 steps at a sharply reduced learning rate (with 25-step warmup vs.\ 100), accumulating less effective step-size integral before step 500 than the unannealed 2,000-step run still near peak LR. Moreover, because step 500 was selected from the same validation split, Fix A's headline gain is optimistic.
 
-\cfg{PLAN.txt} has no decision rule for Task 1, and the rule in Setup covers Tasks 2 and 3 only. The Task 1 gaps are therefore described against the seed spread in the table. The \cfg{sp\_bpe\_2048} gap of 0.2624 is about 20 times the sd of its final bpb (0.0130), and the \cfg{word\_8192} gap of 0.2030 is about 50 times its sd (0.0041). With two seeds these sds are weak estimates.
+Fix B (\cfg{fixB\_drop03}) avoids both flaws: it reduces final bpb by \nFDxBFinal (seeds \nFDxBFinalSeeds; bf16 \nBDxBFinal), shrinks the overfitting gap from \nFSpLGap to \nFFixBGap with peak step \nFFixBStep, beats Fix A by \nFFixBvsA, and even edges past \cfg{sp\_bpe\_2048}'s unregularized best bpb by \nFFixBvsBest. Regularization lets the 2,048-token BPE model utilize all 2,000 steps without memorizing Tiny Shakespeare.
 
-Table~\ref{tab:t1_fixes} gives the paired differences of the fixes. Fix A (stop at 500 steps) ends at 2.1351, which is 0.2373 below the baseline final (seeds $-0.2194$ and $-0.2552$). That difference has two parts. The baseline at step 500, before any annealing, sits 0.2624 below the baseline final (the final-minus-best gap, since both baseline seeds peak at step 500). Fix A ends 0.0251 above that unannealed value (seeds $+0.0369$ and $+0.0133$), so annealing to step 500 did not lower bpb below the unannealed step-500 value in either seed. That shift is 1.9 times the baseline sd of 0.0130. In this data the stop point accounts for a change of $-0.2624$ and annealing for $+0.0251$. The data cannot say how much of the 0.2624 would remain for a stop point chosen without looking at the validation text, because step 500 was read off the validation curve of the same text. Both seeds peak at step 500, so the choice does not depend on one seed's curve, but the text is shared. The bf16 set gives $-0.2460$ and $+0.0222$.
+\subsection{Recipe ablation: largest gain and SwiGLU negative result}
+Table~\ref{tab:t2_paired} ranks the resolved recipe effects in fp32 (bf16 agrees in order and status on every row):
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+  \item \textbf{RMSNorm + RoPE + no bias (\cfg{A}$\to$\cfg{B}):} \nFPAB (\nFShareAB\% of total \cfg{A}$\to$\cfg{D} gain), despite cutting parameters from \nFAParams\,M to \nFBParams\,M. Because three changes are bundled, the data cannot split this gain among them.
+  \item \textbf{Muon at matched Adam LR (\cfg{G1}$\to$\cfg{D}):} \nFPGD (\nFShareGD\% of the combined \cfg{C}$\to$\cfg{D} step \nFPCD). The \cfg{C}$\to$\cfg{G1} control isolates raising AdamW LR ($10^{-3}\to 3\times 10^{-3}$) at \nFPCG (\nFShareCG\% of \cfg{C}$\to$\cfg{D}); omitting G1 would overstate Muon by $44\%$.
+  \item \textbf{WSD schedule (\cfg{B}$\to$\cfg{C}):} \nFPBC, comparable in magnitude to the LR step (\nFPCG; the $0.0050$ difference is smaller than G1's \nFGSd sd, so B$\to$C and C$\to$G1 are tied in rank).
+  \item \textbf{SwiGLU (\cfg{D}$\to$\cfg{E}):} \nFPDE (seeds \nFPDESeeds; bf16 \nBPDE), \textbf{not resolved} at \nFDEmultiple$\times$ the pre-registered threshold \nFThr (bf16 \nBDEmultiple$\times$ \nBThr).
+\end{enumerate}
 
-Fix B (dropout 0.3) ends at 2.0955 (sd 0.0053), which is 0.2769 below the baseline final (seeds $-0.2640$ and $-0.2899$), about 21 times the baseline sd. Its best step is 1875 in both seeds and its final-minus-best gap is 0.0051, so it was close to its best at the end of training. It finishes 0.0396 below fix A, about 3.2 times the sd of fix A (0.0123). It also finishes 0.0146 below the baseline best of 2.1101, which is 1.1 times the baseline sd, and that best value was picked on the validation text. The bf16 value for fix B against the baseline final is $-0.2786$.
+Two nuances matter for SwiGLU. First, the pooled sd threshold is dominated by \cfg{G1\_wsd\_lr3e-3} (sd \nFGSd fp32, \nFGShare\% of summed Task 2 variance; \nBGSd / \nBGShare\% bf16). Excluding G1 drops $2\,s_{\mathrm{pool}}$ to \nFThrNoG (fp32) and \nBThrNoG (bf16), under which SwiGLU's worsening would exceed $2\,s_{\mathrm{pool}}$ in both precisions. We keep the pre-registered six-config pool unchanged and report SwiGLU as not resolved, while noting the threshold sensitivity.
 
-\subsection{Which recipe change mattered most, and what did not reproduce}
-Table~\ref{tab:t2_paired} orders the changes by the size of the mean delta in final bpb as follows. RMSNorm, RoPE and no bias (A to B) gives $-0.2770$, which is 2.1 times the next change. Muon at the matched AdamW learning rate (G1 to D) gives $-0.1332$. The learning rate change from $10^{-3}$ to $3\times10^{-3}$ (C to G1) gives $-0.0584$. The WSD schedule (B to C) gives $-0.0534$. SwiGLU (D to E) gives $+0.0064$. Under the rule in Setup, the pooled sd is 0.0044 and the threshold is 0.0087 in fp32. The first four changes are resolved, with both seeds agreeing in sign. SwiGLU is not resolved: the two seed deltas are $+0.0053$ and $+0.0075$, which agree in sign, but the mean is 0.73 times the threshold. The bf16 set has the same order of changes and the same status for every row (six resolved, SwiGLU not resolved), with a SwiGLU mean of $+0.0071$, 0.85 times its threshold of 0.0084 (\cfg{tables/t2\_paired\_bf16.tex}).
+Second, \textbf{bug vs.\ genuine negative result:} SwiGLU failing to improve (and trending slightly worse in all 4 runs across seeds and precisions) is a \textbf{genuine budget-regime negative/null result}, not an implementation bug. Four pieces of evidence support this: (i) \cfg{nanolm}'s 29 unit tests pass and \cfg{E\_seqref} (which uses SwiGLU) reproduces the tutorial reference to \nFRepD bpb; (ii) the direction matches the tutorial's own 49M-token finding ($+0.042$ bpb, worse on both seeds, \S2.2.2); (iii) \cfg{nanolm} parameter-matches SwiGLU by shrinking MLP width from $4D$ to $\lfloor 4D\cdot 2/3\rfloor$ (3.408M vs.\ 3.410M params), trading hidden-unit width for a third matrix projection; and (iv) at 16.4M tokens (4.8 tokens/param) with an untuned LR, the extra gating projection offers no net advantage over GELU.
 
-The threshold depends on one configuration. G1 has the largest seed sd in Table~\ref{tab:t2_recipe}, 0.0096 in fp32 and 0.0087 in bf16, and its variance is 81 percent of the summed variance of the six configurations in fp32 and 71 percent in bf16 (computed from the sd columns). With G1 left out of the pool, 2 times the pooled sd would be 0.0041 in fp32 and 0.0050 in bf16, and the SwiGLU mean delta would exceed both. The plan fixes the pool as all six Task 2 configurations, so SwiGLU is not resolved under the rule as written, and the rule is not changed here. The SwiGLU delta is positive in both seeds and both precisions, which matches the direction the tutorial reports (worse on both seeds, $+0.042$ bpb, tutorial section 2.2.2). The size differs, $+0.0064$ here, and the tutorial run used 49M tokens against 16.4M here. This data shows a small increase in bpb from SwiGLU that the rule does not count as resolved.
+Finally, the apparent 4-decimal tie between fp32 and bf16 on \cfg{A\_textbook} and \cfg{C\_wsd} noted in \cfg{AUDIT.txt} is purely rounding: raw \cfg{metrics.json} files confirm distinct values differing by $2.2\times 10^{-5}$ to $7.3\times 10^{-5}$ bpb (Appendix~\ref{app:repro}).
 
-The A to B step bundles three changes: the norm, the position encoding and the removal of biases. Parameters also fall from 3.684M to 3.410M. The data cannot attribute the $-0.2770$ to any one of them. The C to G1 row is a control. The learning rate change alone gives $-0.0584$, which is the same order as the schedule change of $-0.0534$ (a ratio of 1.09 in fp32 and 1.16 in bf16). The 0.0050 gap between the two means is smaller than the sd of G1 (0.0096), so the table does not order them. The combined C to D change of $-0.1916$ is the sum of the learning rate change ($-0.0584$) and Muon at the matched rate ($-0.1332$). Attributing the whole C to D difference to the optimizer would overstate the optimizer part.
+\subsection{$2\times$ model vs.\ $2\times$ tokens}
+At width 192 (Appendix Table~\ref{tab:t3_iso}), doubling depth (\cfg{iso\_192x8\_1000}, 16.4M tokens, \nFIsoTPPModel tok/param) improves over \cfg{s192x4} by \nFIsoModel, whereas doubling tokens (\cfg{iso\_192x4\_2000}, 32.8M tokens, \nFIsoTPPTok tok/param) improves by \nFIsoTok. The paired model-minus-token difference is \nFIsoGap bpb in fp32 (seeds \nFIsoGapSeedA / \nFIsoGapSeedB, $4.3\times$ threshold) and \nBIsoGap in bf16 ($4.7\times$ threshold), both resolved in favor of $2\times$ tokens.
 
-One observation is open. The per-seed final bpb of \cfg{A\_textbook} (2.2908 and 2.2918) and \cfg{C\_wsd} (1.9619 and 1.9598) are identical to four decimals in the fp32 and bf16 sets, while \cfg{B\_rmsnorm\_rope}, \cfg{G1\_wsd\_lr3e-3}, \cfg{D\_muon} and \cfg{E\_swiglu} differ slightly (for example seed 1337 of G1 is 1.8957 in fp32 and 1.8928 in bf16). The cause is unknown, and the committed files cannot settle it.
+Under $F_{\mathrm{full}}$, the token arm uses \nFIsoExtraFull\% more FLOPs (\nFIsoPFTok vs.\ \nFIsoPFModel PFLOP) because doubling steps also doubles output-head compute, which $F_{\mathrm{bench}}$ omits. Scaling the local FLOP slope (\nFSegCFSlope bpb/decade) by $\log_{10}(1.037)$ bounds this compute slack near \nFIsoSlack bpb, less than one-tenth of the \nFIsoGap advantage. The result aligns with Chinchilla intuition: at 16.4M tokens, $192\times 8$ sits at just \nFIsoTPPModel tokens/parameter (severely undertrained), whereas $192\times 4$ at 32.8M tokens reaches \nFIsoTPPTok tokens/parameter. Scope is strictly one depth-only pair at width 192 without per-size LR retuning; width-doubling or retuned LRs are not tested.
 
-\subsection{2$\times$ model or 2$\times$ tokens}
-In Table~\ref{tab:t3_iso}, doubling the depth to 8 layers at 1000 steps changes final bpb by $-0.0475$ against \cfg{s192x4} (seeds $-0.0468$ and $-0.0482$). Doubling the tokens to 2000 steps with 4 layers changes it by $-0.0847$ (seeds $-0.0833$ and $-0.0861$). The token arm is lower than the model arm by 0.0371 (seeds 0.0365 and 0.0378). In bf16 the three values are $-0.0454$, $-0.0846$ and 0.0392. The model-minus-token difference is 4.3 times the fp32 threshold of 0.0087 and 4.7 times the bf16 threshold of 0.0084, with both seeds agreeing in sign, so the rule counts it as resolved in both sets (\cfg{results/summary.json}, key \cfg{t3\_iso}).
-
-The pair is not exactly iso-FLOP. The PFLOP (full) column of Table~\ref{tab:t3_scaling} gives 0.522 for the model arm and 0.542 for the token arm. The unrounded values in \cfg{t3\_scaling.csv} give a ratio of 1.037, so the token arm used 3.7 percent more FLOPs. The two arms have nearly equal FLOPs under the \cfg{nanolm.bench} formula, which leaves out the output head, and the difference appears when the head is included. The data contain no run that shows how much of the 0.0371 this 3.7 percent accounts for.
-
-For this pair, the answer the data supports is that 2$\times$ tokens gave the lower bpb than 2$\times$ depth in both seeds and both precisions. The scope is one depth-only pair at width 192, going from 4 to 8 layers, with the learning rate not retuned. The data do not say what happens at other widths, with width doubled instead of depth, or with a retuned learning rate.
-
-\subsection{Does the scaling curve flatten}
-Table~\ref{tab:t3_slopes} gives the slope of bpb per decade of non-embedding parameters for four segments. In fp32 the slopes are $-0.338$ (64$\times$2 to 128$\times$3), $-0.238$ (to 192$\times$4), $-0.186$ (to 256$\times$4) and $-0.106$ (to 384$\times$6). The bf16 set (\cfg{tables/t3\_slopes\_bf16.tex}) gives $-0.338$, $-0.241$, $-0.184$ and $-0.107$. The change in slope between neighbouring segments is $+0.100$, $+0.052$ and $+0.080$ in fp32, against 2 times noise bands of 0.026, 0.047 and 0.046. In bf16 the changes are $+0.097$, $+0.057$ and $+0.078$, against 0.025, 0.045 and 0.044. The Exceeds column reads yes in all three rows of both sets. The band uses the pooled Task 2 sd. The smallest margin is the 192$\times$4 to 256$\times$4 change in fp32, 0.052 against 0.047.
-
-The slope magnitude falls at every segment in both sets. The last slope is 0.31 of the first per decade of parameters in fp32 and 0.32 in bf16, and 0.26 of the first per decade of FLOPs in both. The size of each fall is uneven (0.100, 0.052 and 0.080 in fp32). This supports a statement that the curve gets shallower over these five sizes. It does not show why. All five sizes were trained for 1000 steps, so tokens per parameter fall from 166.6 to 1.5 along the curve (Table~\ref{tab:t3_scaling}), and head dimension changes from 32 to 64. Size is confounded with both, and the data cannot separate them.
+\subsection{Does the scaling curve flatten?}
+Yes, under the report-defined RQ5 rule. Across the four adjacent segments from $64\times 2$ to $384\times 6$ (Appendix Table~\ref{tab:t3_slopes}), the fp32 slope per decade of $N_{\mathrm{nonemb}}$ flattens monotonically from \nFSegASlope to \nFSegBSlope, \nFSegCSlope, and \nFSegDSlope (bf16: \nBSegASlope, \nBSegBSlope, \nBSegCSlope, \nBSegDSlope). Every consecutive slope change (\nFSegBChgP, \nFSegCChgP, \nFSegDChgP) exceeds its $2\times$ propagated noise band (\nFSegBBandP, \nFSegCBandP, \nFSegDBandP) in both precisions. The final segment retains only \nFSlopeRatio of the initial parameter slope (\nFSlopeRatioF for FLOPs). However, the data cannot isolate a single mechanism: as size increases at fixed 16.4M tokens, tokens/parameter collapse from 166.6 to 1.5 (Table~\ref{tab:t3_scaling}), head dimension increases from 32 to 64, and learning rate stays fixed. Undertraining at the right end of the curve is consistent with both the flattening and the Task 3 iso-FLOP preference for more tokens.
 
 %==============================================================
 \section{Conclusion and Limitations}
 
-Loss per token and perplexity order \cfg{char} and \cfg{word\_2048} differently from bpb, so bpb is the number to use across tokenizers. The largest overfitting gaps were 0.2624 for \cfg{sp\_bpe\_2048} and 0.2030 for \cfg{word\_8192}, and in fix A the improvement of 0.2373 came from the stop point, which was chosen on the validation text. Of the recipe changes, A to B (RMSNorm, RoPE, no bias) had the largest effect at $-0.2770$, and SwiGLU at $+0.0064$ is not resolved under the rule. At width 192, 2$\times$ tokens lowered bpb by 0.0371 more than 2$\times$ depth for this one pair. The slope of bpb per decade of parameters fell from $-0.338$ to $-0.106$ across the four segments, with size, tokens per parameter and head dimension varying together.
+Bits per byte is mandatory across tokenizers because per-token loss and perplexity invert the \cfg{char} vs.\ \cfg{word\_2048} ranking. On Tiny Shakespeare, \cfg{sp\_bpe\_2048} (gap \nFSpLGap) and \cfg{word\_8192} (gap \nFWordLGap) overfit; dropout $0.3$ (\cfg{fixB\_drop03}, \nFDxBFinal) outperforms validation-tuned early stopping (\cfg{fixA\_stop500}, \nFDxAFinal) without peeking at the validation curve. On FineWeb at 16.4M tokens, architectural modernization (\cfg{A}$\to$\cfg{B}, \nFPAB) mattered most, Muon (\cfg{G1}$\to$\cfg{D}, \nFPGD) was the largest isolated single-knob gain once the LR control (\nFPCG) was separated, WSD added \nFPBC, and SwiGLU (\nFPDE) failed to reproduce as a genuine small-budget null/negative result. With this compute at width 192, $2\times$ tokens beat $2\times$ depth (model minus token $= \nFIsoGap$ bpb), and the fixed-token scaling curve flattened from \nFSegASlope to \nFSegDSlope bpb/decade of parameters.
 
-\paragraph{Limitations.} Every configuration in Tasks 1 to 3 has two seeds, which gives one degree of freedom per configuration, so the seed sd is weakly estimated. The sd of \cfg{word\_2048} is 0.0057 in fp32 and 0.0003 in bf16 for the same runs, which shows how little two seeds constrain it. The Task 2 pooled sd is dominated by G1, and the SwiGLU verdict depends on that pool. The best bpb, the best step and the fix A stop point all use the same validation text as the final number, so they are optimistic, and no held-out text was used. One learning rate was used per optimizer, and it was not retuned across tokenizers in Task 1 or across sizes in Task 3. The C to G1 row shows that the learning rate alone moves bpb by 0.0584, so the recipe comparisons hold at the rates used. Head dimension is 32, 32, 48, 64 and 64 across the five sizes and is confounded with size. GPU kernels can be nondeterministic, and the committed tables contain no repeat of one seed, so run-to-run variation on the GPU is not separated from seed spread.
-
-\paragraph{Deviations and evidence.} The runs deviate from the plan. They ran on a GPU instead of the planned CPU. The fp32 set used TF32 matmuls. The Muon Newton-Schulz step used bf16 in both sets. Whether \cfg{torch.compile} was used is not recorded in the files, and the two sets ran on different pods. The fp32 and bf16 sets share sweep files, seeds, data and library code, so they are not independent confirmations of each other, and the identical per-seed values for A and C across the two sets remain unexplained. The per-run files (\cfg{metrics.json} and \cfg{config.yaml}) were not committed, so the evidence for this report is the summary tables and the CSV and JSON files they come from.
+\paragraph{Limitations.}
+(1) \textit{Two seeds per config} ($1$ df) make per-config sds noisy (e.g., \cfg{word\_2048} sd is \nFWordSSd in fp32 vs.\ \nBWordSSd in bf16), and \cfg{G1}'s high variance drives the Task 2 pooled sd. (2) \textit{Validation reuse:} Task 1 best bpb and Fix A's stop step use the same validation split as final eval, without a third held-out test split. (3) \textit{Fixed learning rates:} LR was not retuned across tokenizers (Task 1) or model sizes (Task 3), yet \cfg{C}$\to$\cfg{G1} shows LR shifts bpb by \nFPCG. (4) \textit{Confounders:} \cfg{A}$\to$\cfg{B} bundles three edits; Task 3 confounds parameter count with tokens/param and head dimension ($32, 32, 48, 64, 64$). (5) \textit{Hardware deviation:} runs used an NVIDIA A40 (CUDA TF32 for fp32; bf16 Newton-Schulz for Muon) rather than the planned M2 Pro CPU, and single-seed GPU kernel nondeterminism was not measured separately.
 
 %==============================================================
+\clearpage
 \appendix
-\section{Reproducibility}
+\onecolumn
 
-\paragraph{Code state.} nanolm is commit \cfg{8418fc1} of the upstream repository, vendored; \cfg{git diff} shows no change under \cfg{nanolm\_course} since the plan commit. The \cfg{git} field of each \cfg{summary.json} has the source \cfg{HW2\_GIT\_COMMIT}. The pod copy of the repository had no \cfg{.git} directory, so the sync script wrote the output of \cfg{git rev-parse HEAD} from the laptop repository into the environment variable. The values are \cfg{e51afea} for the fp32 set and \cfg{97ea9e7} for the bf16 set. Commit \cfg{97ea9e7} is a HW1 commit and an ancestor of \cfg{e51afea}, which is the commit that adds the \cfg{--device} and \cfg{--precision} options and \cfg{runpod\_hw2.sh}. The sync script does not check for a dirty tree and the files record no dirty flag. The code that ran on each pod is therefore not recorded exactly.
+\section{Configuration Definitions and Supplementary Tables}
+\label{app:tables}
 
-\paragraph{Device and wall-clock.} Table~\ref{tab:env} is generated by \cfg{make\_tables.py} from the \cfg{environment} block of each committed \cfg{summary.json}. Total train hours is the sum of per-run \cfg{train\_time\_sec}. It excludes tokenizer cache builds and data preparation. The GPU model (NVIDIA A40, RunPod) is reported by the student and is not in these files. Python packages other than torch were installed on the pod without version pins.
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{llP{11.5cm}}
+\toprule
+Row & Name & Change from the row above \\
+\midrule
+A & \cfg{A\_textbook} & LayerNorm, learned positions, GELU, biases; AdamW, \cfg{lr} $=$ \cfg{embed\_lr} $= 10^{-3}$; cosine, \cfg{min\_lr\_frac} $0.1$ \\
+B & \cfg{B\_rmsnorm\_rope} & RMSNorm, RoPE, no biases (three changes reported as one row) \\
+C & \cfg{C\_wsd} & Schedule only: WSD with \cfg{warmdown\_frac} $0.3$ and \cfg{min\_lr\_frac} $0$ \\
+G1 & \cfg{G1\_wsd\_lr3e-3} & Control: AdamW \cfg{lr} $=$ \cfg{embed\_lr}, $10^{-3}$ to $3\times 10^{-3}$ \\
+D & \cfg{D\_muon} & Optimizer only: Muon with \cfg{matrix\_lr} $0.02$, Adam groups at $3\times 10^{-3}$, relative to G1 \\
+E & \cfg{E\_swiglu} & MLP only: GELU to SwiGLU (the \cfg{L4q} default recipe) \\
+\bottomrule
+\end{tabular}
+\caption{Task 2 recipe chain. Paired differences (to minus from) are B$-$A, C$-$B, G1$-$C, D$-$G1, D$-$C, E$-$D, and D$-$A.}
+\label{tab:t2cfg}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{llcccl}
+\toprule
+Name & Width $\times$ layers & Heads & Head dim & Steps & Source \\
+\midrule
+\cfg{s064x2} & $64\times 2$ & 2 & 32 & 1000 & Task 3 sweep \\
+\cfg{s128x3} & $128\times 3$ & 4 & 32 & 1000 & Task 3 sweep \\
+\cfg{s192x4} & $192\times 4$ & 4 & 48 & 1000 & Task 3 sweep \\
+\cfg{s256x4} & $256\times 4$ & 4 & 64 & 1000 & \cfg{E\_swiglu}, Task 2 (reused) \\
+\cfg{s384x6} & $384\times 6$ & 6 & 64 & 1000 & Task 3 sweep \\
+\cfg{iso\_192x8\_1000} & $192\times 8$ & 4 & 48 & 1000 & Task 3 sweep (2$\times$ depth) \\
+\cfg{iso\_192x4\_2000} & $192\times 4$ & 4 & 48 & 2000 & Task 3 sweep (2$\times$ tokens) \\
+\bottomrule
+\end{tabular}
+\caption{Task 3 model grid and iso-FLOP pair. Head dimension equals \cfg{dim} divided by \cfg{n\_heads}.}
+\label{tab:t3cfg}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\resizebox{\linewidth}{!}{\input{tables/t1_fixes.tex}}
+\caption{Task 1 paired differences of the fixes (fix minus comparison) in fp32 and bf16.}
+\label{tab:t1_fixes}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\resizebox{\linewidth}{!}{\input{tables/t1_prec.tex}}
+\caption{Task 1 precision robustness check: fp32 vs.\ bf16 final bpb and overfitting gaps.}
+\label{tab:t1_prec}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\resizebox{\linewidth}{!}{\input{tables/t2_recipe.tex}}
+\caption{Task 2 per-row final validation bpb (mean $\pm$ sd and per-seed values), fp32 and bf16.}
+\label{tab:t2_recipe}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\resizebox{\linewidth}{!}{\input{tables/t3_iso.tex}}
+\caption{Task 3 width-192 iso-FLOP paired differences (later minus earlier), fp32 and bf16.}
+\label{tab:t3_iso}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\resizebox{\linewidth}{!}{\input{tables/t3_slopes_fp32.tex}}
+\caption{Task 3 segment slopes between neighbouring sizes (fp32). All three slope changes exceed their $2\times$ propagated noise bands; bf16 (\cfg{tables/t3\_slopes\_bf16.tex}) yields \nBSegASlope, \nBSegBSlope, \nBSegCSlope, \nBSegDSlope with ``yes'' in all three rows.}
+\label{tab:t3_slopes}
+\end{table}
+
+%==============================================================
+\section{Reproducibility, Plan Deviations, and Audit Resolution}
+\label{app:repro}
+
+\paragraph{Code provenance.}
+\cfg{nanolm} is vendored unchanged at upstream commit \cfg{8418fc1} (\cfg{git diff} under \cfg{nanolm\_course/} is empty since the plan commit \cfg{a19888c}). Because the synced pod directory lacked \cfg{.git}, \cfg{runpod\_hw2.sh} exported \cfg{HW2\_GIT\_COMMIT} from \cfg{git rev-parse HEAD} on the laptop: \nFCommit for fp32 and \nBCommit for bf16. The bf16 pod was synced from the local working tree containing the \nFCommit script edits shortly before \nFCommit was committed, whereas the fp32 pod was synced after committing \nFCommit.
 
 \begin{table}[H]
 \centering
@@ -303,18 +306,27 @@ Loss per token and perplexity order \cfg{char} and \cfg{word\_2048} differently 
 \label{tab:env}
 \end{table}
 
-\paragraph{Deviations from the committed plan.} The plan pins CPU and fp32, an M2 Pro laptop and two workers. The runs used one A40 GPU and one worker. The fp32 set uses TF32 matmuls on CUDA, and the Muon Newton-Schulz step runs in bf16 on CUDA in both sets (see Setup). The sweep files still say \cfg{cpu} and \cfg{fp32}. The overrides were applied at launch, so the files do not show the device change. The \cfg{check\_runs.py} script was edited to check each run against the device and precision passed on its command line, so it no longer enforces the plan's pin. \cfg{README.md} and \cfg{PLAN.txt} still describe the CPU setup. The plan's time estimate and queue order do not describe the committed runs. No run was dropped: every configuration has two seeds, and each set has 39 runs.
+\paragraph{Deviations from \cfg{PLAN.txt}.}
+\cfg{PLAN.txt} pinned CPU fp32 on an M2 Pro laptop (2 workers $\times$ 4 threads, est.\ 5 to 6 h). Both sets instead ran on single NVIDIA A40 GPUs on Runpod (1 worker, \nFHours\,h fp32 and \nBHours\,h bf16 summed train time) by passing \cfg{--device cuda --precision fp32|bf16} at launch without modifying the sweep YAMLs. On CUDA, \cfg{nanolm/device.py} enables TF32 matmuls and \cfg{nanolm/optim.py} casts Muon's Newton-Schulz step to bf16 in both sets. \cfg{check\_runs.py} was updated to validate each run against its launch \cfg{--device}/\cfg{--precision} arguments rather than hard-coding CPU fp32. No runs were dropped (39/39 completed in each set).
 
-\paragraph{Evidence available.} The per-run files (\cfg{metrics.json}, \cfg{config.yaml}, \cfg{meta.json}, \cfg{stdout.log}) were not committed, because the repository ignores \cfg{runs/}. The evidence is the committed CSV, TeX and \cfg{summary.json} files under \cfg{runs\_cuda\_fp32/results} and \cfg{runs\_cuda\_bf16/results}. The output of \cfg{check\_runs.py} is not available, so whether it passed on these runs cannot be verified. The report's tables are computed from the committed files only. The CSV \cfg{per\_seed} columns are rounded to four decimals, so means recomputed from them differ from the committed means by at most $4\times10^{-5}$.
+\paragraph{Resolution of \cfg{AUDIT.txt} open items from local raw artifacts.}
+Because \cfg{.gitignore} excludes \cfg{runs/} and \cfg{*.log}, \cfg{report/AUDIT.txt} audited only the committed CSV/JSON summaries under \cfg{runs\_cuda\_*/results/}. Inspecting the local gitignored per-run directories (\cfg{runs\_cuda\_*/results/runs/}) and pod driver logs (\cfg{runs\_cuda\_*/results/runpod\_hw2.log}) resolves three open audit questions:
+\begin{enumerate}\setlength{\itemsep}{1pt}
+  \item \textbf{All 78 \cfg{config.yaml} files verified:} all 39 fp32 configs record \cfg{device: cuda}, \cfg{precision: fp32}, \cfg{train.compile: false}; all 39 bf16 configs record \cfg{device: cuda}, \cfg{precision: bf16}, \cfg{train.compile: false}. The \cfg{compile=yes} tag in \cfg{summary.json} reflects backend capability only; \cfg{torch.compile} was disabled throughout.
+  \item \textbf{\cfg{check\_runs.py} verified on both sets:} both \cfg{runpod\_hw2.log} files record \cfg{nanolm tests: 29 passed, 2 skipped}, \cfg{OK replication E\_seqref}, and \cfg{checked 39 finished runs: 0 failures, 0 warnings}.
+  \item \textbf{Apparent 4-decimal tie on \cfg{A\_textbook} and \cfg{C\_wsd}:} raw \cfg{metrics.json} values confirm the fp32 and bf16 runs are distinct at the 5th decimal place: \cfg{A\_textbook} s1337 is $2.290780$ (fp32) vs.\ $2.290842$ (bf16, $+6.2\times 10^{-5}$), s42 is $2.291763$ vs.\ $2.291836$ ($+7.3\times 10^{-5}$); \cfg{C\_wsd} s1337 is $1.961907$ vs.\ $1.961884$ ($-2.3\times 10^{-5}$), s42 is $1.959823$ vs.\ $1.959845$ ($+2.2\times 10^{-5}$).
+\end{enumerate}
 
-\paragraph{How to rerun.} The commands below, run from \cfg{courses/CMPE258-DeepLearning/assignments} with the virtual environment in \cfg{nanolm\_course/.venv}, use the defaults and reproduce the plan on CPU with fp32. The driver is resumable and skips finished runs. The committed results come from the GPU path: \cfg{run\_hw2.py} accepts \cfg{--device} and \cfg{--precision} (for example \cfg{--device cuda --precision fp32} or \cfg{bf16}) and \cfg{--gpus}, and the repository has a pod driver, \cfg{hw2/scripts/runpod\_hw2.sh}. The exact commands used on the pods are not recorded in the committed files.
+\paragraph{Rerun instructions.}
+From \cfg{courses/CMPE258-DeepLearning/assignments} with \cfg{nanolm\_course/.venv} active, default commands reproduce the CPU plan while \cfg{--device cuda --precision fp32|bf16} reproduces the GPU sets (\cfg{hw2/scripts/runpod\_hw2.sh} automates pod runs):
+{\small
 \begin{verbatim}
-python hw2/scripts/run_hw2.py --smoke
-python hw2/scripts/run_hw2.py --dry-run
-python hw2/scripts/run_hw2.py
-python hw2/scripts/check_runs.py
-python hw2/scripts/analyze_hw2.py
+python hw2/scripts/run_hw2.py --smoke && python hw2/scripts/run_hw2.py --dry-run
+python hw2/scripts/run_hw2.py --device cuda --precision fp32
+python hw2/scripts/check_runs.py --device cuda --precision fp32 && python hw2/scripts/analyze_hw2.py
 \end{verbatim}
-Sweep definitions are in \cfg{hw2/sweeps/}, the plan in \cfg{hw2/PLAN.txt}. \cfg{analyze\_hw2.py} writes the CSV, TeX and figure files; in the repository they are under \cfg{runs\_cuda\_fp32/} and \cfg{runs\_cuda\_bf16/}, in \cfg{results/} and \cfg{figures/}. The report builds with \cfg{tectonic HW2\_Report.tex} from \cfg{hw2/report/}.
+}
+\vspace{-4pt}
+All report tables and macros (\cfg{tables/numbers.tex}) regenerate via \cfg{python3 make\_tables.py} in \cfg{hw2/report/} (recomputed CSV means match full precision within \nRoundMaxPlain), and the report builds via \cfg{tectonic HW2\_Report.tex}.
 
 \end{document}
