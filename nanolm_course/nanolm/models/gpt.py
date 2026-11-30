@@ -23,6 +23,7 @@ does and where it came from, so students can switch it on in a YAML file and mea
   recur_layers            depth recurrence: re-run a band of layers (weight reuse)  records 03-31+
   parallel_from           attention and MLP read the same input (GPT-J/PaLM style)  records 03-31+
   attn_gate               per-head sigmoid gate on attention output                 records 04-19+
+  share_mlp, share_rank   consecutive layers share one MLP; optional per-layer low-rank delta   HW 4
 """
 from __future__ import annotations
 
@@ -172,21 +173,41 @@ class Attention(nn.Module):
 
 # ======================================================================================= MLP
 class MLP(nn.Module):
-    def __init__(self, cfg):
+    def __init__(self, cfg, shared=None):
         super().__init__()
         D = cfg.dim
         self.kind = cfg.mlp
-        if self.kind == "swiglu":           # 2/3 factor keeps params equal to a 2-matrix MLP
-            hidden = int(cfg.mlp_mult * D * 2 / 3)
-            self.fc = Linear(D, 2 * hidden, bias=cfg.bias)
+        if shared is not None:
+            # share_mlp: reuse the fc and proj Linear modules of the first layer of the group (the same tensors)
+            self.fc, self.proj = shared.fc, shared.proj
         else:
-            hidden = int(cfg.mlp_mult * D)
-            self.fc = Linear(D, hidden, bias=cfg.bias)
-        self.proj = Linear(hidden, D, bias=cfg.bias)
-        self.proj._is_out_proj = True
+            if self.kind == "swiglu":           # 2/3 factor keeps params equal to a 2-matrix MLP
+                hidden = int(cfg.mlp_mult * D * 2 / 3)
+                self.fc = Linear(D, 2 * hidden, bias=cfg.bias)
+            else:
+                hidden = int(cfg.mlp_mult * D)
+                self.fc = Linear(D, hidden, bias=cfg.bias)
+            self.proj = Linear(hidden, D, bias=cfg.bias)
+            self.proj._is_out_proj = True
+        # share_rank: every layer of a sharing group adds its own low-rank delta, so layers can differ.
+        # fc: x -> x B^T A^T and proj: h -> h B^T A^T. A starts at zero, so the group starts as pure sharing.
+        # The delta is multiplied by 1/r (as in LoRA). Without it Muon, which normalises every update to a fixed size, moves the
+        # tall rank-r factor A about ten times more per element than a full weight, and after 250 steps ||AB|| was as large as the
+        # shared weight W it corrects (measured: ratio 1.15 to 1.33 in layer 1). With 1/r the delta stays a correction.
+        self.fc_a = self.fc_b = self.proj_a = self.proj_b = None
+        self.delta_scale = 1.0
+        if cfg.share_mlp > 1 and cfg.share_rank > 0:
+            r = cfg.share_rank
+            self.delta_scale = 1.0 / r
+            self.fc_a = nn.Parameter(torch.zeros(self.fc.out_features, r))
+            self.fc_b = nn.Parameter(torch.randn(r, self.fc.in_features) * cfg.init_std)
+            self.proj_a = nn.Parameter(torch.zeros(self.proj.out_features, r))
+            self.proj_b = nn.Parameter(torch.randn(r, self.proj.in_features) * cfg.init_std)
 
     def forward(self, x):
         h = self.fc(x)
+        if self.fc_a is not None:
+            h = h + self.delta_scale * F.linear(F.linear(x, self.fc_b.to(x.dtype)), self.fc_a.to(x.dtype))
         if self.kind == "gelu":
             h = F.gelu(h)
         elif self.kind == "relu2":            # modded-nanogpt / golf baseline
@@ -198,18 +219,21 @@ class MLP(nn.Module):
             h = F.silu(a) * b
         else:
             raise ValueError(f"unknown mlp {self.kind!r}")
-        return self.proj(h)
+        out = self.proj(h)
+        if self.proj_a is not None:
+            out = out + self.delta_scale * F.linear(F.linear(h, self.proj_b.to(h.dtype)), self.proj_a.to(h.dtype))
+        return out
 
 
 # ===================================================================================== block
 class Block(nn.Module):
-    def __init__(self, cfg, layer: int):
+    def __init__(self, cfg, layer: int, mlp_leader=None):
         super().__init__()
         D = cfg.dim
         self.attn_norm = make_norm(cfg.norm, D, cfg.bias)
         self.mlp_norm = make_norm(cfg.norm, D, cfg.bias)
         self.attn = Attention(cfg, layer)
-        self.mlp = MLP(cfg)
+        self.mlp = MLP(cfg, mlp_leader)
         self.drop = nn.Dropout(cfg.dropout)
         self.attn_scale = nn.Parameter(torch.ones(D)) if cfg.layer_scales else None
         self.mlp_scale = nn.Parameter(torch.ones(D)) if cfg.layer_scales else None
@@ -280,7 +304,12 @@ class GPT(nn.Module):
         self.bigram = BigramHash(cfg.bigram_buckets, cfg.bigram_dim, D) if cfg.bigram_buckets else None
         self.smear = SmearGate(D) if cfg.smear_gate else None
         self.drop = nn.Dropout(cfg.dropout)
-        self.blocks = nn.ModuleList([Block(cfg, i) for i in range(L)])
+        blocks = []
+        g = cfg.share_mlp
+        for i in range(L):
+            leader = blocks[(i // g) * g].mlp if g > 1 and i % g else None    # first layer of this layer's sharing group
+            blocks.append(Block(cfg, i, leader))
+        self.blocks = nn.ModuleList(blocks)
         self.final_norm = make_norm(cfg.norm, D, cfg.bias)
         self.lm_head = None if cfg.tie_embeddings else Linear(D, V, bias=False)
 

@@ -13,7 +13,7 @@ Plan and design decisions: `PLAN.txt`. Sweep definitions: `sweeps/`. Automation:
 | device | CPU, M2 Pro 16 GB | one NVIDIA A40 on Runpod, reported by the student, launched with `scripts/runpod_hw2.sh` |
 | precision | fp32 | two complete sets: `runs_cuda_fp32/` (primary, matches the plan's pin) and `runs_cuda_bf16/` (a precision robustness check) |
 | runs | 1 + 14 + 12 + 12 | the same 39 per set |
-| library code | unchanged | unchanged since the plan commit (`git diff a19888c HEAD -- ../nanolm_course` is empty) |
+| library code | unchanged | unchanged during the HW2 runs. It was edited afterwards for HW4 (two default-off model keys `share_mlp`, `share_rank`, and tests); with the keys off the HW2 models are identical, see `../hw4/scripts/verify_default_off.py`. `git diff a19888c 6c4899d -- ../nanolm_course` was empty |
 
 Facts about the GPU runs that the committed summary files alone do not record (see `report/AUDIT.txt` and Appendix B of `report/HW2_Report.tex`): the library enables TF32 matmuls on
 CUDA, so the "fp32" set uses TF32; Muon's Newton-Schulz step runs in bf16 on CUDA in both sets; the two sets ran on different pods; and the commit in each `summary.json` is the laptop commit at sync time (`97ea9e7` on bf16 before committing `e51afea`; `e51afea` on fp32). Inspection of the local gitignored per-run `config.yaml`, `metrics.json`, and `runpod_hw2.log` files confirms `train.compile: false` across all 78 runs, `check_runs.py` passing 39/39 runs with 0 failures and 0 warnings in both sets, and genuine 5th-decimal fp32-vs-bf16 differences (`2.2e-5` to `7.3e-5` bpb) behind the apparent 4-decimal tie on `A_textbook` and `C_wsd`. The two sets share the plan, seeds, data, and code, so they are not independent confirmations of each other.

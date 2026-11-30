@@ -1,0 +1,60 @@
+# HW4 experiment specification. Everything the driver runs comes from this file plus --device (recorded in env.json and
+# refused on mismatch). The only library edit is the default-off keys model.share_mlp and model.share_rank (see PLAN.txt).
+base: ../../nanolm_course/nanolm/configs/laptop/L5_golf_mini.yaml      # relative to this file
+decision_metric: sliding_bpb          # the stack is chosen on this; val_bpb (non-overlapping) is reported next to it
+other_metric: val_bpb
+budget: {steps: 2500, tokens_max: 41000000, artifact_mb: 6.5}
+phase1_seeds: [1337, 42, 7]
+phase2_seeds: [11, 23, 99]            # fresh seeds: the stack members were chosen on the phase 1 seeds
+baseline: baseline
+common:                               # pinned for every run, nothing is inherited silently
+  precision: fp32
+  data.sampler: sequential
+  train.max_steps: 2500
+  train.max_time_sec: 0
+  train.compile: false
+  train.save_checkpoint: false
+  train.seq_len: 512
+  train.batch_size: 16
+  train.grad_accum: 2
+  train.eval_every: 500
+  train.eval_tokens: 262144
+  train.log_every: 50
+  eval.final_eval_tokens: 2097152
+  eval.batch_size: 8
+  eval.sliding_stride: 128
+  eval.sample_tokens: 0
+  export.quant_bits: 6
+  export.compressor: lzma
+  export.budget_mb: 6.5
+arms:                                 # role: technique (can join the stack), control or exploratory (never a member)
+  baseline:  {role: baseline,    overrides: {}}
+  recur:     {role: technique, paired: true, overrides: {model.recur_layers: [2, 3], model.recur_start_frac: 0.35}}
+  leaky:     {role: technique, paired: true, overrides: {model.mlp: leaky_relu2}}
+  vres:      {role: technique, paired: true, overrides: {model.value_residual: true}}
+  xsa:       {role: technique, paired: true, overrides: {model.xsa_last_n: 3}}
+  mlp3x:     {role: technique, paired: false, overrides: {model.mlp_mult: 3}}
+  share2_r4: {role: technique, paired: false, overrides: {model.share_mlp: 2, model.share_rank: 4}}      # the new idea; rank 4 so Muon gets the delta tensors
+  share2:    {role: control, paired: false, overrides: {model.share_mlp: 2}}                           # sharing without the delta
+  mlp1x:     {role: control, paired: false, overrides: {model.mlp_mult: 1}}                              # parameter-matched control for share2: same parameter count, no sharing
+  share2_r4_mlp3x: {role: exploratory, paired: false, overrides: {model.share_mlp: 2, model.share_rank: 4, model.mlp_mult: 3}}
+compress: {bits: [8, 6, 5, 4], compressors: [zlib, lzma], strides: [0, 128], eval_tokens: 2097152}
+smoke:                                # merged over everything above by --smoke: a tiny model on the real shards, a few steps
+  budget: {steps: 6, tokens_max: 41000000, artifact_mb: 6.5}
+  common:
+    model.dim: 64
+    model.n_layers: 4
+    model.n_heads: 4
+    model.n_kv_heads: 2
+    train.max_steps: 6
+    train.batch_size: 4
+    train.grad_accum: 1
+    train.seq_len: 64
+    train.eval_every: 3
+    train.eval_tokens: 4096
+    train.log_every: 2
+    eval.final_eval_tokens: 8192
+    eval.batch_size: 4
+    eval.sliding_stride: 32
+  compress: {bits: [8, 6], compressors: [zlib, lzma], strides: [0, 32], eval_tokens: 8192}
+  smoke_stack: [leaky, vres, mlp3x]   # the selection rule would usually pick nothing from noise, so smoke forces a stack to exercise phase 2

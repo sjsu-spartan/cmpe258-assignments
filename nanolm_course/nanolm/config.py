@@ -91,6 +91,8 @@ class ModelConfig:
     bigram_dim: int = 128
     value_residual: bool = False         # mix layer-0 values into every later layer
     attn_gate: bool = False              # per-head sigmoid gate on the attention output
+    share_mlp: int = 0                   # >1: groups of this many consecutive layers share one MLP (the fc and proj tensors)
+    share_rank: int = 0                  # >0 with share_mlp: per-layer low-rank delta of this rank on the shared fc and proj
 
 
 # ---------------------------------------------------------------------------- train

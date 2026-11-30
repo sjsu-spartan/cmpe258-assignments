@@ -35,6 +35,9 @@ GOLF_FEATURES = {
     "recurrence": dict(recur_layers=[1, 2], recur_times=2),
     "learned_pos_layernorm": dict(pos="learned", norm="layernorm", mlp="gelu", bias=True),
     "swiglu": dict(mlp="swiglu"),
+    "share_mlp": dict(share_mlp=2),
+    "share_mlp_rank": dict(share_mlp=2, share_rank=4),
+    "share_mlp_all": dict(share_mlp=4, share_rank=2),
 }
 
 
@@ -232,3 +235,145 @@ def test_dpo_starts_at_zero_margin_with_lora():
     assert abs(margin.item()) < 1e-6              # LoRA B starts at 0: policy == reference
     assert abs(loss.item() - math.log(2)) < 1e-5  # -log sigmoid(0)
     assert acc.item() == 0.5                      # ties count as half
+
+
+# ------------------------------------------------------------------------------ HW 4: share_mlp / share_rank
+def _perturbed(**kw):
+    torch.manual_seed(0)
+    m = build_model(small_cfg(n_layers=4, **kw)).eval()
+    with torch.no_grad():
+        for p in m.parameters():
+            p.add_(0.05 * torch.randn_like(p))
+    return m
+
+
+def test_share_mlp_ties_tensors_and_saves_parameters():
+    base = build_model(small_cfg(n_layers=4))
+    shared = build_model(small_cfg(n_layers=4, share_mlp=2))
+    n = lambda m: sum(p.numel() for p in m.parameters())
+    assert shared.blocks[0].mlp.fc.weight is shared.blocks[1].mlp.fc.weight          # same tensor within a group
+    assert shared.blocks[2].mlp.fc.weight is shared.blocks[3].mlp.fc.weight
+    assert shared.blocks[0].mlp.fc.weight is not shared.blocks[2].mlp.fc.weight      # different groups differ
+    one_mlp = sum(p.numel() for p in base.blocks[0].mlp.parameters())
+    assert n(base) - n(shared) == 2 * one_mlp                                        # two MLPs removed from a 4-layer model
+    assert len({id(p) for p in shared.matrix_params()}) == len(shared.matrix_params())   # Muon never sees a tensor twice
+
+
+def test_share_mlp_rank_adds_layer_specific_parameters_that_start_as_pure_sharing():
+    torch.manual_seed(0)
+    plain = build_model(small_cfg(n_layers=4, share_mlp=2)).eval()
+    torch.manual_seed(0)
+    ranked = build_model(small_cfg(n_layers=4, share_mlp=2, share_rank=4)).eval()
+    assert ranked.blocks[0].mlp.fc_a is not ranked.blocks[1].mlp.fc_a                # deltas are per layer
+    assert float(ranked.blocks[1].mlp.fc_a.detach().abs().sum()) == 0.0                       # delta starts at zero
+    x = torch.randint(0, 97, (2, 16))
+    # zero delta: the output must not depend on the delta's B matrix, so zeroing B changes nothing
+    with torch.no_grad():
+        a = ranked(x)
+        for b in ranked.blocks:
+            b.mlp.fc_b.zero_(); b.mlp.proj_b.zero_()
+        assert torch.allclose(a, ranked(x), atol=1e-6)
+
+
+def test_share_mlp_gradients_accumulate_into_the_shared_tensor():
+    torch.manual_seed(0)
+    m = build_model(small_cfg(n_layers=4, share_mlp=2))
+    with torch.no_grad():
+        for p in m.parameters():
+            p.add_(0.05 * torch.randn_like(p))
+    x = torch.randint(0, 97, (2, 16))
+    torch.nn.functional.cross_entropy(m(x).view(-1, 97), x.view(-1)).backward()
+    assert m.blocks[0].mlp.fc.weight.grad is not None and float(m.blocks[0].mlp.fc.weight.grad.abs().sum()) > 0
+
+
+def test_share_mlp_off_by_default_and_group_larger_than_depth_is_one_shared_mlp():
+    cfg = small_cfg(n_layers=4)
+    assert cfg.share_mlp == 0 and cfg.share_rank == 0
+    m = build_model(small_cfg(n_layers=4, share_mlp=4))
+    assert len({id(b.mlp.fc.weight) for b in m.blocks}) == 1
+
+
+def test_share_mlp_uneven_groups():
+    m = build_model(small_cfg(n_layers=5, share_mlp=2))                               # groups: [0,1] [2,3] [4]
+    ids = [id(b.mlp.fc.weight) for b in m.blocks]
+    assert ids[0] == ids[1] and ids[2] == ids[3] and len({ids[0], ids[2], ids[4]}) == 3
+
+
+def test_share_mlp_logits_up_to_t_ignore_all_later_tokens():
+    # strongest causality statement for the new key: changing ANY token after position t never changes logits at or before t
+    m = _perturbed(share_mlp=2, share_rank=4)
+    x = torch.randint(0, 97, (3, 20))
+    for t in (0, 5, 12):
+        x2 = x.clone()
+        x2[:, t + 1:] = torch.randint(0, 97, (3, 20 - t - 1))
+        with torch.no_grad():
+            assert torch.allclose(m(x)[:, : t + 1], m(x2)[:, : t + 1], atol=1e-5), f"leak at t={t}"
+
+
+def test_share_rank_delta_gradients_at_step_zero():
+    # With A = 0 and B random: dL/dB = 0 exactly (the output does not depend on B yet) and dL/dA is not zero. Muon therefore
+    # starts moving A first. This pins down the intended behaviour of the zero-initialised delta.
+    torch.manual_seed(0)
+    m = build_model(small_cfg(n_layers=4, share_mlp=2, share_rank=4))
+    with torch.no_grad():
+        for n, p in m.named_parameters():
+            if not n.endswith(("fc_a", "proj_a", "fc_b", "proj_b")):
+                p.add_(0.05 * torch.randn_like(p))
+    x = torch.randint(0, 97, (2, 16))
+    torch.nn.functional.cross_entropy(m(x).view(-1, 97), x.view(-1)).backward()
+    mlp = m.blocks[1].mlp
+    assert float(mlp.fc_b.grad.abs().sum()) == 0.0 and float(mlp.proj_b.grad.abs().sum()) == 0.0
+    assert float(mlp.fc_a.grad.abs().sum()) > 0.0 and float(mlp.proj_a.grad.abs().sum()) > 0.0
+
+
+def test_share_mlp_exported_artifact_stores_a_shared_tensor_once():
+    from nanolm.quant import dequantize_state_dict, quantize_state_dict
+    torch.manual_seed(0)
+    # dim 192: the MLP matrices (192 x 768 = 147k) are above quantize's 65,536-element threshold, so they are really quantized
+    base = build_model(small_cfg(dim=192, n_layers=4, n_heads=4, max_seq_len=64))
+    shared = build_model(small_cfg(dim=192, n_layers=4, n_heads=4, max_seq_len=64, share_mlp=2))
+    qb = quantize_state_dict(dict(base.state_dict()), 8)
+    qs = quantize_state_dict(dict(shared.state_dict()), 8)
+    # fc and proj of layers 1 and 3 are aliases of layers 0 and 2: stored once, restored on load
+    assert len(qs["aliases"]) >= 4 and len(qs["q"]) < len(qb["q"])
+    deq = dequantize_state_dict(qs)
+    assert torch.equal(deq["blocks.1.mlp.fc.weight"], deq["blocks.0.mlp.fc.weight"])
+    assert torch.equal(deq["blocks.3.mlp.proj.weight"], deq["blocks.2.mlp.proj.weight"])
+
+
+def test_share_mlp_forward_equals_an_unshared_model_with_tiled_weights_and_gradients_add_up():
+    # The strong test: a shared model must compute exactly what an UNSHARED model computes when that model's layer-1 MLP is a copy of its layer-0 MLP
+    # (and layer 3 of layer 2), and the shared tensor's gradient must be the SUM of the two copies' gradients. It fails if layer 1 ignored the shared tensor.
+    torch.manual_seed(0)
+    shared = build_model(small_cfg(n_layers=4, share_mlp=2))
+    torch.manual_seed(0)
+    plain = build_model(small_cfg(n_layers=4))
+    with torch.no_grad():
+        for p in shared.parameters():
+            p.add_(0.05 * torch.randn_like(p))
+        sd = {k: v.clone() for k, v in shared.state_dict().items()}
+        for i in range(4):
+            lead = (i // 2) * 2
+            for k in ("fc.weight", "proj.weight"):
+                sd[f"blocks.{i}.mlp.{k}"] = sd[f"blocks.{lead}.mlp.{k}"].clone()
+        plain.load_state_dict(sd)
+    x = torch.randint(0, 97, (2, 16))
+    ys, yp = shared(x), plain(x)
+    assert torch.allclose(ys, yp, atol=1e-6)
+    torch.nn.functional.cross_entropy(ys.view(-1, 97), x.view(-1)).backward()
+    torch.nn.functional.cross_entropy(yp.view(-1, 97), x.view(-1)).backward()
+    for lead in (0, 2):
+        g = shared.blocks[lead].mlp.fc.weight.grad
+        assert torch.allclose(g, plain.blocks[lead].mlp.fc.weight.grad + plain.blocks[lead + 1].mlp.fc.weight.grad, atol=1e-5)
+
+
+def test_share_rank_delta_with_zero_init_projection_only_the_proj_delta_moves_first():
+    # With the golf baseline's zero_init_proj the proj weights start at zero, so the hidden activations feeding fc's delta get no gradient at step 0:
+    # fc_a.grad is exactly zero and only proj_a moves. Documented so nobody is surprised by a flat fc delta at the start of a run.
+    torch.manual_seed(0)
+    m = build_model(small_cfg(n_layers=4, share_mlp=2, share_rank=4, zero_init_proj=True))
+    x = torch.randint(0, 97, (2, 16))
+    torch.nn.functional.cross_entropy(m(x).view(-1, 97), x.view(-1)).backward()
+    mlp = m.blocks[1].mlp
+    assert float(mlp.fc_a.grad.abs().sum()) == 0.0
+    assert float(mlp.proj_a.grad.abs().sum()) > 0.0

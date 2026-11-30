@@ -1,0 +1,118 @@
+HW4 PLAN (final design after two review rounds; built and smoke-tested on CPU with a tiny model; NOTHING has run on a GPU).
+Parameter Golf at the L5 scale. [MEASURED] = measured in this workspace. [ESTIMATE] = not a measurement. [SIMULATION] = Monte Carlo, assumptions stated.
+
+ASSIGNMENT (HW 4 block of the tutorial)
+ Lowest validation bpb with a compressed artifact <= 6.5 MB, training budget no larger than laptop/L5_golf_mini.yaml (41M tokens), evaluation on the
+ first 2M validation tokens (sliding window allowed), no training on validation data. Required: baseline x 3 seeds; every technique alone vs the baseline
+ x 3 seeds including one idea not in the tutorial as a new config key in models/gpt.py with a causality test; a final stack with a leave-one-out ablation
+ and a statement on whether effects add up; the artifact size of the final model from python -m nanolm.compress as a bits x compressor table with the
+ quantization cost in bpb; a 6 to 8 page report with a paragraph "what we learned that we did not expect"; a leaderboard row. Rigor outweighs rank.
+
+ASSUMPTIONS I TOOK (the student did not answer the open questions; change any of these BEFORE the first run)
+ A1. New technique: MLP weight sharing between consecutive layers with a low-rank per-layer delta (keys share_mlp, share_rank).
+ A2. Techniques: recurrence, LeakyReLU^2, value residual, XSA, 3x MLP, and the sharing key = 6 candidates for the stack. Controls (never stack members):
+     share2 (sharing, no delta) and mlp1x (the parameter-matched control: mlp_mult 1 has exactly the parameter count of share_mlp=2, 4,832,292).
+     Exploratory (never a member): share2_r4 + mlp3x. Partial RoPE is left out: the tutorial measured it as harmful at both scales.
+ A3. fp32 weights, one GPU, one process at a time. CUDA still uses TF32 matmuls (nanolm/device.py) and Muon's Newton-Schulz step runs in bf16 on CUDA.
+     CUDA runs are not bit-reproducible (atomics in the embedding backward, TF32, SDPA kernels): a repeated seed will not give identical numbers.
+ A4. Selection metric: sliding-window bpb (stride 128) of the FLOAT weights on the first 2,097,152 validation tokens (L5's setting; the assignment says "2M").
+     Leaderboard metric: sliding bpb of the int6+lzma round trip (quant_val_bpb). These differ by the quantization cost (about 0.001 in the tutorial at int6).
+     The non-overlapping bpb is recorded in the same run and shown next to both. The bytes table reports the non-overlapping round-trip gap.
+ A5. Every run exports int6 + lzma. Artifact = compressed model + code_bytes (models/gpt.py and quant.py, 23,628 bytes now; the original size of gpt.py
+     was 17,315 bytes). The key adds bytes to every run, the baseline included.
+
+THE NEW IDEA (hypothesis fixed before any run)
+ Key: model.share_mlp = g (>1): each group of g consecutive layers uses ONE fc and ONE proj pair. model.share_rank = r (>0): every layer adds its own rank-r delta
+ (fc and proj), delta = (1/r) A B, A starts at zero so a group starts as pure sharing. r is pinned to 4: Muon only receives a tensor when min(shape) > 2 [MEASURED],
+ and a rank-2 delta would silently be trained by Adam. Arm share2_r4 is g = 2, r = 4.
+ Scale fix found BEFORE phase 1 by a probe at the real L5 size (250 steps, CPU, seed 1337, [MEASURED]; a 250-step probe does not bound the ratio at 2,500 steps, so the pod probe below runs the FULL length): without the 1/r factor Muon, which normalises every
+ update to a fixed size, moved the tall rank-4 factor about ten times more per element than a full weight, and ||AB|| / ||W|| reached 1.15 to 1.33 in layer 1,
+ i.e. the "correction" was as large as the shared weight. The 1/r factor was added after that probe. The fix was chosen from the weight norms alone, before the second probe ran. Both probes
+ are single-seed, 250-step runs scored on 65,536 validation tokens, and I did read their validation bpb afterwards (2.1402 without the factor, 2.1224 with it): a
+ one-seed difference of that size is within noise and is NOT a result for any arm. The second probe (with the factor) gave max ||delta||/||W|| = 0.27 [MEASURED]. On the pod, run hw4/scripts/probe_delta_scale.py on a 2,500-step share2_r4 run (about 10 min) BEFORE phase 1, and again on the phase 2 stack checkpoint if share2_r4 is a member: if
+ max ratio > 1.0 the contrast share2_r4 versus share2 measures the optimizer, so STOP and tell the student; do not tune the factor after seeing phase 1.
+ Parameters [MEASURED, build_model with vocab 1024]: baseline 6,601,764; share2 4,832,292 (-26.8%); share2_r4 4,887,588; mlp3x 8,371,236; mlp1x 4,832,292;
+ share2_r4_mlp3x 5,790,756. The artifact does not shrink by the same share as the parameters.
+ Expectation (a guess, not a measurement): sharing alone HURTS bpb. The expectation is stated in rule language: share2_r4's phase 1 verdict is "hurts".
+ It is NOT supported if the verdict is "not resolved" or "helps" (with the caveat that "not resolved" cannot tell no harm from a harm below about 0.004).
+ Controls separate the explanations: share2 versus share2_r4 isolates the delta; mlp1x versus share2 isolates "sharing" from "fewer parameters" (same count).
+ Exploratory share2_r4_mlp3x versus mlp3x and versus the baseline asks whether sharing lets a wider MLP win with fewer parameters than the baseline (5.79M < 6.60M).
+ A clean negative result is an acceptable outcome and is reported as measured.
+
+DESIGN
+ Phase 1 (seeds 1337, 42, 7): baseline x 3 and 9 arms alone x 3 = 30 runs (recur, leaky, vres, xsa, mlp3x, share2_r4, share2, mlp1x, share2_r4_mlp3x).
+ Selection (script, no judgement): hw4_stats.select_stack on phase 1 only. A student override is recorded as an override and only technique arms can be members.
+ Phase 2 (FRESH seeds 11, 23, 99): a fresh baseline x 3 ALWAYS; if the rule picks members, also the stack x 3 and, for 2 or more members, stack minus each member x 3.
+   Runs: 30 + 3 + (0 if no member else 3) + (3k if k >= 2) = 33 (k = 0), 36 (k = 1), 36 + 3k (k >= 2): 45 for k = 3, 54 for k = 6 (the maximum: 6 technique arms).
+   FALLBACK (decided now, not after the data): if the rule picks no technique, the final model is the baseline (a measured negative result) and the bytes table
+   and leaderboard row are built from the fresh baseline; if it picks one, there is a stack of one with no leave-one-out and no additivity statement. Either is
+   a plausible outcome (the PLAN itself says effects below about 0.004 cannot be resolved). The student may instead force a stack with --override-stack.
+ Seeds: L5 uses the sequential sampler, so the first batch is identical for every seed [MEASURED]. A seed changes the initialisation only. The validation text and the
+   data stream are shared by all runs, so the seed sd excludes data-order variance. 3 seeds give 2 degrees of freedom.
+ Pairing: recur, leaky, vres and xsa keep every shared tensor shape and value (vres adds 10 scalar parameters; every tensor of the baseline is initialised identically for the same seed [MEASURED]), so they are paired.
+   mlp3x, the sharing arms and mlp1x change the parameter set (different shapes or a shifted random stream) and are compared UNPAIRED. The pairing is decided by an
+   empirical initialisation check (hw4_common.paired_init), and check_runs.py compares it with the "paired" field of the spec.
+
+PRE-REGISTERED RULES
+ Pooled sd: root mean square of the within-arm sample sds (ddof 1) over the BASELINE AND THE TECHNIQUE ARMS of the phase (7 arms in phase 1). Controls and the
+   exploratory arm are NOT in the pool: they can never join the stack, and a simulation showed that one control with sd 0.01 (instead of 0.0018) raises the
+   all-arm pooled sd from 0.0018 to 0.0034 and cuts the power to flag a true -0.006 effect from about 93 to 44 percent [SIMULATION]. The all-arm pool and the
+   pool without the noisiest arm are printed as sensitivity numbers and are never used for a verdict. Phase 2 pools all its configurations (baseline, stack, leave-one-out).
+ Paired arm "helps": all 3 per-seed deltas negative and |mean delta| > 2 x pooled sd; "hurts": all positive and |mean delta| > 2 x pooled sd; else "not resolved".
+ Unpaired arm "helps": every treated run below every baseline run (complete separation) and |difference of means| > 2 x pooled sd; "hurts" symmetrically.
+ Controls and the exploratory arm are shown as "not tested (control)" or "not tested (exploratory)", never with a verdict word.
+ Stack membership: technique arms whose verdict on the SELECTION metric is "helps" and whose int6+lzma artifact fits 6.5 MB.
+ Leave-one-out for member m: loss = bpb(stack minus m) - bpb(stack); positive means m helps inside the stack. With 3 seeds only a loss of about 0.004 bpb or more is
+   readable (pool of k+2 configurations, about 22 percent relative error on the pooled sd [SIMULATION]).
+ Additivity: predicted gain = sum of the members' phase 1 deltas, measured gain = stack minus fresh baseline. "Consistent with additive" if |gap| < 2 x combined SE with
+   var = pooled1^2 (k + k^2) / n + pooled2^2 (2 / n): the k solo deltas share ONE baseline mean, so their errors are correlated. The check is weak at n = 3, and the solo
+   deltas were selected for being good, which biases the prediction toward a larger gain (winner's curse: about -0.0009 to -0.0014 per marginal member [SIMULATION]), so a
+   sub-additive result can be a selection artefact. The report says so.
+
+DETECTABILITY AND ERROR RATES [SIMULATION by the reviewer and checked against the coded rule: per-run sd 0.0018 (the tutorial's floor, measured on MPS fp32, NOT on the A40),
+ the rule now pools the baseline and the 6 technique arms; the numbers below were simulated for a 9 and a 10 arm pool and move only slightly. Recompute from the measured phase 1 pooled sd.]
+ Per arm, probability the rule says "helps" for a true effect of -0.002 / -0.004 / -0.006 / -0.008 / -0.01: paired about 16 / 59 / 93 / 99.6 / 100 percent; unpaired about
+ 14 / 56 / 91 / - / 100 percent. A null arm is selected about 1 percent of the time (about 2 percent two-sided). Across the 6 technique arms, if ALL were null, the chance
+ that at least one enters the stack is about 3 to 5 percent. The leave-one-out in phase 2 is the confirmation of each member.
+ So: effects of about 0.006 or more are reliably detected, 0.004 about 60 percent of the time, and effects of 0.002 or less cannot be confirmed or refuted.
+
+WHAT THE REPORT CAN AND CANNOT CLAIM
+ Can: effects of about 0.006 bpb or more on this model, on this data stream and validation text, at 41M tokens, with 3 initialisations; smaller effects only as "not resolved".
+ Fresh seeds remove the initialisation-selection bias of the stack only. Any interaction between an arm and the (shared) data stream or validation text that made it look good
+ in phase 1 persists into phase 2, so the stack-versus-baseline difference is unbiased for THIS stream and text, not for other data.
+ Cannot: generalisation to other data orders, sizes or budgets; "no effect" (only "not resolved"); anything beyond "measured" from the control and exploratory arms.
+
+BYTES [ESTIMATE]
+ Real trained sizes from the tutorial: L5 baseline 6.11 MB at int8; the 8.4M-parameter L6 stack 5.59 MB at int6 (0.665 bytes per parameter). Scaled to int6:
+ baseline, recur, leaky, vres, xsa (6.6M): about 4.4 MB; mlp3x and any stack containing it (8.37M): about 5.6 MB; share2, share2_r4, mlp1x (4.8M to 4.9M): about 3.2 MB;
+ share2_r4_mlp3x (5.8M): about 3.9 MB. So NO arm is likely to exceed 6.5 MB and the budget does not bind. (Random-initialisation exports in this workspace gave 2.7 MB for
+ the baseline: that UNDERSTATES trained sizes, because L5 zero-initialises its projection weights and those compress to almost nothing. Do not use them.)
+ Consequence: the claim "bytes saved by sharing can pay for width" can only be tested through mlp3x and the exploratory arm. If the student wants to USE the unspent budget
+ (a wider model would still fit: mlp 4x is about 10.1M parameters, about 6.8 MB at int6 by the same scaling, so it would need int5), that is a design change to decide before the run.
+ Every run exports int6 + lzma with its own round trip. The phase 2 baseline and stack keep their checkpoint (about 26 to 33 MB each, 6 files, about 180 MB) for
+ nanolm.compress: int8, 6, 5, 4 by zlib and lzma, and strides 0 and 128 on the same 2,097,152 tokens as the runs. The leaderboard row uses the final model's own int6 export.
+
+COMPUTE [ESTIMATE, not measured for L5 on the pod]
+ Training alone scaled from the HW2 A40 timings (6 N D): about 6.5 min per L5-like run and about 9.6 min per stack-like run (about 1.45x compute for 3x MLP and recurrence).
+ Each run also does a final evaluation, a sliding evaluation, an export and a quantised sliding evaluation: about 1.5 to 3 min on an A40. Roughly 8 to 9.5 min per L5-like run
+ and 11 to 12.5 min per stack-like run. Phase 1 (30 runs): about 4.5 h. Phase 2 with 3 members (15 runs plus compress): about 3.2 to 3.5 h. Total about 7.5 to 9 h; with no member
+ selected about 5 h. HW2's small-model timings may be launch-bound, so the true number could be higher or lower. MEASURE one run on the pod first (nanolm.bench and the first
+ phase 1 run). If over budget, cut in this order: share2_r4_mlp3x (3 runs), mlp1x (3 runs), share2 (3 runs). This sandbox's CPU needs about 64 min per L5 run [MEASURED].
+
+CONTROLS (enforced by check_runs.py; each failure is tested in the smoke run)
+ One device and GPU for the tree and the same torch version (env.json); the spec and the SHA-256 of nine library files fixed at the first run (a resume with a change is refused);
+ every config equals what the spec resolves to and an arm differs from the baseline only in its own keys; steps = 2500, no wall-clock cap, tokens <= 41M, fp32;
+ each run used the seed its name says and each phase exactly the spec's seeds; every run scored the spec's validation tokens; code_bytes identical in all runs; the validation
+ shard is not in the training pattern and the sampler is sequential; stack members are technique arms and the recorded stack is what the rule picks (or is flagged as an override,
+ and a resume with a different --override-stack is refused); phase 2 jobs depend on the stack, not on the select job's timestamp; compress jobs read the right checkpoint and
+ their stride-0 bpb equals the run's own (so they loaded the same weights); the preflight refuses to start if the unit tests, the default-off proof or the paired-init check fail.
+
+LIBRARY EDIT
+ config.py (two default-off keys), models/gpt.py (MLP, Block, GPT constructor), tests/test_nanolm.py (13 new tests, 44 pass). With the keys off, five configurations give identical parameter names, shapes and count and BIT-IDENTICAL logits to the unmodified library on the machine that made
+ the reference (hw4/reference/, reproduced by hw4/scripts/verify_default_off.py). On another platform, such as the Linux pod, only names, shapes, count and allclose(1e-5)
+ logits can be checked, and the script says so. The HW2 statement "nanolm unchanged since the
+ plan commit" stays true for the HW2 runs; the library changed afterwards for HW4.
+
+OPEN ITEMS FOR THE STUDENT
+ 1. Confirm or change A1 to A5. 2. Decide whether to spend the unspent artifact budget on a wider model. 3. Run the delta probe and measure one L5 run on the pod. 4. The
+ selection rule uses the sliding bpb of float weights; the leaderboard uses the int6 round trip.
