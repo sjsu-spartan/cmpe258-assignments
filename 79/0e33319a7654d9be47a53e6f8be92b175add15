@@ -1,0 +1,16 @@
+courses/CMPE249-Autonomous/project/CMPE249_Presentation_Talking_Points.md
+  h_566954f6ea4a9a 1-251
+courses/CMPE258-DeepLearning/project/CMPE258_Presentation_Talking_Points.md
+  h_566954f6ea4a9a 1-283
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "790e33319a7654d9be47a53e6f8be92b175add15",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
