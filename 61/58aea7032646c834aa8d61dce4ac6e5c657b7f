@@ -1,0 +1,14 @@
+courses/CMPE258-DeepLearning/project/CMPE258_Presentation_Talking_Points.md
+  h_566954f6ea4a9a 87-89,94-96,118,125,172-173,181-182,204,267-323,336-339
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "6158aea7032646c834aa8d61dce4ac6e5c657b7f",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
