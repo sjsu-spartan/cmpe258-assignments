@@ -38,7 +38,7 @@ the factor 0.27. The factor was added before any phase 1 run. The RUNBOOK repeat
 ## Run it
 
 ```bash
-cd courses/CMPE258-DeepLearning/assignments
+cd cmpe258-assignments
 python hw4/scripts/run_hw4.py --smoke                          # pipeline test with a tiny model (CPU, about 4 minutes)
 python hw4/scripts/run_hw4.py --device cuda --dry-run          # on the pod: preflight and the job list
 python hw4/scripts/run_hw4.py --device cuda --only p1 select   # phase 1 and the selection, then read selection.json

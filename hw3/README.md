@@ -65,7 +65,7 @@ task 5.
 ## Run only task 5
 
 ```bash
-cd courses/CMPE258-DeepLearning/assignments
+cd cmpe258-assignments
 source nanolm_course/.venv/bin/activate
 python hw3/scripts/arch_report.py --verify     # needs network for three small config.json files; no weights, no GPU
 ```

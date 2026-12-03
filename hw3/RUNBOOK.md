@@ -1,6 +1,6 @@
 # HW3 runbook: how to run it manually on the RunPod pod
 
-All commands run from `courses/CMPE258-DeepLearning/assignments`. Nothing here has run on a GPU yet. The code was tested
+All commands run from the repository root. Nothing here has run on a GPU yet. The code was tested
 only on CPU with tiny random models (`--smoke`).
 
 ## 1. One-time setup on the pod
@@ -10,7 +10,7 @@ pod's own environment. Do not paste it into a chat or commit it. The HW3 files (
 must be committed and pushed first; check with `git status` that nothing under `hw3/` is untracked.
 
 ```bash
-git clone <your private repo URL> && cd spartan-msai/courses/CMPE258-DeepLearning/assignments
+git clone <your private repo URL> && cd cmpe258-assignments
 python3.11 -m venv nanolm_course/.venv && source nanolm_course/.venv/bin/activate
 pip install torch==2.15.0 transformers==5.23.0 peft==0.22.0 lm-eval==0.4.13 datasets==5.2.0 accelerate==1.16.0 scipy==1.17.1 \
             numpy pyyaml sentencepiece tiktoken pandas matplotlib huggingface_hub pytest tabulate langdetect immutabledict

@@ -22,7 +22,7 @@ The committed evidence is the CSV, TeX, and `summary.json` files in `runs_cuda_*
 ## Run it (CPU path, as planned)
 
 ```bash
-cd courses/CMPE258-DeepLearning/assignments/nanolm_course
+cd nanolm_course
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install torch numpy pyyaml sentencepiece tiktoken pandas matplotlib scipy huggingface_hub datasets pytest tabulate
 cd ..

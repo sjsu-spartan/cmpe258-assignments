@@ -1,6 +1,6 @@
 # HW4 runbook: how to run it on the pod
 
-Run everything from `courses/CMPE258-DeepLearning/assignments`. **Nothing here has run on a GPU yet.** The code was tested only with a tiny
+Run everything from the repository root. **Nothing here has run on a GPU yet.** The code was tested only with a tiny
 model on CPU (`--smoke`). Read `PLAN.txt` first: it lists the assumptions (A1 to A5) that you can still change.
 
 ## 0. Decisions to make before the first run
@@ -19,7 +19,7 @@ The spec is hashed at the first run, and a later edit is refused. Decide these n
 Use `tmux`, so a dropped SSH session does not kill the driver.
 
 ```bash
-git clone <your private repo URL> && cd spartan-msai/courses/CMPE258-DeepLearning/assignments
+git clone <your private repo URL> && cd cmpe258-assignments
 python3.11 -m venv nanolm_course/.venv && source nanolm_course/.venv/bin/activate
 pip install torch numpy pyyaml sentencepiece tiktoken pandas matplotlib scipy huggingface_hub datasets pytest tabulate
 cd nanolm_course && python -m pytest nanolm/tests -q && python -m nanolm.prepare --golf-shards 1 --dest data/golf && cd ..
