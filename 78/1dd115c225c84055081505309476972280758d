@@ -1,0 +1,14 @@
+courses/CMPE253-ThreatIntel/project/slides/CMPE253_Presentation_Talking_Points.md
+  h_566954f6ea4a9a 3,29-44,108,112,116,120,125-137,141,145
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "781dd115c225c84055081505309476972280758d",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
