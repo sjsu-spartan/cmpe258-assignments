@@ -1,0 +1,14 @@
+courses/CMPE253-ThreatIntel/project/demo/demo_voiceover_script.md
+  h_566954f6ea4a9a 1,3-5,24-26,28,32,34-36,40,42-43,45-46,48-49,51-52,56,58-59,61-62,64-65,69,71-72,74-75,79-81,83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "04f1e81fcedb09efd6fc1e4714ad957fd71f1c88",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
