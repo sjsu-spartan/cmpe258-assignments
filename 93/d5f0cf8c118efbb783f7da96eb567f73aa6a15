@@ -1,0 +1,37 @@
+.gitignore
+  s_0c6008c10f5e01::t_97d43c29df38a4 1-8
+README.md
+  s_0c6008c10f5e01::t_786b0cea7d96d2 3-4,24,28
+hw1-nanolm/CMPE258_HW1_Assignment_Questions.tex
+  s_0c6008c10f5e01::t_81cedc687e3956 1-64
+hw2/CMPE258_HW2_Assignment_Questions.tex
+  s_0c6008c10f5e01::t_8672d46e66f945 1-60
+hw3/CMPE258_HW3_Assignment_Questions.tex
+  s_0c6008c10f5e01::t_e7b195d8998d99 12-13,21-22
+hw3/PLAN.txt
+  s_0c6008c10f5e01::t_6fffa6f913dd8d 2-4
+hw3/README.md
+  s_0c6008c10f5e01::t_c5d6dd3d43c1a2 3-6
+hw3/RUNBOOK.md
+  s_0c6008c10f5e01::t_74251928e95f5f 3-4
+hw4/CMPE258_HW4_Assignment_Questions.tex
+  s_0c6008c10f5e01::t_c7157887477b76 1-64
+requirements-tested.txt
+  s_0c6008c10f5e01::t_b7130950251369 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "93d5f0cf8c118efbb783f7da96eb567f73aa6a15",
+  "prompts": {},
+  "sessions": {
+    "s_0c6008c10f5e01": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bc80e7e4-3058-4d6d-9b44-f188d46ce4b5",
+        "model": "unknown"
+      },
+      "human_author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
