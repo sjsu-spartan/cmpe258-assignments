@@ -1,0 +1,29 @@
+README.md
+  s_0c6008c10f5e01::t_92f487cad67d70 1-49
+hw2/README.md
+  s_0c6008c10f5e01::t_151f3e9a6990b3 25
+hw3/README.md
+  s_0c6008c10f5e01::t_9b67585702621e 68
+hw3/RUNBOOK.md
+  s_0c6008c10f5e01::t_5538c5c9436ac3 3,13
+hw4/README.md
+  s_0c6008c10f5e01::t_43f22b1c266aa1 41
+hw4/RUNBOOK.md
+  s_0c6008c10f5e01::t_5edfe52c6f7361 3,22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "0bbbf3b9a58a80ac4ecf77884d2a188f03920f09",
+  "prompts": {},
+  "sessions": {
+    "s_0c6008c10f5e01": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bc80e7e4-3058-4d6d-9b44-f188d46ce4b5",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
