@@ -1,9 +1,9 @@
 # HW3: working with modern LLMs (CMPE 258)
 
-**Status.** All five tasks are implemented. Task 5 (architecture) has real outputs, checked against meta-device builds.
-Tasks 1 to 4 have been run only on CPU with tiny random models (`--smoke`, 61 jobs, 0 check failures), so the plumbing is
-tested and **no real result exists yet**. The real run is manual, on a GPU: see `RUNBOOK.md`. The design, decisions and
-the review history are in `PLAN.txt`.
+**Status.** All five tasks are implemented and have been run. The real run (77 jobs) finished on a single NVIDIA A40 on Runpod
+with `--device cuda --dtype fp32` (`results/hw3_summary.json`), and `check_runs.py` verified 77/77 finished jobs with 0 failures
+(`report/HW3_Report.tex`, Section on setup). Tables are in `results/` and the report is in `report/`. `RUNBOOK.md` describes the
+manual run. The design, decisions and the review history are in `PLAN.txt`.
 
 ## Layout
 

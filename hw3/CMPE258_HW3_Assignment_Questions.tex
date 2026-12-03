@@ -1,0 +1,68 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\emergencystretch=3em
+\setlist{itemsep=2pt, topsep=4pt}
+\newcommand{\cfg}[1]{\texttt{#1}}
+
+
+\title{CMPE 258 Sec 02 (Deep Learning, Fall 2026)\\Homework 3: Assignment Questions}
+\author{Source: course tutorial homework sections (nanolm framework)}
+\date{Transcribed November 20, 2026}
+
+\begin{document}
+\maketitle
+
+\noindent
+This file records the assignment text as given. Report deliverables are authored as \texttt{.tex}.
+Section references (for example \S2.2.2 and \S3.3) point to the tutorial.
+
+\section*{HW 3: Working with modern LLMs (Part 3)}
+
+\textbf{Goal:} evaluate, adapt and critically read results about pretrained models.
+\textbf{Budget:} about 4 to 6 hours of laptop compute (GPU recommended for SFT and DPO, but not
+required).
+
+\subsection*{Required}
+\begin{enumerate}
+\item \textbf{Evaluate small models.} Choose at least 3 pretrained models of $\le 0.8$B
+parameters. Measure their FineWeb bpb (\cfg{part2/P1\_eval\_bpb.yaml}) and run
+\cfg{part3/B2\_laptop.yaml}, adding your models. Make one table and one figure, with chance levels
+and standard errors,
+\[
+\mathrm{SE} = \sqrt{p(1-p)/n},
+\]
+where $p$ is the accuracy and $n$ the number of items. Where the model card publishes numbers for
+the same benchmark, compare them with yours and explain the differences: few-shot setting,
+generated vs.\ log-likelihood scoring, chat template, thinking mode.
+\item \textbf{Check the scoring rule.} Run
+\cfg{python -m nanolm.benchmarks crosscheck <model> --limit 300} and the matching \cfg{lm\_eval}
+command. Show that the two agree. Then change the normalization in \cfg{mc\_accuracy} from
+characters to tokens: how many answers flip, and why?
+\item \textbf{Instruction tuning.} Run one SFT study, 2 seeds per setting. Either:
+\begin{itemize}
+\item LoRA rank $r \in \{4, 16, 64\}$, or
+\item training-set size $\in \{500, 2000, 8000\}$.
+\end{itemize}
+Report the held-out answer loss, show before/after samples for the same prompts, and measure
+whether SFT changed the scores of task 1 (the ``alignment tax'').
+\item \textbf{Preference tuning.} Sweep the DPO $\beta \in \{0.05, 0.1, 0.5\}$. Plot the held-out
+reward accuracy and margin, and judge the qualitative changes in the samples.
+\item \textbf{Read an architecture.} For one modern model (for example Qwen3.5-2B or a model of
+your choice), compute from its \cfg{config.json} the parameters per component and the KV-cache
+size at 32k and 262k context. Compare with a model of similar size that uses only full attention.
+\end{enumerate}
+
+\subsection*{Questions to answer in the report}
+\begin{itemize}
+\item Which benchmarks are below or near chance for small models, and what does that imply about
+using them to compare small models?
+\item What did SFT and DPO change, and what didn't they change? Give evidence, not impressions.
+\item Why do hybrid-attention models (\S3.3) exist? Answer quantitatively.
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,60 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\emergencystretch=3em
+\setlist{itemsep=2pt, topsep=4pt}
+\newcommand{\cfg}[1]{\texttt{#1}}
+
+
+\title{CMPE 258 Sec 02 (Deep Learning, Fall 2026)\\Homework 2: Assignment Questions}
+\author{Source: course tutorial homework sections (nanolm framework)}
+\date{Transcribed November 20, 2026}
+
+\begin{document}
+\maketitle
+
+\noindent
+This file records the assignment text as given. Report deliverables are authored as \texttt{.tex}.
+Section references (for example \S2.2.2 and \S3.3) point to the tutorial.
+
+\section*{HW 2: Tokenizers and pre-training on web text (Parts 1 and 2)}
+
+Follow the same requirements as HW1 and the same tutorial. \textbf{Goal:} design controlled
+comparisons, and learn to separate the effect of an idea from the effect of its budget.
+\textbf{Budget:} about 4 to 6 hours of laptop compute.
+
+\subsection*{Required}
+\begin{enumerate}
+\item \textbf{Tokenizer study.} Run \cfg{sweeps/laptop\_tokenizers.yaml} (or a subset of at least
+5 tokenizers). Report the final and best validation bpb, and the number of passes over the data
+for each. Pick one large-vocabulary tokenizer that overfits, propose a fix (early stopping, more
+data, a smaller embedding, and so on), and test it.
+\item \textbf{The training recipe.} On FineWeb at \cfg{laptop/L4q\_gpt\_fineweb\_quick} size,
+compare four configurations, 2 seeds each:
+\begin{itemize}
+\item the textbook GPT;
+\item RMSNorm/RoPE;
+\item WSD;
+\item Muon.
+\end{itemize}
+Include the control that separates the schedule from the optimizer (\S2.2.2). Plot the curves;
+give the paired differences.
+\item \textbf{A scaling plot.} At a fixed token budget, sweep at least 4 model sizes
+(\cfg{model.dim} $\times$ \cfg{model.n\_layers}). Plot bpb against non-embedding parameters and
+against training FLOPs. Describe the trend you see. Does it flatten?
+\end{enumerate}
+
+\subsection*{Questions to answer in the report}
+\begin{itemize}
+\item Why can't per-token loss be used to compare tokenizers?
+\item Which recipe change mattered most at your budget? Did any published improvement not
+reproduce? Why might that be?
+\item With your compute, would you rather have a 2$\times$ larger model or 2$\times$ more tokens?
+Use your scaling plot.
+\end{itemize}
+
+\end{document}

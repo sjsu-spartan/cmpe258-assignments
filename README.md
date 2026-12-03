@@ -1,7 +1,7 @@
 # CMPE 258 Deep Learning: homework 1 to 4
 
-Code, results, and reports for the four homework assignments of CMPE 258 (Deep Learning). The questions are in
-`CMPE258_HW1-4_Assignment_Questions.pdf` (LaTeX source: `.tex`).
+Code, results, and reports for the four homework assignments of CMPE 258 (Deep Learning). The assignment questions for each homework are in
+`hwN/CMPE258_HWN_Assignment_Questions.tex` (and `.pdf`).
 
 ## Layout
 
@@ -12,7 +12,6 @@ Code, results, and reports for the four homework assignments of CMPE 258 (Deep L
 | `hw3/` | HW3: working with modern LLMs. Specs, driver scripts, results, report |
 | `hw4/` | HW4: Parameter Golf at the L5 scale. Specs, driver scripts, tests, plan |
 | `nanolm_course/` | The course `nanolm` package (upstream `lkk688/DeepDataMiningLearning`, directory `llm/`). HW2 to HW4 load their base configs from here |
-| `LLM-Homework1_Hw1_Report.pdf` | HW1 report PDF |
 
 Each `hwN/` folder has its own `README.md`, and `hw2/` to `hw4/` also have a `PLAN.txt`. `hw3/` and `hw4/` have a `RUNBOOK.md`.
 
@@ -22,11 +21,11 @@ Run all commands from the repository root. Python 3.11 or newer.
 
 ```bash
 uv venv .venv
-uv pip install torch numpy pyyaml sentencepiece tiktoken pandas matplotlib scipy pytest tabulate
+uv pip install -r requirements-tested.txt
 ```
 
 The `hw2/` to `hw4/` READMEs list further packages for the real runs (`datasets`, `transformers`, `peft`, `lm-eval`).
-The repository has no lockfile.
+`requirements-tested.txt` pins the versions the checks below were run with. The extra packages for the real runs are not pinned there.
 
 ## Checks that run on a laptop
 

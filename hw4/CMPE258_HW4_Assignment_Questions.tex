@@ -1,0 +1,64 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\emergencystretch=3em
+\setlist{itemsep=2pt, topsep=4pt}
+\newcommand{\cfg}[1]{\texttt{#1}}
+
+
+\title{CMPE 258 Sec 02 (Deep Learning, Fall 2026)\\Homework 4: Assignment Questions}
+\author{Source: course tutorial homework sections (nanolm framework)}
+\date{Transcribed November 20, 2026}
+
+\begin{document}
+\maketitle
+
+\noindent
+This file records the assignment text as given. Report deliverables are authored as \texttt{.tex}.
+Section references (for example \S2.2.2 and \S3.3) point to the tutorial.
+
+\section*{HW 4 / Final project: Parameter Golf on a laptop (Parts 4 and 5)}
+
+\textbf{Goal:} run a real architecture-research loop under a fixed budget.
+
+\subsection*{The challenge}
+Get the lowest validation bpb with a model whose compressed artifact is at most 6.5 MB.
+\begin{itemize}
+\item Training budget: no more than \cfg{laptop/L5\_golf\_mini.yaml} (41M tokens, or its
+wall-clock cap).
+\item Evaluation: the first 2M validation tokens; sliding-window evaluation is allowed.
+\item Hard rule: no training on validation data.
+\end{itemize}
+
+\subsection*{Required}
+\begin{enumerate}
+\item \textbf{Baseline.} Reproduce \cfg{L5\_golf\_mini} with 3 seeds.
+\item \textbf{Ablation.} Test every technique you use one at a time against the baseline, 3
+seeds each. Include at least one idea that is not in this tutorial, implemented as a new config
+key in \cfg{models/gpt.py}, with a causality test added to \cfg{tests/test\_nanolm.py}.
+Candidates:
+\begin{itemize}
+\item a Part 3 component (sliding-window layers, a small MoE, MTP, and so on);
+\item something of your own.
+\end{itemize}
+\item \textbf{Final stack.} Combine your best techniques. Run a leave-one-out ablation of the
+stack: the stack minus one technique, for each technique. Report whether the effects add up.
+\item \textbf{Bytes.} Report the artifact size of the final model with
+\cfg{python -m nanolm.compress}, as a quantization-bits $\times$ compressor table, and the cost of
+the quantization in bpb.
+\end{enumerate}
+
+\subsection*{Deliverables}
+\begin{itemize}
+\item A 6 to 8 page report in the format above, including a one-paragraph ``what we learned that
+we did not expect''.
+\item A leaderboard row: final bpb (mean $\pm$ std over 3 seeds), artifact size, and config file.
+\end{itemize}
+Grading follows the standard rubric. Rigor is weighted above rank: a carefully measured negative
+result beats an unexplained high score.
+
+\end{document}

@@ -1,7 +1,7 @@
 # HW3 runbook: how to run it manually on the RunPod pod
 
-All commands run from the repository root. Nothing here has run on a GPU yet. The code was tested
-only on CPU with tiny random models (`--smoke`).
+All commands run from the repository root. The full run (77 jobs) was completed on an A40 on Runpod (see `README.md`). These steps are the ones to repeat it.
+The code can be tested on CPU with tiny random models (`--smoke`).
 
 ## 1. One-time setup on the pod
 
