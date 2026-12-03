@@ -1,0 +1,18 @@
+courses/CMPE253-ThreatIntel/project/README.md
+  h_566954f6ea4a9a 72,75-80,82,84,93,112-114,122
+courses/CMPE253-ThreatIntel/project/demo/run_waf_audit.sh
+  h_566954f6ea4a9a 11-13,16-26
+courses/CMPE253-ThreatIntel/project/src/probe1_evasion.py
+  h_566954f6ea4a9a 71,946
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "8fa7283cc2c8f3628734a1f17828eae96ad280b2",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
