@@ -1,0 +1,972 @@
+courses/CMPE249-Autonomous/study-guide/FINAL_EXAM_MODULES.md
+  h_566954f6ea4a9a 5,18-20,24-25,66-67,93-94,118-119,142-143,182-183
+courses/CMPE249-Autonomous/study-guide/README.md
+  h_566954f6ea4a9a 5-20
+courses/CMPE249-Autonomous/study-guide/practice-questions-by-module/module-1-modern-2d-object-detection-and-transformer-detectors.md
+  h_566954f6ea4a9a 5,13-16,244-247,423-426,602-605,777-780,1009-1012,1228-1231,1425-1428,1613-1616,1819-1822,1962-1965,2177-2180,2405-2408,2620-2623,2852-2855,3075-3078,3302-3305,3485-3488,3713-3716,3910-3913,4080-4083
+courses/CMPE249-Autonomous/study-guide/practice-questions-by-module/module-2-lidar-sensing-physics-3d-segmentation-and-panoptic-perceptio.md
+  h_566954f6ea4a9a 5,13-16,205-208,396-399
+courses/CMPE249-Autonomous/study-guide/practice-questions-by-module/module-3-3d-lidar-object-detection-and-multi-benchmark-evaluation.md
+  h_566954f6ea4a9a 5,13-16,209-212,400-403,561-564,718-721,905-908
+courses/CMPE249-Autonomous/study-guide/practice-questions-by-module/module-4-monocular-self-supervised-and-foundation-depth-estimation.md
+  h_566954f6ea4a9a 5,13-16,192-195,353-356
+courses/CMPE249-Autonomous/study-guide/practice-questions-by-module/module-5-multi-camera-3d-perception-and-3d-occupancy-networks.md
+  h_566954f6ea4a9a 5,13-16,192-195,353-356,559-562,756-759,926-929,1096-1099,1257-1260,1435-1438,1596-1599,1779-1782,1945-1948,2101-2104,2280-2283,2467-2470,2654-2657,2842-2845,3003-3006,3173-3176,3334-3337
+courses/CMPE249-Autonomous/study-guide/practice-questions-by-module/module-6-end-to-end-autonomous-driving-and-vla-models.md
+  h_566954f6ea4a9a 5,13-16,147-150,276-279,423-426,593-596,745-748,884-887,1036-1039,1197-1200
+courses/CMPE249-Autonomous/study-guide/practice-questions/01-physical-ai-perceive-predict-plan-act-learn-loop.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/02-the-bottleneck-timeline-2015-2026.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/03-embodied-ai-beyond-cars.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/04-vision-language-action-vla-intro.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/05-sae-automation-levels-l0-l5.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/06-classical-modular-av-stack.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/07-tesla-hydranet.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/08-tesla-occupancy-network.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/09-bev-design-space.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/10-why-everyone-moved-to-bev.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/11-bev-as-representation-layer.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/12-why-end-to-end-driving-came-back.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/13-end-to-end-spectrum-levels-a-e.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/14-llm-style-architectures-emma-mindvla.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/15-why-llm-maturity-changed-av.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/16-driving-as-vla-and-vla-robotics.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/17-physical-ai-digital-twin-framework.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/18-reality-check-safety-verification-evaluation.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/19-long-tail-learning-data-engine.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/20-agentic-ai-autonomy-engineering-workflow.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/21-av-industry-platform-history.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/22-dominant-2016-2020-modular-l4-stack.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/23-camera-perception-cnn-detector-era.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/24-camera-hardware-pipeline.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/25-cnn-backbones-resnet.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/26-cnn-backbones-regnet-se.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/27-cnn-backbones-feature-pyramids.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/28-classification-vs-detection.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/29-sliding-windows-region-proposals.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/30-rcnn-pipeline.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/31-fast-rcnn.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/32-faster-rcnn-rpn.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/33-two-stage-vs-one-stage-detectors.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/34-yolov3-architecture.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/35-yolov4-systems-recipe.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/36-anatomy-of-modern-detector.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/37-yolov5-building-blocks.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/38-scaled-yolov4.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/39-detection-evaluation-iou-matching.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/40-precision-recall-ap-map-ar.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/41-annotation-formats.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/42-kitti-coordinate-frames-calibration.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/43-yolo-family-timeline.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/44-degradation-problem-elan-cspnet.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/45-yolov7-architecture.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/46-yolov8-architecture.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/47-anchor-free-detection.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/48-decoupled-head.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/49-label-assignment-tal.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/50-distribution-focal-loss.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/51-yolo11-c3k2-c2psa-attention.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/52-vision-transformer-vit.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/53-detr-set-prediction.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/54-detr-limitations.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/55-deformable-detr.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/56-dino-detr-improvement-lineage.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/57-pointpillars-pillarization-and-pfn.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/58-pointpillars-bev-backbone-and-anchor-head.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/59-anchor-target-assignment-and-residual-box-coding.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/60-pointpillars-loss-training-and-nms-inference.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/61-centerpoint-heatmap-and-box-regression.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/62-lidar-3d-representations-and-detector-families.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/63-detection-metrics-kitti-nuscenes-waymo.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/64-camera-depth-bins-and-lift-to-bev.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/65-dpt-vision-transformer-for-dense-prediction.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/66-depth-foundation-models-losses-data-and-metric-depth.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/67-driving-stack-tesla-public-stack-and-research-strategy.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/68-camera-3d-detection-timeline-fcos3d-and-pgd.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/69-lss-bevdet-and-bevdepth-explicit-depth-lifting.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/71-bev-transformer-encoder-decoder-and-cross-attention.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/72-detr3d-sparse-3d-object-queries.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/73-hungarian-matching-training-without-nms.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/74-petr-and-streampetr-position-embedding-and-temporal-memory.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/75-bev-representation-explicit-lifting-vs-query-sampling.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/76-tesla-occupancy-volume-queryable-outputs-and-surface.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/77-bev-error-sources-depth-supervision-and-camera-lidar-fusion.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/78-semantic-occupancy-definition-and-label-generation.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/79-monoscene-flosp-and-tpvformer-tri-perspective-memory.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/80-surroundocc-3d-attention-and-occnet-two-stage-planning.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/81-occupancy-metrics-voxel-miou-geo-iou-rayiou-tail-iou.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/82-occupancy-loss-weighting-factorization-lovasz-and-visibility.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/83-efficient-occupancy-lift-splat-bevdet-occ-flashocc-and-panoocc.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/84-choosing-perception-outputs-and-method-maturity.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/85-tesla-lanes-network-language-of-lanes-and-auto-labeling.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/86-industry-shift-to-end-to-end-and-vla-stacks.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/87-four-driving-stack-paradigms-and-e2e-tradeoffs.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/88-early-end-to-end-driving-2018-to-2022.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/practice-questions/89-uniad-planning-oriented-differentiable-stack.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/01-physical-ai-perceive-predict-plan-act-learn-loop.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/02-the-bottleneck-timeline-2015-2026.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/03-embodied-ai-beyond-cars.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/04-vision-language-action-vla-intro.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/05-sae-automation-levels-l0-l5.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/06-classical-modular-av-stack.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/07-tesla-hydranet.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/08-tesla-occupancy-network.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/09-bev-design-space.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/10-why-everyone-moved-to-bev.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/11-bev-as-representation-layer.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/12-why-end-to-end-driving-came-back.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/13-end-to-end-spectrum-levels-a-e.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/14-llm-style-architectures-emma-mindvla.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/15-why-llm-maturity-changed-av.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/16-driving-as-vla-and-vla-robotics.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/17-physical-ai-digital-twin-framework.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/18-reality-check-safety-verification-evaluation.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/19-long-tail-learning-data-engine.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/20-agentic-ai-autonomy-engineering-workflow.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/21-av-industry-platform-history.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/22-dominant-2016-2020-modular-l4-stack.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/23-camera-perception-cnn-detector-era.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/24-camera-hardware-pipeline.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/25-cnn-backbones-resnet.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/26-cnn-backbones-regnet-se.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/27-cnn-backbones-feature-pyramids.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/28-classification-vs-detection.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/29-sliding-windows-region-proposals.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/30-rcnn-pipeline.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/31-fast-rcnn.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/32-faster-rcnn-rpn.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/33-two-stage-vs-one-stage-detectors.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/34-yolov3-architecture.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/35-yolov4-systems-recipe.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/37-yolov5-building-blocks.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/39-detection-evaluation-iou-matching.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/40-precision-recall-ap-map-ar.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/41-annotation-formats.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/42-kitti-coordinate-frames-calibration.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/46-yolov8-architecture.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/52-vision-transformer-vit.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/53-detr-set-prediction.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/54-detr-limitations.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/55-deformable-detr.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/56-dino-detr-improvement-lineage.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/57-pointpillars-pillarization-and-pfn.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/58-pointpillars-bev-backbone-and-anchor-head.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/59-anchor-target-assignment-and-residual-box-coding.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/60-pointpillars-loss-training-and-nms-inference.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/61-centerpoint-heatmap-and-box-regression.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/62-lidar-3d-representations-and-detector-families.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/63-detection-metrics-kitti-nuscenes-waymo.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/64-camera-depth-bins-and-lift-to-bev.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/65-dpt-vision-transformer-for-dense-prediction.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/66-depth-foundation-models-losses-data-and-metric-depth.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/67-driving-stack-tesla-public-stack-and-research-strategy.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/68-camera-3d-detection-timeline-fcos3d-and-pgd.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/69-lss-bevdet-and-bevdepth-explicit-depth-lifting.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/71-bev-transformer-encoder-decoder-and-cross-attention.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/72-detr3d-sparse-3d-object-queries.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/73-hungarian-matching-training-without-nms.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/74-petr-and-streampetr-position-embedding-and-temporal-memory.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/75-bev-representation-explicit-lifting-vs-query-sampling.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/76-tesla-occupancy-volume-queryable-outputs-and-surface.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/77-bev-error-sources-depth-supervision-and-camera-lidar-fusion.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/78-semantic-occupancy-definition-and-label-generation.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/79-monoscene-flosp-and-tpvformer-tri-perspective-memory.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/80-surroundocc-3d-attention-and-occnet-two-stage-planning.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/81-occupancy-metrics-voxel-miou-geo-iou-rayiou-tail-iou.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/82-occupancy-loss-weighting-factorization-lovasz-and-visibility.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/83-efficient-occupancy-lift-splat-bevdet-occ-flashocc-and-panoocc.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/84-choosing-perception-outputs-and-method-maturity.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/85-tesla-lanes-network-language-of-lanes-and-auto-labeling.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/86-industry-shift-to-end-to-end-and-vla-stacks.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/87-four-driving-stack-paradigms-and-e2e-tradeoffs.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/88-early-end-to-end-driving-2018-to-2022.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE249-Autonomous/study-guide/study-material/89-uniad-planning-oriented-differentiable-stack.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/FINAL_EXAM_MODULES.md
+  h_566954f6ea4a9a 5,18,22-23,72-73,96-97,126-127,151-152,175-176
+courses/CMPE258-DeepLearning/study-guide/README.md
+  h_566954f6ea4a9a 5-20
+courses/CMPE258-DeepLearning/study-guide/practice-questions-by-module/module-1-pre-midterm-deep-learning-foundations.md
+  h_566954f6ea4a9a 5,13-16,112-115,202-205,292-295,391-394,484-487,596-599,768-771,937-940,1104-1107,1283-1286,1436-1439,1561-1564,1671-1674,1784-1787,1892-1895,2006-2009,2118-2121,2229-2232,2342-2345,2453-2456,2561-2564,2669-2672,2852-2855,3017-3020,3178-3181,3348-3351,3511-3514,3667-3670
+courses/CMPE258-DeepLearning/study-guide/practice-questions-by-module/module-2-encoder-only-models-tokenization-sentence-embeddings-and-rag.md
+  h_566954f6ea4a9a 5,13-16,110-113,231-234,337-340,439-442,529-532,619-622
+courses/CMPE258-DeepLearning/study-guide/practice-questions-by-module/module-3-encoder-decoder-vs-decoder-only-llms-evaluation-scaling-laws.md
+  h_566954f6ea4a9a 5,13-16,112-115,202-205,292-295,391-394,481-484,571-574
+courses/CMPE258-DeepLearning/study-guide/practice-questions-by-module/module-4-post-training-alignment-rlhf-ppo-grpo-and-dpo.md
+  h_566954f6ea4a9a 5,13-16,86-89,159-162,232-235,305-308,378-381,451-454,524-527,597-600,670-673
+courses/CMPE258-DeepLearning/study-guide/practice-questions-by-module/module-5-on-policy-distillation-agentic-rl-prms-and-lora.md
+  h_566954f6ea4a9a 5,13-16,86-89,159-162,232-235,305-308,378-381,451-454,524-527
+courses/CMPE258-DeepLearning/study-guide/practice-questions/01-ai-ml-dl-genai-llm-taxonomy.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/02-emergence-general-cs-vs-deep-learning.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/03-deep-learning-history-and-key-figures.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/04-major-learning-paradigms.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/05-mle-framework-and-gaussian-to-mse-derivation.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/06-swish-glu-and-swiglu.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/07-softmax-cross-entropy-and-logistic-regression.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/08-chain-rule-backpropagation-and-the-jacobian.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/09-deep-learning-frameworks-and-pytorch.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/10-autograd-and-computational-graph-mechanics.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/11-dynamic-vs-static-computation-graphs.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/12-pytorch-loss-functions-l1-mse-and-smooth-l1.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/13-pytorch-loss-functions-crossentropy-nll-bce-and-bcewithlogits.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/14-sgd-sgd-with-momentum-and-nesterov-momentum.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/15-adagrad-rmsprop-and-the-adaptive-learning-rate-problem.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/16-adam-mechanism-bias-correction-and-variants.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/17-adamw-vs-adam-l2-regularization-early-stopping-label-smoothing.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/18-dropout-mechanism-train-vs-test-time.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/19-dropout-variants.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/20-why-cnns-beat-fully-connected-layers-for-images.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/21-convolution-variants-and-pooling.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/22-cnn-history-lenet-alexnet-and-vggnet.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/23-googlenet-and-the-inception-bottleneck.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/24-resnet-and-skip-connections.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/25-normalization-layers-batchnorm-layernorm-instancenorm-groupnorm.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/26-efficient-cnn-resnext-and-densenet.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/27-efficient-cnn-squeezenet-and-se-net.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/28-efficient-cnn-mobilenet-v1-and-v2.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/29-efficient-cnn-efficientnet-regnet-and-bit.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/30-knowledge-distillation.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/31-rnn-fundamentals.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/32-bptt-teacher-forcing-and-vanishing-exploding-gradients.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/33-lstm-gates-cell-state-gradient-flow.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/34-gru-gated-recurrent-unit.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/35-attention-mechanism-and-the-bottleneck-problem.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/36-the-transformer-architecture.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/37-transformer-decoder-and-pytorch-attention.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/38-bert-architecture-and-pretraining-mlm-nsp.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/39-bert-fine-tuning-and-extractive-qa.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/40-subword-tokenization-and-word-embeddings.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/41-sentence-embeddings-and-sbert.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/42-sbert-loss-functions-and-cosine-similarity.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/43-hard-negative-mining-and-mnrl.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/44-rag-retrieval-metrics-benchmarks-and-seq2seq.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/45-bart-and-t5-text-to-text-pretraining.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/46-nlg-and-encoder-decoder-limits.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/47-gpt-decoder-only-architecture-and-pretraining.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/48-why-decoder-only-models-won.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/49-causal-lm-objective-and-shift-trick.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/50-perplexity-and-cross-entropy-evaluation.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/51-bits-per-byte-and-tokenizer-independent-evaluation.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/52-rlhf-as-a-reinforcement-learning-problem-and-pipeline.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/53-ppo-four-models-and-the-training-loop.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/54-ppo-clipped-objective-kl-penalty-and-reward-hacking.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/55-value-model-advantage-and-on-vs-off-policy.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/56-do-we-need-a-value-llm-and-grpo-group-baseline.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/57-grpo-objective-group-advantage-and-kl-term.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/58-do-we-need-a-reward-llm-and-deepseek-r1-alignment.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/59-grpo-why-it-works-zero-signal-groups-and-hardware-fit.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/60-grpo-limits-pass-at-k-entropy-collapse-sparse-credit-rollout-cost.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/61-dpo-loss-reference-ratios-and-distribution-shift.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/62-on-policy-distillation-opd-and-self-distillation-opsd.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/63-top-k-distillation-gpu-bubble-and-rollout-engineering.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/64-mopd-multi-teacher-distillation-and-deepseek-v4-post-training.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/65-llm-development-phases-and-current-status-of-rl.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/66-single-round-vs-multi-round-agent-training-and-exposure-bias.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/67-multi-round-rl-credit-assignment-and-trajectory-slicing.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/68-process-reward-models-reward-hacking-cot-rm-and-outcome-supervision.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/practice-questions/69-lora-low-rank-adaptation-scaling-init-and-weight-merging.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/01-ai-ml-dl-genai-llm-taxonomy.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/02-emergence-general-cs-vs-deep-learning.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/03-deep-learning-history-and-key-figures.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/04-major-learning-paradigms.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/05-mle-framework-and-gaussian-to-mse-derivation.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/06-swish-glu-and-swiglu.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/07-softmax-cross-entropy-and-logistic-regression.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/08-chain-rule-backpropagation-and-the-jacobian.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/09-deep-learning-frameworks-and-pytorch.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/10-autograd-and-computational-graph-mechanics.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/11-dynamic-vs-static-computation-graphs.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/12-pytorch-loss-functions-l1-mse-and-smooth-l1.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/13-pytorch-loss-functions-crossentropy-nll-bce-and-bcewithlogits.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/14-sgd-sgd-with-momentum-and-nesterov-momentum.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/15-adagrad-rmsprop-and-the-adaptive-learning-rate-problem.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/16-adam-mechanism-bias-correction-and-variants.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/17-adamw-vs-adam-l2-regularization-early-stopping-label-smoothing.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/18-dropout-mechanism-train-vs-test-time.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/19-dropout-variants.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/20-why-cnns-beat-fully-connected-layers-for-images.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/21-convolution-variants-and-pooling.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/22-cnn-history-lenet-alexnet-and-vggnet.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/23-googlenet-and-the-inception-bottleneck.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/24-resnet-and-skip-connections.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/25-normalization-layers-batchnorm-layernorm-instancenorm-groupnorm.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/26-efficient-cnn-resnext-and-densenet.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/27-efficient-cnn-squeezenet-and-se-net.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/28-efficient-cnn-mobilenet-v1-and-v2.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/29-efficient-cnn-efficientnet-regnet-and-bit.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/30-knowledge-distillation.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/31-rnn-fundamentals.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/32-bptt-teacher-forcing-and-vanishing-exploding-gradients.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/33-lstm-gates-cell-state-gradient-flow.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/34-gru-gated-recurrent-unit.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/35-attention-mechanism-and-the-bottleneck-problem.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/36-the-transformer-architecture.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/37-transformer-decoder-and-pytorch-attention.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/38-bert-architecture-and-pretraining-mlm-nsp.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/39-bert-fine-tuning-and-extractive-qa.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/40-subword-tokenization-and-word-embeddings.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/41-sentence-embeddings-and-sbert.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/42-sbert-loss-functions-and-cosine-similarity.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/43-hard-negative-mining-and-mnrl.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/44-rag-retrieval-metrics-benchmarks-and-seq2seq.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/45-bart-and-t5-text-to-text-pretraining.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/46-nlg-and-encoder-decoder-limits.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/47-gpt-decoder-only-architecture-and-pretraining.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/48-why-decoder-only-models-won.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/49-causal-lm-objective-and-shift-trick.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/50-perplexity-and-cross-entropy-evaluation.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/51-bits-per-byte-and-tokenizer-independent-evaluation.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/52-rlhf-as-a-reinforcement-learning-problem-and-pipeline.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/53-ppo-four-models-and-the-training-loop.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/54-ppo-clipped-objective-kl-penalty-and-reward-hacking.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/55-value-model-advantage-and-on-vs-off-policy.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/56-do-we-need-a-value-llm-and-grpo-group-baseline.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/57-grpo-objective-group-advantage-and-kl-term.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/58-do-we-need-a-reward-llm-and-deepseek-r1-alignment.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/59-grpo-why-it-works-zero-signal-groups-and-hardware-fit.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/60-grpo-limits-pass-at-k-entropy-collapse-sparse-credit-rollout-cost.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/61-dpo-loss-reference-ratios-and-distribution-shift.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/62-on-policy-distillation-opd-and-self-distillation-opsd.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/63-top-k-distillation-gpu-bubble-and-rollout-engineering.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/64-mopd-multi-teacher-distillation-and-deepseek-v4-post-training.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/65-llm-development-phases-and-current-status-of-rl.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/66-single-round-vs-multi-round-agent-training-and-exposure-bias.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/67-multi-round-rl-credit-assignment-and-trajectory-slicing.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/68-process-reward-models-reward-hacking-cot-rm-and-outcome-supervision.md
+  h_566954f6ea4a9a 3-6
+courses/CMPE258-DeepLearning/study-guide/study-material/69-lora-low-rank-adaptation-scaling-init-and-weight-merging.md
+  h_566954f6ea4a9a 3-6
+quiz-app/README.md
+  h_566954f6ea4a9a 82
+quiz-app/data/exam-modules.json
+  h_566954f6ea4a9a 1-334
+quiz-app/guides/cmpe249/topics/01-physical-ai-perceive-predict-plan-act-learn-loop.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/02-the-bottleneck-timeline-2015-2026.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/03-embodied-ai-beyond-cars.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/04-vision-language-action-vla-intro.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/05-sae-automation-levels-l0-l5.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/06-classical-modular-av-stack.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/07-tesla-hydranet.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/08-tesla-occupancy-network.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/09-bev-design-space.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/10-why-everyone-moved-to-bev.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/11-bev-as-representation-layer.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/12-why-end-to-end-driving-came-back.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/13-end-to-end-spectrum-levels-a-e.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/14-llm-style-architectures-emma-mindvla.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/15-why-llm-maturity-changed-av.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/16-driving-as-vla-and-vla-robotics.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/17-physical-ai-digital-twin-framework.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/18-reality-check-safety-verification-evaluation.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/19-long-tail-learning-data-engine.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/20-agentic-ai-autonomy-engineering-workflow.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/21-av-industry-platform-history.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/22-dominant-2016-2020-modular-l4-stack.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/23-camera-perception-cnn-detector-era.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/24-camera-hardware-pipeline.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/25-cnn-backbones-resnet.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/26-cnn-backbones-regnet-se.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/27-cnn-backbones-feature-pyramids.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/28-classification-vs-detection.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/29-sliding-windows-region-proposals.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/30-rcnn-pipeline.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/31-fast-rcnn.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/32-faster-rcnn-rpn.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/33-two-stage-vs-one-stage-detectors.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/34-yolov3-architecture.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/35-yolov4-systems-recipe.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/37-yolov5-building-blocks.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/39-detection-evaluation-iou-matching.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/40-precision-recall-ap-map-ar.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/41-annotation-formats.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/42-kitti-coordinate-frames-calibration.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/46-yolov8-architecture.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/52-vision-transformer-vit.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/53-detr-set-prediction.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/54-detr-limitations.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/55-deformable-detr.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/56-dino-detr-improvement-lineage.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/57-pointpillars-pillarization-and-pfn.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/58-pointpillars-bev-backbone-and-anchor-head.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/59-anchor-target-assignment-and-residual-box-coding.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/60-pointpillars-loss-training-and-nms-inference.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/61-centerpoint-heatmap-and-box-regression.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/62-lidar-3d-representations-and-detector-families.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/63-detection-metrics-kitti-nuscenes-waymo.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/64-camera-depth-bins-and-lift-to-bev.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/65-dpt-vision-transformer-for-dense-prediction.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/66-depth-foundation-models-losses-data-and-metric-depth.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/67-driving-stack-tesla-public-stack-and-research-strategy.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/68-camera-3d-detection-timeline-fcos3d-and-pgd.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/69-lss-bevdet-and-bevdepth-explicit-depth-lifting.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/71-bev-transformer-encoder-decoder-and-cross-attention.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/72-detr3d-sparse-3d-object-queries.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/73-hungarian-matching-training-without-nms.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/74-petr-and-streampetr-position-embedding-and-temporal-memory.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/75-bev-representation-explicit-lifting-vs-query-sampling.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/76-tesla-occupancy-volume-queryable-outputs-and-surface.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/77-bev-error-sources-depth-supervision-and-camera-lidar-fusion.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/78-semantic-occupancy-definition-and-label-generation.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/79-monoscene-flosp-and-tpvformer-tri-perspective-memory.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/80-surroundocc-3d-attention-and-occnet-two-stage-planning.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/81-occupancy-metrics-voxel-miou-geo-iou-rayiou-tail-iou.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/82-occupancy-loss-weighting-factorization-lovasz-and-visibility.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/83-efficient-occupancy-lift-splat-bevdet-occ-flashocc-and-panoocc.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/84-choosing-perception-outputs-and-method-maturity.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/85-tesla-lanes-network-language-of-lanes-and-auto-labeling.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/86-industry-shift-to-end-to-end-and-vla-stacks.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/87-four-driving-stack-paradigms-and-e2e-tradeoffs.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/88-early-end-to-end-driving-2018-to-2022.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe249/topics/89-uniad-planning-oriented-differentiable-stack.md
+  h_566954f6ea4a9a 3
+quiz-app/guides/cmpe258/topics/01-ai-ml-dl-genai-llm-taxonomy.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/02-emergence-general-cs-vs-deep-learning.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/03-deep-learning-history-and-key-figures.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/04-major-learning-paradigms.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/05-mle-framework-and-gaussian-to-mse-derivation.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/06-swish-glu-and-swiglu.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/07-softmax-cross-entropy-and-logistic-regression.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/08-chain-rule-backpropagation-and-the-jacobian.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/09-deep-learning-frameworks-and-pytorch.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/10-autograd-and-computational-graph-mechanics.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/11-dynamic-vs-static-computation-graphs.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/12-pytorch-loss-functions-l1-mse-and-smooth-l1.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/13-pytorch-loss-functions-crossentropy-nll-bce-and-bcewithlogits.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/14-sgd-sgd-with-momentum-and-nesterov-momentum.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/15-adagrad-rmsprop-and-the-adaptive-learning-rate-problem.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/16-adam-mechanism-bias-correction-and-variants.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/17-adamw-vs-adam-l2-regularization-early-stopping-label-smoothing.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/18-dropout-mechanism-train-vs-test-time.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/19-dropout-variants.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/20-why-cnns-beat-fully-connected-layers-for-images.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/21-convolution-variants-and-pooling.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/22-cnn-history-lenet-alexnet-and-vggnet.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/23-googlenet-and-the-inception-bottleneck.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/24-resnet-and-skip-connections.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/25-normalization-layers-batchnorm-layernorm-instancenorm-groupnorm.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/26-efficient-cnn-resnext-and-densenet.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/27-efficient-cnn-squeezenet-and-se-net.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/28-efficient-cnn-mobilenet-v1-and-v2.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/29-efficient-cnn-efficientnet-regnet-and-bit.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/30-knowledge-distillation.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/31-rnn-fundamentals.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/32-bptt-teacher-forcing-and-vanishing-exploding-gradients.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/33-lstm-gates-cell-state-gradient-flow.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/34-gru-gated-recurrent-unit.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/35-attention-mechanism-and-the-bottleneck-problem.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/36-the-transformer-architecture.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/37-transformer-decoder-and-pytorch-attention.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/38-bert-architecture-and-pretraining-mlm-nsp.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/39-bert-fine-tuning-and-extractive-qa.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/40-subword-tokenization-and-word-embeddings.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/41-sentence-embeddings-and-sbert.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/42-sbert-loss-functions-and-cosine-similarity.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/43-hard-negative-mining-and-mnrl.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/44-rag-retrieval-metrics-benchmarks-and-seq2seq.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/45-bart-and-t5-text-to-text-pretraining.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/46-nlg-and-encoder-decoder-limits.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/47-gpt-decoder-only-architecture-and-pretraining.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/48-why-decoder-only-models-won.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/49-causal-lm-objective-and-shift-trick.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/50-perplexity-and-cross-entropy-evaluation.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/51-bits-per-byte-and-tokenizer-independent-evaluation.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/52-rlhf-as-a-reinforcement-learning-problem-and-pipeline.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/53-ppo-four-models-and-the-training-loop.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/54-ppo-clipped-objective-kl-penalty-and-reward-hacking.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/55-value-model-advantage-and-on-vs-off-policy.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/56-do-we-need-a-value-llm-and-grpo-group-baseline.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/57-grpo-objective-group-advantage-and-kl-term.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/58-do-we-need-a-reward-llm-and-deepseek-r1-alignment.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/59-grpo-why-it-works-zero-signal-groups-and-hardware-fit.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/60-grpo-limits-pass-at-k-entropy-collapse-sparse-credit-rollout-cost.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/61-dpo-loss-reference-ratios-and-distribution-shift.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/62-on-policy-distillation-opd-and-self-distillation-opsd.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/63-top-k-distillation-gpu-bubble-and-rollout-engineering.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/64-mopd-multi-teacher-distillation-and-deepseek-v4-post-training.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/65-llm-development-phases-and-current-status-of-rl.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/66-single-round-vs-multi-round-agent-training-and-exposure-bias.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/67-multi-round-rl-credit-assignment-and-trajectory-slicing.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/68-process-reward-models-reward-hacking-cot-rm-and-outcome-supervision.md
+  h_566954f6ea4a9a 3-4
+quiz-app/guides/cmpe258/topics/69-lora-low-rank-adaptation-scaling-init-and-weight-merging.md
+  h_566954f6ea4a9a 3-4
+quiz-app/src/App.tsx
+  h_566954f6ea4a9a 19,276,319
+quiz-app/src/components/ModeSelection.tsx
+  h_566954f6ea4a9a 2,9-10,198,218-236,328-390,395,409-416,487,490
+quiz-app/src/components/ModuleBreakdown.tsx
+  h_566954f6ea4a9a 1,5-6,9-37,50-79
+quiz-app/src/components/SummaryScreen.tsx
+  h_566954f6ea4a9a 2,26-27,46,101
+quiz-app/src/hooks/useQuestions.ts
+  h_566954f6ea4a9a 2,8,31-36,65
+quiz-app/src/styles/index.css
+  h_566954f6ea4a9a 1660-1671
+quiz-app/src/types/index.ts
+  h_566954f6ea4a9a 47-66
+tools/scripts/README.md
+  h_566954f6ea4a9a 122,129-131,136-137
+tools/scripts/annotate_exam_weights.py
+  h_566954f6ea4a9a 1-106
+tools/scripts/build_module_index.py
+  h_566954f6ea4a9a 89,112-114,116-118,120-124,129-134,161-162,202-232,236
+tools/scripts/exam_modules.py
+  h_566954f6ea4a9a 25-39,253-261
+tools/scripts/sync_quiz_app.py
+  h_566954f6ea4a9a 62-65,109-111,169
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "6aa958da385eaa1facf569ab33700e6b80617e08",
+  "prompts": {},
+  "humans": {
+    "h_566954f6ea4a9a": {
+      "author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
