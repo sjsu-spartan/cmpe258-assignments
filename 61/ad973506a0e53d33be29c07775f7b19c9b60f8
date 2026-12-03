@@ -1,0 +1,19 @@
+courses/CMPE258-DeepLearning/project/CMPE258_Slides_7_8_Talking_Points.md
+  s_0c6008c10f5e01::t_9e9961159998ff 1-148
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "61ad973506a0e53d33be29c07775f7b19c9b60f8",
+  "prompts": {},
+  "sessions": {
+    "s_0c6008c10f5e01": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bc80e7e4-3058-4d6d-9b44-f188d46ce4b5",
+        "model": "unknown"
+      },
+      "human_author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
