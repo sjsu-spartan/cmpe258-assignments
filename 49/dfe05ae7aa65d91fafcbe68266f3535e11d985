@@ -1,0 +1,23 @@
+hw1-nanolm/hw1_report.tex
+  s_0c6008c10f5e01::t_ce3cfa69d823d9 29
+hw2/report/HW2_Report.tex
+  s_0c6008c10f5e01::t_d2a00e2590b9c1 28
+hw3/report/HW3_Report.tex
+  s_0c6008c10f5e01::t_366bd4296a0d1e 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "49dfe05ae7aa65d91fafcbe68266f3535e11d985",
+  "prompts": {},
+  "sessions": {
+    "s_0c6008c10f5e01": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bc80e7e4-3058-4d6d-9b44-f188d46ce4b5",
+        "model": "unknown"
+      },
+      "human_author": "pyadav <pyadav@paloaltonetworks.com>"
+    }
+  }
+}
