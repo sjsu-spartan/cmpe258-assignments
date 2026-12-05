@@ -40,7 +40,8 @@ def main(argv=None) -> int:
         for kind in ("fc", "proj"):
             W = sd[f"blocks.{lead}.mlp.{kind}.weight"].float()
             A, B = sd[f"blocks.{i}.mlp.{kind}_a"].float(), sd[f"blocks.{i}.mlp.{kind}_b"].float()
-            ratio = float(((A @ B) / cfg["share_rank"]).norm() / W.norm())
+            AB = (A.T @ B) if (A.shape[0] == cfg["share_rank"] and A.shape[1] == W.shape[0]) else (A @ B)
+            ratio = float((AB / cfg["share_rank"]).norm() / W.norm())
             worst = max(worst, ratio)
             rows.append({"layer": i, "tensor": kind, "ratio_delta_to_W": round(ratio, 4), "rms_A": round(float(A.pow(2).mean().sqrt()), 4),
                          "rms_B": round(float(B.pow(2).mean().sqrt()), 4), "rms_W": round(float(W.pow(2).mean().sqrt()), 4)})

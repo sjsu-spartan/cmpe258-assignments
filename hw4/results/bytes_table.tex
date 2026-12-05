@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{rlrrlrrr}
+\toprule
+bits & compressor & model (MB) & model + code (MB) & fits 6.5 MB & bits/param & round-trip bpb & gap vs float \\
+\midrule
+8 & zlib & 6.096 & 6.120 & yes & 7.39 & 1.6159 & +0.0001 \\
+8 & lzma & 6.106 & 6.129 & yes & 7.40 & 1.6159 & +0.0001 \\
+6 & zlib & 4.621 & 4.644 & yes & 5.60 & 1.6171 & +0.0013 \\
+6 & lzma & 4.483 & 4.507 & yes & 5.43 & 1.6171 & +0.0013 \\
+5 & zlib & 4.075 & 4.099 & yes & 4.94 & 1.6211 & +0.0053 \\
+5 & lzma & 3.742 & 3.766 & yes & 4.53 & 1.6211 & +0.0053 \\
+4 & zlib & 3.237 & 3.260 & yes & 3.92 & 1.6398 & +0.0240 \\
+4 & lzma & 3.021 & 3.045 & yes & 3.66 & 1.6398 & +0.0240 \\
+\bottomrule
+\end{tabular}}
+\caption{Final model (stack), quantization bits by compressor (mean of the phase 2 seeds). Round-trip bpb is non-overlapping windows; the gap is against the same weights in float. Artifact adds the code bytes counted by nanolm (models/gpt.py and quant.py).}
+\label{tab:bytes}
+\end{table}

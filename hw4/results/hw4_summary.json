@@ -1,0 +1,97 @@
+{
+ "environment": {
+  "device": "cuda",
+  "smoke": false,
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "torch": "2.8.0+cu128",
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "spec_sha256": "f912c7ed96cf997294734d832a004d0fc0ce085f5a053bba0afdd5790f9b3e7a",
+  "library_sha256": {
+   "nanolm/models/gpt.py": "24182a41c92feedc11a936359ea9f93d0c22969d11fbc0135cadffc96ce5dcee",
+   "nanolm/quant.py": "7fb4b1c73b06b6cce10fc1eb38e1f7d8b41f1eeb26e1335b91f35433be89213a",
+   "nanolm/config.py": "591327b530cca0b0778ccac9c6231861f1d5cf1d0a3cd7c1756b2bc5d636bde7",
+   "nanolm/optim.py": "e98f36aec76876c10e452c648aafcd5078c0ec6910576865ed843d642672899d",
+   "nanolm/train.py": "b4c81be8ae3607cc27ecf24b257e9b7c4c784ce4e8c4346381b11763240608d0",
+   "nanolm/data.py": "6fc7f0e3a62575738d8f8e7f070d5f7d002f90576386f15ef4f336b8027c01b6",
+   "nanolm/evaluate.py": "ff7e6bd93f23c4ac9c375aa17b07dbfca2e642fac380ceabea4c368b1b3ae510",
+   "nanolm/device.py": "5b8ad14210884c5bb39de52055fc78adeb89e958af19f257c9a7c126c48a83b0",
+   "nanolm/compress.py": "95fcf7eca0d8677463ac9b017d105765f5b7f50ce4fbbecceb150a7b7a850d8a"
+  },
+  "library_note": "SHA-256 of the library files at the first run. The only HW4 edit is the default-off keys share_mlp and share_rank (config.py, models/gpt.py, tests); hw4/scripts/verify_default_off.py shows they change nothing when off.",
+  "started": "Sat Dec  5 04:39:06 2026"
+ },
+ "smoke": false,
+ "p1": {
+  "pooled_sd": 0.0032383036935367455,
+  "threshold": 0.006476607387073491,
+  "rule_members": [
+   "xsa"
+  ],
+  "members_used": [
+   "xsa",
+   "vres",
+   "leaky"
+  ],
+  "overridden": true
+ },
+ "p2": {
+  "members": [
+   "xsa",
+   "vres",
+   "leaky"
+  ],
+  "pooled_sd_phase2": 0.0011199456036888966,
+  "stack_vs_fresh_baseline": {
+   "design": "paired",
+   "n": 3,
+   "per_seed_delta": {
+    "11": -0.020210796030992073,
+    "23": -0.023896531225350515,
+    "99": -0.025764614560528587
+   },
+   "mean_delta": -0.023290647272290393,
+   "threshold": 0.0022398912073777933,
+   "verdict": "helps"
+  },
+  "stack_paired": true,
+  "stack_mean": 1.569868221020309,
+  "baseline_mean": 1.5931588682925995,
+  "additivity": {
+   "predicted": -0.01989153579506242,
+   "measured": -0.023290647272290393,
+   "gap": -0.003399111477227972,
+   "combined_se": 0.0065408431171454975,
+   "k": 3,
+   "consistent_with_additive": true,
+   "adds_up": true,
+   "ratio_measured_to_predicted": 1.170882304526316
+  },
+  "overridden": true,
+  "config_file": "/workspace/cmpe258-assignments/hw4/configs/final_stack.yaml"
+ },
+ "leaderboard": {
+  "bpb_int6_roundtrip_sliding_mean": 1.5711927063156022,
+  "bpb_int6_roundtrip_sliding_std": 0.0012137715221885014,
+  "bpb_float_sliding_mean": 1.569868221020309,
+  "bpb_float_nonoverlap_mean": 1.6158001948982732,
+  "final_model": "stack",
+  "artifact_MB_mean": 4.507095333333333,
+  "artifact_MB_max": 4.509886,
+  "fits_budget": true,
+  "seeds": [
+   11,
+   23,
+   99
+  ],
+  "n_seeds": 3,
+  "config_file": "hw4/configs/final_stack.yaml",
+  "stack": [
+   "xsa",
+   "vres",
+   "leaky"
+  ],
+  "stack_is_override": true,
+  "metric_definition": "bpb after the int6+lzma round trip, sliding window stride 128, first 2,097,152 validation tokens, mean and sample std over the phase 2 seeds. The stack was SELECTED on the float sliding bpb (bpb_float_sliding_mean); the difference between the two is the quantization cost."
+ }
+}

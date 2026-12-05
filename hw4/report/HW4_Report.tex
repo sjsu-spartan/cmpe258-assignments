@@ -1,0 +1,384 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.60in,top=0.56in,bottom=0.60in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage{array}
+\usepackage{microtype}
+\sloppy
+
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\captionsetup{font=footnotesize,labelfont=bf,skip=3pt}
+\setlength{\parskip}{1.8pt}
+\setlength{\parindent}{8pt}
+\setlength{\textfloatsep}{5pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{5pt plus 2pt minus 2pt}
+\emergencystretch=3em
+
+\newcommand{\cfg}[1]{\textup{\texttt{#1}}}
+
+\title{\vspace{-1.4em}\textbf{CMPE 258 Homework 4: Parameter Golf at the L5 Scale (Parts 4 and 5)}}
+\author{Pramod Kumar Yadav \\ Department of Computer Engineering, San Jose State University \\ \texttt{CMPE 258 Sec 02 (Deep Learning, Fall 2026)} \\ Code and results: \href{https://github.com/sjsu-spartan/cmpe258-assignments}{\nolinkurl{github.com/sjsu-spartan/cmpe258-assignments}}}
+\date{December 5, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.8em}
+
+%==============================================================
+\section{Question, Challenge, and Design}
+
+This report implements and evaluates an end-to-end architecture-research loop for Parameter Golf at the \cfg{L5\_golf\_mini} scale in the course \cfg{nanolm} package. The challenge sets three hard constraints: (1) minimize validation bits-per-byte (bpb) on the first $2{,}097{,}152$ tokens (2M tokens) of the FineWeb validation shard (sliding-window evaluation allowed), (2) keep the serialized artifact (compressed quantized weights plus \cfg{models/gpt.py} and \cfg{quant.py} source bytes, $23{,}718$ B) at or below $6.5\text{ MB}$, and (3) train for no more than $41\text{M}$ tokens ($2{,}500$ steps $\times 16{,}384$ tokens/step $= 40.96\text{M}$ tokens) with zero training on validation data.
+
+\paragraph{New technique (\cfg{model.share\_mlp}, \cfg{model.share\_rank}).}
+Beyond the five tutorial techniques (\cfg{recur}, \cfg{leaky}, \cfg{vres}, \cfg{xsa}, \cfg{mlp3x}), we introduce consecutive-layer MLP weight sharing with per-layer low-rank deltas in \cfg{nanolm/config.py} and \cfg{nanolm/models/gpt.py}. When \cfg{share\_mlp} $= g > 1$, every group of $g$ consecutive blocks shares one \cfg{fc} and one \cfg{proj} \cfg{Linear} module. When \cfg{share\_rank} $= r > 0$, each layer $i$ adds its own rank-$r$ correction $\Delta_i = \frac{1}{r} A_i^\top B_i$ to both \cfg{fc} and \cfg{proj}, where $A_i \in \mathbb{R}^{r \times d_{\text{out}}}$ starts at zero and $B_i \in \mathbb{R}^{r \times d_{\text{in}}}$ is initialized with $\mathcal{N}(0, \sigma^2)$, so every group starts as pure weight sharing. We pin $r = 4$ because \cfg{GPT.matrix\_params()} routes 2-D tensors with $\min(\text{shape}) > 2$ to Muon; a rank-2 delta would silently fall through to Adam. At vocab $1024$ and depth $L=6$, sharing halves the MLP matrices from $6$ to $3$ and cuts parameter count from $6{,}601{,}764$ (\cfg{baseline}) to $4{,}832{,}292$ (\cfg{share2}, $-26.8\%$) and $4{,}887{,}588$ (\cfg{share2\_r4}).
+
+\paragraph{Pre-registered hypotheses and controls.}
+Prior to any Phase 1 GPU run, \cfg{hw4/PLAN.txt} fixed the hypotheses, controls, and statistical rules (Table~\ref{tab:design}):
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+  \item \textbf{New-idea hypothesis:} Consecutive MLP sharing alone hurts validation bpb (Phase 1 verdict \texttt{"hurts"} for \cfg{share2\_r4}), because adjacent transformer layers perform distinct feature transformations.
+  \item \textbf{Mechanism controls:} \cfg{share2} ($4{,}832{,}292$ params, no delta) isolates the value of the rank-4 delta (\cfg{share2\_r4} vs.\ \cfg{share2}), while \cfg{mlp1x} ($4{,}832{,}292$ params, unshared $1\times$ MLP) matches \cfg{share2}'s exact parameter count to separate parameter reduction from weight-sharing interference.
+  \item \textbf{Exploratory arm:} \cfg{share2\_r4\_mlp3x} ($5{,}790{,}756$ params, $<6.60\text{M}$ baseline) tests whether sharing allows a wider $3\times$ MLP within fewer parameters than the baseline.
+  \item \textbf{Two-phase design and fresh seeds:} Phase 1 screens all 10 arms across seeds $\{1337, 42, 7\}$ (30 runs). Phase 2 evaluates a fresh baseline, the combined stack, and every leave-one-out variant across disjoint seeds $\{11, 23, 99\}$ to avoid selection bias on initialization.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}P{3.3cm}P{4.1cm}P{2.8cm}P{6.6cm}@{}}
+\toprule
+\textbf{Stage / Question} & \textbf{Metric and Pool} & \textbf{Seeds / Design} & \textbf{Pre-Registered Rule (\cfg{hw4/PLAN.txt})} \\
+\midrule
+\textbf{Pre-Phase-1 Probe} & $\max \|\Delta\|_F / \|W\|_F$ across all 12 MLP tensors & 2,500 steps, seed 1337 & Stop and fix before Phase 1 if $\text{max\_ratio} > 1.0$. \\
+\textbf{Phase 1 Ablation} & Sliding-window bpb (stride 128, 2.10M tok); pooled SD over baseline + 6 technique arms & $\{1337, 42, 7\}$; paired if identical init, else unpaired & Paired: all 3 seeds agree in sign and $|\bar{\Delta}| > 2\,s_{\text{pool}}$. Unpaired: complete separation and $|\bar{\Delta}| > 2\,s_{\text{pool}}$. Controls/exploratory unranked. \\
+\textbf{Phase 2 Stack \& LOO} & Stack vs.\ fresh baseline; LOO loss $= \text{bpb}(\text{stack}\setminus m) - \text{bpb}(\text{stack})$ & $\{11, 23, 99\}$; pooled SD over all Phase 2 configs & Same $2\,s_{\text{pool}}$ rule; consistent with additive iff $|\text{measured} - \sum \Delta_{\text{P1}}| < 2\,\text{SE}_{\text{comb}}$. \\
+\textbf{Bytes \& Leaderboard} & \cfg{nanolm.compress}: bits $\{8,6,5,4\} \times \{\text{zlib}, \text{lzma}\}$ & Phase 2 checkpoints ($n=3$) & Leaderboard metric is \cfg{int6+lzma} sliding bpb; artifact (model + code) $\le 6.5\text{ MB}$. \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Pre-registered experimental design, controls, and statistical rules from \cfg{hw4/PLAN.txt} and \cfg{hw4/specs/hw4.yaml}.}
+\label{tab:design}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllrrrrl@{}}
+\toprule
+\textbf{Final Model} & \textbf{Stack Members} & \textbf{Override?} & \textbf{Seeds} & \textbf{Int6+lzma Sliding bpb} & \textbf{Float Sliding bpb} & \textbf{Non-Overlap bpb} & \textbf{Artifact (MB)} & \textbf{Config File} \\
+\midrule
+\cfg{stack} & \cfg{['xsa', 'vres', 'leaky']} & Yes (rule: \cfg{['xsa']}) & $[11, 23, 99]$ & $\mathbf{1.5712 \pm 0.0012}$ & $1.5699 \pm 0.0012$ & $1.6158 \pm 0.0010$ & $4.51$ ($4.51$ max) & \cfg{hw4/configs/final\_stack.yaml} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{HW4 leaderboard row (\cfg{hw4/results/leaderboard\_row.csv}). Artifact size includes $23{,}718$ B of counted code and fits the $6.5\text{ MB}$ limit.}
+\label{tab:leaderboard}
+\end{table*}
+
+%==============================================================
+\section{Setup and Pre-Phase-1 Delta Probe}
+
+\paragraph{Hardware, data, and unit checks.}
+All 52 real jobs (30 Phase 1, 1 selection, 15 Phase 2, 6 compress) ran on a single Runpod \cfg{NVIDIA GeForce RTX 4090} (24 GB VRAM, CUDA driver 595.112) using PyTorch \cfg{2.8.0+cu128} and Python \cfg{3.12.3}. Every run pinned \cfg{precision=fp32} weights (with CUDA TF32 matmuls via \cfg{nanolm/device.py} and bf16 Newton-Schulz in Muon), sequential data sampling on the FineWeb sp1024 train shard ($191\text{ MB}$, $100\text{M}$ tokens) and validation shard ($119\text{ MB}$, $62\text{M}$ tokens), no wall-clock cap (\cfg{train.max\_time\_sec=0}), and \cfg{int6+lzma} export. Before any GPU run, \cfg{pytest nanolm/tests} passed $43$ tests ($2$ skipped), including 14 new \cfg{share\_mlp}/\cfg{share\_rank} tests and the token-level causality test (\nolinkurl{test_share_mlp_logits_up_to_t_ignore_all_later_tokens}), \cfg{pytest hw4/tests} passed $10$ tests, \cfg{verify\_default\_off.py} confirmed identical names, shapes, counts, and logits within $10^{-5}$ across five unmodified configs (\cfg{DEFAULT-OFF KEYS CHANGE NOTHING}), and \cfg{run\_hw4.py --smoke} passed $52/52$ jobs with $0$ failures.
+
+\paragraph{Pre-Phase-1 delta-scale probe failure and fix.}
+Because Muon normalizes every 2-D update matrix to a fixed spectral/Frobenius scale, \cfg{PLAN.txt} required a full-length 2,500-step GPU probe of \cfg{share2\_r4} before Phase 1 (\cfg{probe\_delta\_scale.py}, gate $\text{max\_ratio} \le 1.0$). Earlier 250-step CPU probes had detected blowup without $1/r$ ($\text{max\_ratio}=1.33$) and appeared cured at 250 steps with $1/r$ ($\text{max\_ratio}=0.27$). On the RTX 4090 at full 2,500 steps (Probe 2), however, the probe \textbf{failed} with $\text{max\_ratio} = \mathbf{4.8353} > 1.0$ in Layer 1 \cfg{fc} ($\text{rms}_A = 5.1475$, $\text{rms}_B = 0.6237$, $\text{rms}_W = 0.4215$) and $3.8310$ in Layer 1 \cfg{proj}, with $\text{rms}_A / \text{rms}_B$ ranging from $8.0\times$ to $17.2\times$ across all 6 layers (Table~\ref{tab:probes} and Appendix Table~\ref{tab:app_probes}).
+
+\begin{table}[t]
+\centering
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+\textbf{Probe} & \textbf{Setup} & \textbf{Steps} & \textbf{max\_ratio} & \textbf{val\_bpb} & \textbf{Gate} \\
+\midrule
+Probe 0 & CPU, no $1/r$, tall $A$ $(out, r)$ & 250 & $1.33$ & $2.1402^\dagger$ & FAIL \\
+Probe 1 & CPU, $1/r$, tall $A$ $(out, r)$ & 250 & $0.27$ & $2.1224^\dagger$ & Pass (short) \\
+Probe 2 & RTX 4090, $1/r$, tall $A$ $(out, r)$ & 2,500 & $\mathbf{4.8353}$ & $1.6604$ & \textbf{FAIL} \\
+Probe 3 & RTX 4090, $1/r$, wide $A$ $(r, out)$ & 2,500 & $\mathbf{0.2402}$ & $1.6565$ & \textbf{PASS} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Pre-Phase-1 \cfg{share2\_r4} delta-scale probes. $^\dagger$Probes 0 and 1 scored 65,536 tokens; Probes 2 and 3 scored 2,097,152 tokens ($155\text{ s}$ and $157\text{ s}$).}
+\label{tab:probes}
+\end{table}
+
+Inspection of \cfg{nanolm/optim.py} (line 65) isolated the cause: Muon scales every orthogonalized gradient by $\max(1.0, \text{rows} / \text{cols})^{0.5}$ with zero weight decay. That multiplier is asymmetric under transpose: storing $A$ tall as $(768, 4)$ for \cfg{fc\_a} and $(384, 4)$ for \cfg{proj\_a} amplified $A$ updates by $\sqrt{192} = 13.86\times$ and $\sqrt{96} = 9.80\times$, whereas wide $B$ matrices $(4, 384)$ and $(4, 768)$ received $1.0\times$. Because $A$ starts at zero and absorbs the initial gradient while $\nabla_B \mathcal{L} = 0$, the asymmetry compounded over 2,500 steps until the correction dwarfed the shared weight. Routing deltas to Adam was rejected because \cfg{04\_golf\_baseline.yaml} sets the non-matrix Adam \cfg{lr} to $0.04$ (tuned for scalars). Instead, storing \cfg{fc\_a} and \cfg{proj\_a} in wide $(r, d_{\text{out}})$ layout and transposing in \cfg{MLP.forward} gave all four factors $\text{rows} < \text{cols}$ ($1.0\times$ Muon scaling) with \cfg{optim.py} untouched. Probe 3 passed at 2,500 steps with $\text{max\_ratio} = \mathbf{0.2402}$ ($\text{rms}_A / \text{rms}_B \in [0.44\times, 1.35\times]$) before Phase 1 started.
+
+%==============================================================
+\section{Results}
+
+\paragraph{Phase 1 single-technique ablation and documented override.}
+Table~\ref{tab:p1} and Figure~\ref{fig:p1} report all 10 Phase 1 arms across seeds $\{1337, 42, 7\}$ ($80.2\text{ min}$ total). The pre-registered 7-arm pool (\cfg{baseline} plus the 6 technique arms) gives $s_{\text{pool}} = 0.00324$ bpb, setting the resolution threshold at $2\,s_{\text{pool}} = 0.00648$ bpb (vs.\ $0.00431$ across all 10 arms). Only \cfg{xsa} ($-0.00777$ bpb) passes the strict threshold on \cfg{sliding\_bpb}, while \cfg{share2\_r4} ($+0.02490$ bpb) cleanly passes in the harmful direction (\texttt{"hurts"}), confirming our hypothesis.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllrrllrll@{}}
+\toprule
+\textbf{Arm} & \textbf{Role} & \textbf{Design} & \textbf{Params (M)} & \textbf{Artifact (MB)} & \textbf{Sliding bpb} & \textbf{Non-Overlap bpb} & \textbf{$\Delta$ Sliding} & \textbf{Rule Verdict} & \textbf{No-\cfg{share2\_r4} Sens.} \\
+\midrule
+\cfg{baseline} & baseline & reference & $6.60$ & $4.49$ & $1.5912 \pm 0.0033$ & $1.6358 \pm 0.0030$ & $0.0000$ & reference & reference \\
+\cfg{xsa} & technique & paired & $6.60$ & $4.49$ & $\mathbf{1.5834 \pm 0.0011}$ & $\mathbf{1.6281 \pm 0.0014}$ & $\mathbf{-0.0078}$ & \textbf{helps} & \textbf{helps} \\
+\cfg{vres} & technique & paired & $6.60$ & $4.49$ & $1.5848 \pm 0.0030$ & $1.6309 \pm 0.0027$ & $-0.0063$ & not resolved & \textbf{helps} \\
+\cfg{leaky} & technique & paired & $6.60$ & $4.50$ & $1.5854 \pm 0.0026$ & $1.6296 \pm 0.0028$ & $-0.0058$ & not resolved & \textbf{helps} \\
+\cfg{recur} & technique & paired & $6.60$ & $4.49$ & $1.5858 \pm 0.0024$ & $1.6312 \pm 0.0023$ & $-0.0054$ & not resolved & not resolved \\
+\cfg{mlp3x} & technique & unpaired & $8.37$ & $5.56$ & $1.5889 \pm 0.0036$ & $1.6330 \pm 0.0026$ & $-0.0022$ & not resolved & not resolved \\
+\cfg{share2\_r4} & technique & unpaired & $4.89$ & $3.41$ & $1.6161 \pm 0.0052$ & $1.6604 \pm 0.0039$ & $+0.0249$ & \textbf{hurts} & hurts \\
+\midrule
+\cfg{share2} & control & unpaired & $4.83$ & $3.31$ & $1.6176 \pm 0.0043$ & $1.6621 \pm 0.0035$ & $+0.0265$ & not tested (control) & hurts \\
+\cfg{mlp1x} & control & unpaired & $4.83$ & $3.33$ & $1.6064 \pm 0.0019$ & $1.6518 \pm 0.0018$ & $+0.0153$ & not tested (control) & hurts \\
+\cfg{share2\_r4\_mlp3x} & exploratory & unpaired & $5.79$ & $4.00$ & $1.6131 \pm 0.0095$ & $1.6561 \pm 0.0074$ & $+0.0220$ & not tested (exploratory) & hurts \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Phase 1 single-arm ablation on seeds $\{1337, 42, 7\}$ (\cfg{hw4/results/p1\_ablation.csv}, \cfg{int6+lzma} artifact). Every arm agrees in sign between \cfg{sliding\_bpb} and \cfg{val\_bpb}. Pooled SD over baseline + 6 technique arms is $0.00324$ ($2\,s_{\text{pool}} = 0.00648$); excluding \cfg{share2\_r4} gives $0.00278$ ($2\,s_{\text{pool}} = 0.00556$).}
+\label{tab:p1}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{../figures/p1_ablation.pdf}
+\caption{Phase 1 validation sliding-window bpb across all 10 arms (3 seeds per arm, horizontal ticks at arm means, shaded band at baseline $\pm 2\,s_{\text{pool}}$).}
+\label{fig:p1}
+\end{figure*}
+
+However, \cfg{share2\_r4} had the highest within-arm SD ($0.00519$) among the 7 pooled arms; excluding it lowers $2\,s_{\text{pool}}$ to $0.00556$, under which \cfg{vres} ($-0.00634$, all 3 seeds negative) and \cfg{leaky} ($-0.00578$, all 3 seeds negative, and already \texttt{"helps"} on \cfg{val\_bpb} at $-0.00612$) both clear the cutoff. Because a 1-member stack (\cfg{['xsa']}) executes no leave-one-out ablation and yields no additivity test, we launched Phase 2 with \cfg{--override-stack xsa vres leaky}. \cfg{select\_stack.py} and \cfg{check\_runs.py} explicitly record \cfg{overridden=true} and emit the expected single warning while passing all 52 integrity checks.
+
+\paragraph{Phase 2 stack, leave-one-out, and additivity.}
+On fresh seeds $\{11, 23, 99\}$ ($42.3\text{ min}$ for 15 training runs plus 6 compress jobs), the combined \cfg{xsa+vres+leaky} stack achieves \textbf{$1.5699 \pm 0.0012$} float sliding bpb vs.\ \textbf{$1.5932 \pm 0.0018$} for the fresh baseline (Table~\ref{tab:p2} and Figure~\ref{fig:loo}), a gain of \textbf{$-0.0233$ bpb} across all three fresh seeds ($-0.0202$, $-0.0239$, $-0.0258$). Phase 2 seed noise was nearly $3\times$ smaller than Phase 1 ($s_{\text{pool},2} = 0.00112$, $2\,s_{\text{pool},2} = 0.00224$). Every member hurts when removed on every fresh seed: removing \cfg{xsa} costs $+0.0078$ bpb, removing \cfg{leaky} costs $+0.0053$ bpb, and removing \cfg{vres} costs \textbf{$+0.0117$ bpb}. Comparing the measured stack gain ($-0.0233$) against the additive sum of Phase 1 solo deltas ($-0.0078 - 0.0063 - 0.0058 = -0.0199$) gives a gap of $-0.0034$ bpb ($1.17\times$ predicted) within the combined SE ($0.0065$), so the stack is \textbf{consistent with additive}.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+\textbf{Phase 2 Config} & \textbf{Sliding bpb} & \textbf{Non-Overlap bpb} & \textbf{Solo $\Delta$ (Phase 1)} & \textbf{Stack $\Delta$ / LOO Loss} & \textbf{Per-Seed (11, 23, 99)} & \textbf{Verdict ($2\,s_{\text{pool},2} = 0.0022$)} \\
+\midrule
+\cfg{fresh baseline} & $1.5932 \pm 0.0018$ & $1.6377 \pm 0.0018$ & & & $1.5914,\; 1.5931,\; 1.5950$ & reference \\
+\cfg{stack (xsa+vres+leaky)} & $\mathbf{1.5699 \pm 0.0012}$ & $\mathbf{1.6158 \pm 0.0010}$ & $-0.0199$ (sum) & $\mathbf{-0.0233}$ vs.\ base & $1.5712,\; 1.5692,\; 1.5692$ & \textbf{helps} (adds up, $1.17\times$) \\
+\cfg{loo\_xsa} (drop \cfg{xsa}) & $1.5777 \pm 0.0008$ & $1.6234 \pm 0.0012$ & $-0.0078$ & $+0.0078$ loss & $+0.0056, +0.0088, +0.0092$ & \textbf{member helps in stack} \\
+\cfg{loo\_vres} (drop \cfg{vres}) & $1.5815 \pm 0.0007$ & $1.6256 \pm 0.0008$ & $-0.0063$ & $\mathbf{+0.0117}$ loss & $+0.0107, +0.0115, +0.0128$ & \textbf{member helps in stack} \\
+\cfg{loo\_leaky} (drop \cfg{leaky}) & $1.5752 \pm 0.0007$ & $1.6214 \pm 0.0007$ & $-0.0058$ & $+0.0053$ loss & $+0.0046, +0.0052, +0.0061$ & \textbf{member helps in stack} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Phase 2 stack, additivity check, and leave-one-out ablation on fresh seeds $\{11, 23, 99\}$ (\cfg{p2\_configs.csv}, \cfg{p2\_leave\_one\_out.csv}).}
+\label{tab:p2}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{../figures/p2_solo_vs_loo.pdf}
+\caption{Phase 1 solo gain vs.\ Phase 2 leave-one-out loss when removed from \cfg{stack}. \cfg{vres} nearly doubles inside the stack ($+0.0117$ vs.\ $0.0063$ solo).}
+\label{fig:loo}
+\end{figure}
+
+\paragraph{Artifact bytes and quantization cost.}
+Table~\ref{tab:bytes} and Figure~\ref{fig:bytes} present \cfg{nanolm.compress} results across bits $\{8, 6, 5, 4\} \times \{\text{zlib}, \text{lzma}\}$ on the Phase 2 stack checkpoints (with baseline compression in Appendix Table~\ref{tab:app_bytes_base}). Using \cfg{lzma} shrinks the \cfg{int6} stack artifact from $4.644\text{ MB}$ (\cfg{zlib}) to \textbf{$4.507\text{ MB}$} ($5.43\text{ bits/param}$) at a non-overlapping quantization cost of $+0.0013$ bpb (matching the $+0.0013$ sliding gap between float $1.5699$ and int6 $1.5712$). Notably, even \cfg{int8+lzma} ($6.129\text{ MB}$, $+0.0001$ bpb) fits comfortably below $6.5\text{ MB}$, whereas \cfg{int4+lzma} ($3.045\text{ MB}$) incurs $+0.0240$ bpb, erasing the stack's entire $+0.0219$ non-overlapping gain over the baseline.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}rlrrrrrr@{}}
+\toprule
+\textbf{Bits} & \textbf{Comp.} & \textbf{Model (MB)} & \textbf{Total (MB)} & \textbf{Bits/param} & \textbf{RT bpb} & \textbf{Gap} & \textbf{$\le 6.5$?} \\
+\midrule
+8 & zlib & $6.096$ & $6.120$ & $7.39$ & $1.6159$ & $+0.0001$ & yes \\
+8 & lzma & $6.106$ & $6.129$ & $7.40$ & $1.6159$ & $+0.0001$ & yes \\
+6 & zlib & $4.621$ & $4.644$ & $5.60$ & $1.6171$ & $+0.0013$ & yes \\
+\textbf{6} & \textbf{lzma} & $\mathbf{4.483}$ & $\mathbf{4.507}$ & $\mathbf{5.43}$ & $\mathbf{1.6171}$ & $\mathbf{+0.0013}$ & \textbf{yes} \\
+5 & zlib & $4.075$ & $4.099$ & $4.94$ & $1.6211$ & $+0.0053$ & yes \\
+5 & lzma & $3.742$ & $3.766$ & $4.53$ & $1.6211$ & $+0.0053$ & yes \\
+4 & zlib & $3.237$ & $3.260$ & $3.92$ & $1.6398$ & $+0.0240$ & yes \\
+4 & lzma & $3.021$ & $3.045$ & $3.66$ & $1.6398$ & $+0.0240$ & yes \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Phase 2 \cfg{stack} artifact sizes and non-overlapping round-trip (RT) bpb vs.\ float ($1.6158$, from \cfg{bytes\_table.csv}). Total adds $23{,}718$ B code.}
+\label{tab:bytes}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{../figures/bytes.pdf}
+\caption{Stack quantization cost vs.\ total artifact size (dashed line at $6.5\text{ MB}$).}
+\label{fig:bytes}
+\end{figure}
+
+%==============================================================
+\section{Analysis}
+
+\subsection{Why MLP weight sharing hurt beyond parameter count}
+The Phase 1 controls separate parameter reduction from weight sharing cleanly (Table~\ref{tab:p1}). Shrinking the unshared MLP from $2\times$ to $1\times$ (\cfg{mlp1x}, $4.83\text{M}$ params, $3.33\text{ MB}$) costs $+0.0153$ bpb relative to the $6.60\text{M}$ baseline. Sharing consecutive $2\times$ MLPs at the \emph{exact same} $4.83\text{M}$ parameter count (\cfg{share2}, $3.31\text{ MB}$) costs $+0.0265$ bpb, a $+0.0112$ bpb penalty above \cfg{mlp1x}. Adding the rank-4 per-layer delta (\cfg{share2\_r4}, $4.89\text{M}$ params, $3.41\text{ MB}$) recovers only $-0.0016$ bpb ($+0.0249$ vs.\ baseline) while increasing seed variance ($\text{SD}=0.0052$). Even expanding the shared MLP to $3\times$ (\cfg{share2\_r4\_mlp3x}, $5.79\text{M}$ params, $4.00\text{ MB}$, $+0.0220$ bpb) still trails both the $6.60\text{M}$ baseline and the smaller $4.83\text{M}$ \cfg{mlp1x} control, showing that forcing consecutive layers through a shared MLP bottleneck degrades representation quality even with rank-4 specialization.
+
+\subsection{Why \cfg{xsa} and \cfg{vres} reinforced each other}
+In Phase 1, \cfg{xsa} ($-0.0078$) and \cfg{leaky} ($-0.0058$) transferred almost identically into Phase 2 leave-one-out losses ($+0.0078$ and $+0.0053$), whereas \cfg{vres} jumped from $-0.0063$ solo to \textbf{$+0.0117$} inside the stack ($1.84\times$ its solo delta, Figure~\ref{fig:loo}). Mechanistically, \cfg{xsa\_last\_n=3} projects out the self-value component from attention outputs in layers $3$ to $5$, forcing heads to retrieve non-local context; simultaneously, \cfg{value\_residual} mixes layer-0 value embeddings into layers $1$ to $5$. When XSA strips each layer's own token value, having direct access to the uncorrupted layer-0 value stream becomes nearly twice as valuable.
+
+\subsection{Unspent artifact budget and scaling at 41M tokens}
+At \cfg{int6+lzma}, the final stack uses $4.51\text{ MB}$, leaving $1.99\text{ MB}$ unused below the $6.5\text{ MB}$ ceiling. Expanding width via \cfg{mlp3x} ($8.37\text{M}$ params, $5.56\text{ MB}$) yielded only $-0.0022$ bpb (not resolved) at 41M tokens because training steps were fixed at 2,500 ($4.9$ tokens/param, undertrained relative to Chinchilla scaling). By contrast, exporting the exact same trained stack at \cfg{int8+lzma} ($6.13\text{ MB}$, Table~\ref{tab:bytes}) would stay under $6.5\text{ MB}$ while eliminating $+0.0012$ bpb of quantization error at zero extra training cost.
+
+\subsection{What We Learned That We Did Not Expect}
+Three findings contradicted our initial expectations. First, the 250-step CPU probe (\cfg{max\_ratio} $= 0.27$) completely masked a Muon transpose-asymmetry blowup that drove the rank-4 delta to $4.84\times$ the shared weight over 2,500 steps because tall \cfg{fc\_a} $(768, 4)$ and \cfg{proj\_a} $(384, 4)$ matrices received $9.8\times$ to $13.9\times$ larger Muon step scaling than wide \cfg{fc\_b}/\cfg{proj\_b} factors; flipping $A$ to wide $(r, d_{\text{out}})$ layout cut the ratio $20\times$ to $0.2402$ without touching the optimizer. Second, although we expected sharing to hurt, we did not expect an unshared $1\times$ MLP (\cfg{mlp1x}, $+0.0153$ bpb) to beat shared $2\times$ (\cfg{share2}, $+0.0265$) and even shared $3\times$ with deltas (\cfg{share2\_r4\_mlp3x}, $+0.0220$, $5.79\text{M}$ vs.\ $4.83\text{M}$ params) by up to $0.011$ bpb, proving that layer-distinct MLPs matter more than raw hidden width here. Third, inside the Phase 2 stack, \cfg{vres} doubled from an unresolved $-0.0063$ solo delta to a $+0.0117$ leave-one-out pillar alongside \cfg{xsa}, while \cfg{int8+lzma} ($6.13\text{ MB}$) turned out to fit under $6.5\text{ MB}$ even as \cfg{int4} ($+0.0240$ gap) erased the entire stack improvement.
+
+%==============================================================
+\section{Conclusion and Limitations}
+
+Under the 41M-token and $6.5\text{ MB}$ \cfg{L5\_golf\_mini} constraints on an RTX 4090, consecutive MLP weight sharing (\cfg{share2\_r4}, $+0.0249$ bpb) confirmed our negative hypothesis and lost to a parameter-matched $1\times$ unshared MLP (\cfg{mlp1x}, $+0.0153$ bpb). Combining \cfg{xsa}, \cfg{vres}, and \cfg{leaky} (via a documented override of the rule's 1-member \cfg{xsa} selection caused by \cfg{share2\_r4}'s variance) reduced fresh-seed validation sliding bpb by \textbf{$-0.0233$ bpb} ($1.5932 \to 1.5699$ float; \textbf{$1.5712 \pm 0.0012$} at \cfg{int6+lzma}, $4.51\text{ MB}$), with all three members verified individually by leave-one-out on fresh seeds.
+
+\paragraph{Limitations.}
+(1) Seeds vary initialization only; every run shares the exact sequential FineWeb training stream and 2.10M validation slice, so $n=3$ seeds (2 df) exclude data-order variance and apply to this data order and 41M-token budget. (2) Stack selection used float \cfg{sliding\_bpb}, whereas the leaderboard reports \cfg{int6+lzma} round-trip sliding bpb ($+0.0013$ gap). (3) CUDA \cfg{fp32} runs enable TF32 matmuls, bf16 Newton-Schulz, and non-deterministic atomics, so re-running a seed is not bit-exact. (4) On Linux CUDA, \cfg{verify\_default\_off.py} checks structural identity and logits to $10^{-5}$ against the macOS reference rather than bit-identity. (5) Phase 2 used \cfg{--override-stack xsa vres leaky} rather than the rule's single-member \cfg{['xsa']} selection.
+
+%==============================================================
+\clearpage
+\appendix
+\onecolumn
+
+\section{Pre-Phase-1 Probe Details (Probe 2 vs.\ Probe 3)}
+\label{app:probes}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+ &  & \multicolumn{4}{c}{\textbf{Probe 2 (Pre-Fix, Tall $A$ $(out, r)$, 155 s)}} & \multicolumn{4}{c}{\textbf{Probe 3 (Post-Fix, Wide $A$ $(r, out)$, 157 s)}} \\
+\cmidrule(lr){3-6} \cmidrule(lr){7-10}
+\textbf{Layer} & \textbf{Tensor} & \textbf{ratio} & \textbf{rms\_A} & \textbf{rms\_B} & \textbf{A/B} & \textbf{ratio} & \textbf{rms\_A} & \textbf{rms\_B} & \textbf{A/B} \\
+\midrule
+0 & \cfg{fc} & $0.0304$ & $0.6326$ & $0.0412$ & $15.4\times$ & $0.0114$ & $0.1016$ & $0.0903$ & $1.13\times$ \\
+0 & \cfg{proj} & $0.0316$ & $0.3996$ & $0.0497$ & $8.0\times$ & $0.0315$ & $0.1180$ & $0.1183$ & $1.00\times$ \\
+1 & \cfg{fc} & $\mathbf{4.8353}$ & $5.1475$ & $0.6237$ & $8.3\times$ & $0.1399$ & $0.2552$ & $0.4396$ & $0.58\times$ \\
+1 & \cfg{proj} & $\mathbf{3.8310}$ & $5.1511$ & $0.4659$ & $11.1\times$ & $0.1947$ & $0.3750$ & $0.3075$ & $1.22\times$ \\
+2 & \cfg{fc} & $0.2551$ & $1.6274$ & $0.1013$ & $16.1\times$ & $0.1277$ & $0.1870$ & $0.4267$ & $0.44\times$ \\
+2 & \cfg{proj} & $0.0933$ & $0.7047$ & $0.0833$ & $8.5\times$ & $0.0922$ & $0.2610$ & $0.1932$ & $1.35\times$ \\
+3 & \cfg{fc} & $0.1954$ & $1.5712$ & $0.0915$ & $17.2\times$ & $0.0864$ & $0.1924$ & $0.3172$ & $0.61\times$ \\
+3 & \cfg{proj} & $0.1224$ & $0.8065$ & $0.0944$ & $8.5\times$ & $0.0841$ & $0.2303$ & $0.1941$ & $1.19\times$ \\
+4 & \cfg{fc} & $0.0702$ & $0.8507$ & $0.0665$ & $12.8\times$ & $0.0788$ & $0.1721$ & $0.2866$ & $0.60\times$ \\
+4 & \cfg{proj} & $0.0555$ & $0.5715$ & $0.0615$ & $9.3\times$ & $0.0700$ & $0.1901$ & $0.1535$ & $1.24\times$ \\
+5 & \cfg{fc} & $0.7524$ & $2.5593$ & $0.2273$ & $11.3\times$ & $\mathbf{0.2402}$ & $0.3305$ & $0.6017$ & $0.55\times$ \\
+5 & \cfg{proj} & $0.7694$ & $2.3701$ & $0.1896$ & $12.5\times$ & $0.1148$ & $0.2837$ & $0.2347$ & $1.21\times$ \\
+\bottomrule
+\end{tabular}
+\caption{Full 12-tensor \cfg{probe\_delta\_scale.py} comparison at 2,500 steps on RTX 4090 (\cfg{hw4/PROBE\_LOG.md}). Probe 2 gave \cfg{val\_bpb=1.6604}, Probe 3 gave \cfg{val\_bpb=1.6565}.}
+\label{tab:app_probes}
+\end{table}
+
+\section{Per-Seed Scores and Baseline Compression Table}
+\label{app:seeds}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{Phase} & \textbf{Arm / Config} & \textbf{Seed 1 (1337 / 11)} & \textbf{Seed 2 (42 / 23)} & \textbf{Seed 3 (7 / 99)} & \textbf{Mean $\pm$ SD} & \textbf{Mean Non-Overlap} \\
+\midrule
+P1 & \cfg{baseline} & $1.5887$ & $1.5899$ & $1.5949$ & $1.5912 \pm 0.0033$ & $1.6358$ \\
+P1 & \cfg{recur} & $1.5850$ & $1.5838$ & $1.5885$ & $1.5858 \pm 0.0024$ & $1.6312$ \\
+P1 & \cfg{leaky} & $1.5830$ & $1.5849$ & $1.5882$ & $1.5854 \pm 0.0026$ & $1.6296$ \\
+P1 & \cfg{vres} & $1.5832$ & $1.5829$ & $1.5883$ & $1.5848 \pm 0.0030$ & $1.6309$ \\
+P1 & \cfg{xsa} & $1.5822$ & $1.5840$ & $1.5840$ & $1.5834 \pm 0.0011$ & $1.6281$ \\
+P1 & \cfg{mlp3x} & $1.5930$ & $1.5863$ & $1.5875$ & $1.5889 \pm 0.0036$ & $1.6330$ \\
+P1 & \cfg{share2\_r4} & $1.6108$ & $1.6212$ & $1.6162$ & $1.6161 \pm 0.0052$ & $1.6604$ \\
+P1 & \cfg{share2} & $1.6150$ & $1.6153$ & $1.6226$ & $1.6176 \pm 0.0043$ & $1.6621$ \\
+P1 & \cfg{mlp1x} & $1.6085$ & $1.6050$ & $1.6058$ & $1.6064 \pm 0.0019$ & $1.6518$ \\
+P1 & \cfg{share2\_r4\_mlp3x} & $1.6030$ & $1.6220$ & $1.6144$ & $1.6131 \pm 0.0095$ & $1.6561$ \\
+\midrule
+P2 & \cfg{baseline} & $1.5914$ & $1.5931$ & $1.5950$ & $1.5932 \pm 0.0018$ & $1.6377$ \\
+P2 & \cfg{stack} (float) & $1.5712$ & $1.5692$ & $1.5692$ & $1.5699 \pm 0.0012$ & $1.6158$ \\
+P2 & \cfg{loo\_xsa} & $1.5768$ & $1.5779$ & $1.5784$ & $1.5777 \pm 0.0008$ & $1.6234$ \\
+P2 & \cfg{loo\_vres} & $1.5819$ & $1.5807$ & $1.5820$ & $1.5815 \pm 0.0007$ & $1.6256$ \\
+P2 & \cfg{loo\_leaky} & $1.5758$ & $1.5743$ & $1.5753$ & $1.5752 \pm 0.0007$ & $1.6214$ \\
+\bottomrule
+\end{tabular}
+\caption{Per-seed float \cfg{sliding\_bpb} (stride 128) across Phase 1 (seeds $1337, 42, 7$) and Phase 2 (seeds $11, 23, 99$).}
+\label{tab:app_seeds}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}rlrrrrrr@{}}
+\toprule
+\textbf{Bits} & \textbf{Compressor} & \textbf{Model (MB)} & \textbf{Model + Code (MB)} & \textbf{Bits/param} & \textbf{RT bpb (non-overlap)} & \textbf{Gap vs.\ Float ($1.6377$)} & \textbf{Fits 6.5 MB?} \\
+\midrule
+8 & zlib & $6.083$ & $6.107$ & $7.37$ & $1.6378$ & $+0.0001$ & yes \\
+8 & lzma & $6.092$ & $6.115$ & $7.38$ & $1.6378$ & $+0.0001$ & yes \\
+6 & zlib & $4.614$ & $4.638$ & $5.59$ & $1.6391$ & $+0.0014$ & yes \\
+6 & lzma & $4.470$ & $4.493$ & $5.42$ & $1.6391$ & $+0.0014$ & yes \\
+5 & zlib & $4.063$ & $4.087$ & $4.92$ & $1.6435$ & $+0.0058$ & yes \\
+5 & lzma & $3.721$ & $3.745$ & $4.51$ & $1.6435$ & $+0.0058$ & yes \\
+4 & zlib & $3.228$ & $3.252$ & $3.91$ & $1.6615$ & $+0.0238$ & yes \\
+4 & lzma & $3.012$ & $3.036$ & $3.65$ & $1.6615$ & $+0.0238$ & yes \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Phase 2 fresh \cfg{baseline} compression sweep across bits and compressors (mean of seeds $11, 23, 99$, from \cfg{bytes\_table.csv}).}
+\label{tab:app_bytes_base}
+\end{table}
+
+\section{Final Stack Config and Reproducibility Manifest}
+\label{app:repro}
+
+\paragraph{Repository, hardware, and pinned hashes.}
+All code, specs, tables, figures, and this report live at \href{https://github.com/sjsu-spartan/cmpe258-assignments}{\nolinkurl{github.com/sjsu-spartan/cmpe258-assignments}} under \cfg{hw4/}. Execution environment (\cfg{hw4/results/hw4\_summary.json}): \cfg{device=cuda}, \cfg{NVIDIA GeForce RTX 4090}, PyTorch \cfg{2.8.0+cu128}, Python \cfg{3.12.3}, \cfg{Linux-6.8.0-138-generic-x86\_64-with-glibc2.39}, \cfg{spec\_sha256} = \cfg{f912c7ed96cf997294734d832a004d0fc0ce085f5a053bba0afdd5790f9b3e7a}. Total GPU driver time was $80.2\text{ min}$ (Phase 1 + \cfg{select}) plus $42.3\text{ min}$ (Phase 2 + \cfg{compress}). Final verifier output: \cfg{checked 52/52 finished jobs on device=cuda gpu=NVIDIA GeForce RTX 4090: 0 failures, 1 warnings}. Table~\ref{tab:app_hashes} records the pinned SHA-256 digests of all nine library files under \cfg{nanolm\_course/}.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Library File (\cfg{nanolm\_course/})} & \textbf{SHA-256 Digest (from \cfg{hw4\_summary.json})} \\
+\midrule
+\cfg{nanolm/models/gpt.py} & \cfg{24182a41c92feedc11a936359ea9f93d0c22969d11fbc0135cadffc96ce5dcee} \\
+\cfg{nanolm/quant.py} & \cfg{7fb4b1c73b06b6cce10fc1eb38e1f7d8b41f1eeb26e1335b91f35433be89213a} \\
+\cfg{nanolm/config.py} & \cfg{591327b530cca0b0778ccac9c6231861f1d5cf1d0a3cd7c1756b2bc5d636bde7} \\
+\cfg{nanolm/optim.py} & \cfg{e98f36aec76876c10e452c648aafcd5078c0ec6910576865ed843d642672899d} \\
+\cfg{nanolm/train.py} & \cfg{b4c81be8ae3607cc27ecf24b257e9b7c4c784ce4e8c4346381b11763240608d0} \\
+\cfg{nanolm/data.py} & \cfg{6fc7f0e3a62575738d8f8e7f070d5f7d002f90576386f15ef4f336b8027c01b6} \\
+\cfg{nanolm/evaluate.py} & \cfg{ff7e6bd93f23c4ac9c375aa17b07dbfca2e642fac380ceabea4c368b1b3ae510} \\
+\cfg{nanolm/device.py} & \cfg{5b8ad14210884c5bb39de52055fc78adeb89e958af19f257c9a7c126c48a83b0} \\
+\cfg{nanolm/compress.py} & \cfg{95fcf7eca0d8677463ac9b017d105765f5b7f50ce4fbbecceb150a7b7a850d8a} \\
+\bottomrule
+\end{tabular}
+\caption{Pinned SHA-256 digests enforced by \cfg{run\_hw4.py} and \cfg{check\_runs.py} across all 52 jobs.}
+\label{tab:app_hashes}
+\end{table}
+
+\paragraph{Final stack config (\cfg{hw4/configs/final\_stack.yaml}) and rerun commands.}
+{\small
+\begin{verbatim}
+defaults: [../../nanolm_course/nanolm/configs/laptop/L5_golf_mini.yaml]
+name: final_stack_xsa_vres_leaky
+precision: fp32
+data: {sampler: sequential}
+train: {max_steps: 2500, max_time_sec: 0, compile: false, save_checkpoint: true,
+        seq_len: 512, batch_size: 16, grad_accum: 2, eval_every: 500, eval_tokens: 262144, log_every: 50}
+eval:  {final_eval_tokens: 2097152, batch_size: 8, sliding_stride: 128, sample_tokens: 0}
+export: {quant_bits: 6, compressor: lzma, budget_mb: 6.5}
+model: {xsa_last_n: 3, value_residual: true, mlp: leaky_relu2}
+\end{verbatim}
+}
+\vspace{-4pt}
+\noindent Reproduce from repository root (\cfg{cmpe258-assignments}):
+{\small
+\begin{verbatim}
+python hw4/scripts/run_hw4.py --device cuda --only p1 select
+python hw4/scripts/run_hw4.py --device cuda --override-stack xsa vres leaky
+\end{verbatim}
+}
+\vspace{-4pt}
+\noindent This report compiles offline via \cfg{tectonic HW4\_Report.tex} from \cfg{hw4/report/}.
+
+\end{document}

@@ -1,0 +1,4 @@
+member,solo_delta_phase1,loo_loss,paired,verdict_of_loss,per_seed,same_sign_as_solo
+xsa,-0.007773096457725097,0.0078451679043637,True,member helps inside the stack,"{""11"": 0.00557, ""23"": 0.00876, ""99"": 0.00921}",True
+vres,-0.006342424637156026,0.011661563558983993,True,member helps inside the stack,"{""11"": 0.01065, ""23"": 0.01153, ""99"": 0.0128}",True
+leaky,-0.005776014700181298,0.00529013999233352,True,member helps inside the stack,"{""11"": 0.00455, ""23"": 0.00518, ""99"": 0.00614}",True

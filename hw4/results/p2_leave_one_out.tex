@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrlll}
+\toprule
+member & solo delta (phase 1) & loss when removed & design & reading & same sign as solo \\
+\midrule
+xsa & -0.0078 & +0.0078 & paired & member helps inside the stack & yes \\
+vres & -0.0063 & +0.0117 & paired & member helps inside the stack & yes \\
+leaky & -0.0058 & +0.0053 & paired & member helps inside the stack & yes \\
+\bottomrule
+\end{tabular}}
+\caption{Leave-one-out on fresh seeds. The loss is bpb(stack minus the member) minus bpb(stack): positive means the member helps inside the stack. It is compared with the member's solo delta (negative is better) from phase 1. With 3 seeds only a loss of about 0.004 bpb or more can be read.}
+\label{tab:loo}
+\end{table}

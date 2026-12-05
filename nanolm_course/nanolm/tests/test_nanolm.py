@@ -377,3 +377,15 @@ def test_share_rank_delta_with_zero_init_projection_only_the_proj_delta_moves_fi
     mlp = m.blocks[1].mlp
     assert float(mlp.fc_a.grad.abs().sum()) == 0.0
     assert float(mlp.proj_a.grad.abs().sum()) > 0.0
+
+
+def test_share_rank_factors_are_wide_for_muon_symmetry():
+    m = build_model(small_cfg(n_layers=4, share_mlp=2, share_rank=4))
+    for b in m.blocks:
+        mlp = b.mlp
+        assert mlp.fc_a.shape == (4, mlp.fc.out_features)
+        assert mlp.fc_b.shape == (4, mlp.fc.in_features)
+        assert mlp.proj_a.shape == (4, mlp.proj.out_features)
+        assert mlp.proj_b.shape == (4, mlp.proj.in_features)
+        for p in (mlp.fc_a, mlp.fc_b, mlp.proj_a, mlp.proj_b):
+            assert p.shape[0] < p.shape[1]

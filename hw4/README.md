@@ -1,7 +1,6 @@
 # HW4: Parameter Golf at the L5 scale (CMPE 258)
 
-**Status.** The study is built and tested with a tiny model on CPU (`--smoke`: 52 jobs, 0 check failures, 9 negative tests that fire as designed). **It has not run on a GPU and
-there are no results.** Read `PLAN.txt` for the design and the assumptions (A1 to A5) that the student has not confirmed, then `RUNBOOK.md` for the steps on the pod.
+**Status.** Complete on an `NVIDIA GeForce RTX 4090` (`fp32`, `torch 2.8.0+cu128`, `52/52` jobs finished, `0` failures, `1` documented `--override-stack xsa vres leaky` warning). Final stack (`xsa + vres + leaky`) reaches **`1.5712 +- 0.0012` sliding int6+lzma bpb** (`1.5699` float vs. `1.5932` fresh baseline, `-0.0233` bpb) at `4.51 MB` (`hw4/configs/final_stack.yaml`). Report: `hw4/report/HW4_Report.pdf` (`HW4_Report.tex`).
 
 ## What the study does
 
@@ -14,12 +13,9 @@ there are no results.** Read `PLAN.txt` for the design and the assumptions (A1 t
 
 ## The new technique (`model.share_mlp`, `model.share_rank`)
 
-Groups of `share_mlp` consecutive layers share one MLP (the same fc and proj tensors). With `share_rank = r` each layer adds its own low-rank delta `(1/r) A B`, starting at zero.
-Both keys default to off. `hw4/scripts/verify_default_off.py` shows that five configurations are unchanged with the keys off (bit-identical logits on the machine that made the
-reference, names, shapes and 1e-5 logits elsewhere). The library edit is in `nanolm_course/nanolm/{config.py,models/gpt.py,tests/test_nanolm.py}`: 13 new tests, 44 pass.
+Groups of `share_mlp` consecutive layers share one MLP (the same fc and proj tensors). With `share_rank = r` each layer adds its own low-rank delta `(1/r) A^T B`, starting at zero, with `A` stored wide `(r, out)` alongside `B` `(r, in)` so Muon's aspect-ratio scaling is `1.0` for all four factors. Both keys default to off. `hw4/scripts/verify_default_off.py` shows that five configurations are unchanged with the keys off (bit-identical logits on the machine that made the reference, names, shapes and 1e-5 logits elsewhere). The library edit is in `nanolm_course/nanolm/{config.py,models/gpt.py,tests/test_nanolm.py}`: 14 new tests, 43 pass (2 skipped).
 
-A probe at the real L5 size (250 steps, CPU, seed 1337) found that without the `1/r` factor, Muon made the delta as large as the shared weight (`||delta|| / ||W||` up to 1.33), and with
-the factor 0.27. The factor was added before any phase 1 run. The RUNBOOK repeats the probe at full length on the pod.
+Pre-Phase-1 probes (documented in `hw4/PROBE_LOG.md`): a 250-step CPU probe showed `max_ratio = 0.27` with `1/r`, whereas the full 2,500-step RTX 4090 probe with tall `(out, r)` `A` blew up to `max_ratio = 4.8353` because Muon amplified tall `fc_a`/`proj_a` updates by `9.8x` to `13.9x`. Switching `A` to wide `(r, out)` brought the 2,500-step GPU re-probe down to `max_ratio = 0.2402 <= 1.0` before Phase 1 started.
 
 ## Files
 
@@ -33,6 +29,9 @@ the factor 0.27. The factor was added before any phase 1 run. The RUNBOOK repeat
 | `scripts/select_stack.py`, `check_runs.py`, `analyze_hw4.py`, `monitor.py` | selection, verification, tables and figures, progress view |
 | `scripts/verify_default_off.py`, `probe_delta_scale.py` | default-off proof; delta-size probe |
 | `tests/test_hw4_stats.py` | 10 tests of the rules on synthetic numbers (`python -m pytest hw4/tests -q`) |
+| `PROBE_LOG.md` | pre-Phase-1 delta-scale probe measurements, failure root cause, and post-fix verification |
+| `results/`, `figures/`, `configs/` | verified Phase 1/2 CSVs, TeX tables, JSON summary, figures, and `final_stack.yaml` |
+| `report/HW4_Report.tex`, `HW4_Report.pdf` | 6-page LaTeX report and compiled PDF |
 | `reference/` | reference outputs of the unmodified library for the default-off proof |
 
 ## Run it

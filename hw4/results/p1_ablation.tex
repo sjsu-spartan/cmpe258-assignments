@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lllrrllrll}
+\toprule
+arm & role & design & params (M) & artifact (MB) & sliding bpb & non-overlap bpb & delta (sliding) & verdict & metrics agree \\
+\midrule
+baseline & baseline & reference & 6.60 & 4.49 & 1.5912 $\pm$ 0.0033 & 1.6358 $\pm$ 0.0030 &  & reference &  \\
+recur & technique & paired & 6.60 & 4.49 & 1.5858 $\pm$ 0.0024 & 1.6312 $\pm$ 0.0023 & -0.0054 & not resolved & yes \\
+leaky & technique & paired & 6.60 & 4.50 & 1.5854 $\pm$ 0.0026 & 1.6296 $\pm$ 0.0028 & -0.0058 & not resolved & yes \\
+vres & technique & paired & 6.60 & 4.49 & 1.5848 $\pm$ 0.0030 & 1.6309 $\pm$ 0.0027 & -0.0063 & not resolved & yes \\
+xsa & technique & paired & 6.60 & 4.49 & 1.5834 $\pm$ 0.0011 & 1.6281 $\pm$ 0.0014 & -0.0078 & helps & yes \\
+mlp3x & technique & unpaired & 8.37 & 5.56 & 1.5889 $\pm$ 0.0036 & 1.6330 $\pm$ 0.0026 & -0.0022 & not resolved & yes \\
+share2\_r4 & technique & unpaired & 4.89 & 3.41 & 1.6161 $\pm$ 0.0052 & 1.6604 $\pm$ 0.0039 & +0.0249 & hurts & yes \\
+share2 & control & unpaired & 4.83 & 3.31 & 1.6176 $\pm$ 0.0043 & 1.6621 $\pm$ 0.0035 & +0.0265 & not tested (control) & yes \\
+mlp1x & control & unpaired & 4.83 & 3.33 & 1.6064 $\pm$ 0.0019 & 1.6518 $\pm$ 0.0018 & +0.0153 & not tested (control) & yes \\
+share2\_r4\_mlp3x & exploratory & unpaired & 5.79 & 4.00 & 1.6131 $\pm$ 0.0095 & 1.6561 $\pm$ 0.0074 & +0.0220 & not tested (exploratory) & yes \\
+\bottomrule
+\end{tabular}}
+\caption{Phase 1, each arm alone, seeds 1337, 42, 7, int6+lzma artifact. Delta is arm minus baseline in bpb on the sliding-window decision metric (negative is better). Verdicts follow the pre-registered rule: all seeds agree and |delta| exceeds 2 x the pooled sd (0.0032 over the baseline and the technique arms, threshold 0.0065; the all-arm pool would be 0.0043); otherwise ``not resolved''. Unpaired arms need every treated run below every baseline run. ``metrics agree'' says whether the non-overlapping metric moves the same way. The pooled sd without the noisiest arm (share2_r4) is 0.0028.}
+\label{tab:p1}
+\end{table}

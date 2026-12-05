@@ -10,7 +10,7 @@ Code, results, and reports for the four homework assignments of CMPE 258 (Deep L
 | `hw1-nanolm/` | HW1: character-level language models (RNN, LSTM, Transformer), analysis script, figures, LaTeX report (`hw1_report.pdf`) |
 | `hw2/` | HW2: tokenizers and pre-training on web text. Sweeps, driver scripts, A40 results, report |
 | `hw3/` | HW3: working with modern LLMs. Specs, driver scripts, results, report |
-| `hw4/` | HW4: Parameter Golf at the L5 scale. Specs, driver scripts, tests, plan |
+| `hw4/` | HW4: Parameter Golf at the L5 scale. Specs, driver scripts, tests, RTX 4090 results, report (`hw4/report/HW4_Report.pdf`) |
 | `nanolm_course/` | The course `nanolm` package (upstream `lkk688/DeepDataMiningLearning`, directory `llm/`). HW2 to HW4 load their base configs from here |
 
 Each `hwN/` folder has its own `README.md`, and `hw2/` to `hw4/` also have a `PLAN.txt`. `hw3/` and `hw4/` have a `RUNBOOK.md`.

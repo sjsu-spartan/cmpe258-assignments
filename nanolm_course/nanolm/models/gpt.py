@@ -190,24 +190,25 @@ class MLP(nn.Module):
             self.proj = Linear(hidden, D, bias=cfg.bias)
             self.proj._is_out_proj = True
         # share_rank: every layer of a sharing group adds its own low-rank delta, so layers can differ.
-        # fc: x -> x B^T A^T and proj: h -> h B^T A^T. A starts at zero, so the group starts as pure sharing.
-        # The delta is multiplied by 1/r (as in LoRA). Without it Muon, which normalises every update to a fixed size, moves the
-        # tall rank-r factor A about ten times more per element than a full weight, and after 250 steps ||AB|| was as large as the
-        # shared weight W it corrects (measured: ratio 1.15 to 1.33 in layer 1). With 1/r the delta stays a correction.
+        # fc: x -> x B^T A and proj: h -> h B^T A (A is stored wide as (r, out) alongside B (r, in)).
+        # A starts at zero, so the group starts as pure sharing, and delta is multiplied by 1/r (as in LoRA).
+        # Storing A as tall (out, r) caused Muon's max(1, rows/cols)**0.5 factor to scale A updates by 9.8x to 13.9x
+        # relative to B, reaching ||delta||/||W|| = 4.8353 in layer 1 over a full 2,500-step GPU probe (missed at 250 steps).
+        # Keeping both A and B wide (r < out, r < in) makes Muon's aspect-ratio multiplier 1.0 for all four factors.
         self.fc_a = self.fc_b = self.proj_a = self.proj_b = None
         self.delta_scale = 1.0
         if cfg.share_mlp > 1 and cfg.share_rank > 0:
             r = cfg.share_rank
             self.delta_scale = 1.0 / r
-            self.fc_a = nn.Parameter(torch.zeros(self.fc.out_features, r))
+            self.fc_a = nn.Parameter(torch.zeros(r, self.fc.out_features))
             self.fc_b = nn.Parameter(torch.randn(r, self.fc.in_features) * cfg.init_std)
-            self.proj_a = nn.Parameter(torch.zeros(self.proj.out_features, r))
+            self.proj_a = nn.Parameter(torch.zeros(r, self.proj.out_features))
             self.proj_b = nn.Parameter(torch.randn(r, self.proj.in_features) * cfg.init_std)
 
     def forward(self, x):
         h = self.fc(x)
         if self.fc_a is not None:
-            h = h + self.delta_scale * F.linear(F.linear(x, self.fc_b.to(x.dtype)), self.fc_a.to(x.dtype))
+            h = h + self.delta_scale * F.linear(F.linear(x, self.fc_b.to(x.dtype)), self.fc_a.t().to(x.dtype))
         if self.kind == "gelu":
             h = F.gelu(h)
         elif self.kind == "relu2":            # modded-nanogpt / golf baseline
@@ -221,7 +222,7 @@ class MLP(nn.Module):
             raise ValueError(f"unknown mlp {self.kind!r}")
         out = self.proj(h)
         if self.proj_a is not None:
-            out = out + self.delta_scale * F.linear(F.linear(h, self.proj_b.to(h.dtype)), self.proj_a.to(h.dtype))
+            out = out + self.delta_scale * F.linear(F.linear(h, self.proj_b.to(h.dtype)), self.proj_a.t().to(h.dtype))
         return out
 
 
